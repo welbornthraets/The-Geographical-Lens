@@ -1,0 +1,156 @@
+import { useState } from 'react'
+import { CheckCircle, PaperPlaneTilt } from '@phosphor-icons/react'
+import Section, { Eyebrow } from '../components/Section'
+import Reveal from '../components/Reveal'
+
+const REASONS = ['Submit your research', 'Press inquiry', 'General question', 'Something else']
+
+export default function Contact() {
+  const [form, setForm] = useState({ name: '', email: '', reason: REASONS[0], message: '' })
+  const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState('idle')
+
+  function update(field, value) {
+    setForm((f) => ({ ...f, [field]: value }))
+  }
+
+  function validate() {
+    const next = {}
+    if (!form.name.trim()) next.name = 'Please tell us your name.'
+    if (!/^\S+@\S+\.\S+$/.test(form.email)) next.email = 'Enter a valid email address.'
+    if (!form.message.trim() || form.message.trim().length < 10) {
+      next.message = 'Message should be at least 10 characters.'
+    }
+    setErrors(next)
+    return Object.keys(next).length === 0
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    if (!validate()) return
+    setStatus('sending')
+    await new Promise((r) => setTimeout(r, 900))
+    setStatus('sent')
+  }
+
+  return (
+    <Section className="py-28 sm:py-32">
+      <Reveal>
+        <Eyebrow>Contact</Eyebrow>
+        <h1 className="text-balance mt-3 max-w-2xl font-display text-4xl text-paper sm:text-5xl">
+          Get in touch
+        </h1>
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
+          Researcher with a study we should cover? Journalist on deadline? Just curious about a
+          finding? Send us a note.
+        </p>
+      </Reveal>
+
+      <Reveal delay={0.1} className="mt-10 max-w-xl">
+        {status === 'sent' ? (
+          <div className="flex items-start gap-4 rounded-2xl border border-scan/40 bg-scan/5 p-8">
+            <CheckCircle size={28} weight="fill" className="mt-0.5 shrink-0 text-scan" />
+            <div>
+              <h2 className="font-display text-xl text-paper">Message received</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                Thanks, {form.name.split(' ')[0] || 'friend'} — we read every message and reply
+                within a few days.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+            <div>
+              <label htmlFor="name" className="text-sm text-paper">
+                Name
+              </label>
+              <input
+                id="name"
+                type="text"
+                autoComplete="name"
+                value={form.name}
+                onChange={(e) => update('name', e.target.value)}
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? 'name-error' : undefined}
+              />
+              {errors.name && (
+                <p id="name-error" className="mt-1.5 text-xs text-earth">
+                  {errors.name}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="email" className="text-sm text-paper">
+                Email
+              </label>
+              <input
+                id="email"
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => update('email', e.target.value)}
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? 'email-error' : undefined}
+              />
+              {errors.email && (
+                <p id="email-error" className="mt-1.5 text-xs text-earth">
+                  {errors.email}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="reason" className="text-sm text-paper">
+                Reason for contact
+              </label>
+              <select
+                id="reason"
+                value={form.reason}
+                onChange={(e) => update('reason', e.target.value)}
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+              >
+                {REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label htmlFor="message" className="text-sm text-paper">
+                Message
+              </label>
+              <textarea
+                id="message"
+                rows={5}
+                value={form.message}
+                onChange={(e) => update('message', e.target.value)}
+                className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? 'message-error' : undefined}
+              />
+              {errors.message && (
+                <p id="message-error" className="mt-1.5 text-xs text-earth">
+                  {errors.message}
+                </p>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              disabled={status === 'sending'}
+              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-scan px-6 py-3 text-sm font-medium text-abyss transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {status === 'sending' ? 'Sending…' : 'Send message'}
+              {status !== 'sending' && <PaperPlaneTilt size={16} weight="bold" />}
+            </button>
+          </form>
+        )}
+      </Reveal>
+    </Section>
+  )
+}
