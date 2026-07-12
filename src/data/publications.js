@@ -6,6 +6,19 @@ export const THEMES = [
   { id: 'agriculture', label: 'Agriculture & Food Security' },
 ]
 
+// Legend colors mirroring real land-classification cartography (forest
+// green, water blue, arid/drought ochre, built-up slate, cropland gold) so
+// theme badges read like a map legend rather than one flat accent color.
+// Written as complete literal class strings so Tailwind's scanner can find
+// them (dynamic `bg-${x}/10` interpolation would not be detected).
+export const THEME_BADGE_CLASSES = {
+  'land-cover': 'border-canopy/30 bg-canopy/10 text-canopy',
+  water: 'border-scan/30 bg-scan/10 text-scan',
+  climate: 'border-earth/30 bg-earth/10 text-earth',
+  urban: 'border-urban/30 bg-urban/10 text-urban',
+  agriculture: 'border-gold/30 bg-gold/10 text-gold',
+}
+
 export const PUBLICATIONS = [
   {
     id: 'congo-canopy-loss',

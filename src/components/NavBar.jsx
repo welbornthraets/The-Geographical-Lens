@@ -3,12 +3,16 @@ import { NavLink } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { List, X } from '@phosphor-icons/react'
 import LensMark from './LensMark'
+import NavSearch from './NavSearch'
 import { useScrolled } from '../hooks/useScrollProgress'
 
 const LINKS = [
   { to: '/', label: 'Home' },
   { to: '/publications', label: 'Publications' },
   { to: '/findings', label: 'Findings' },
+  { to: '/maps', label: 'Maps' },
+  { to: '/field-reports', label: 'Field Reports' },
+  { to: '/resources', label: 'Resource Hub' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ]
@@ -56,8 +60,8 @@ export default function NavBar() {
         <NavLink to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
           <LensMark size={34} />
           <span className="flex flex-col leading-none">
-            <span className="font-display text-base text-paper">The Geographical Lens</span>
-            <span className="coordinate text-[10px] text-scan">AFRICA · GEOSPATIAL RESEARCH</span>
+            <span className="font-display text-base font-bold text-paper">The Geographical Lens</span>
+            <span className="coordinate text-[10px] text-[#8B2635]">AFRICA · GEOSPATIAL RESEARCH</span>
           </span>
         </NavLink>
 
@@ -67,15 +71,19 @@ export default function NavBar() {
           ))}
         </nav>
 
-        <button
-          type="button"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-paper md:hidden"
-        >
-          {open ? <X size={24} /> : <List size={24} />}
-        </button>
+        <div className="flex items-center gap-1">
+          <NavSearch />
+
+          <button
+            type="button"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-paper md:hidden"
+          >
+            {open ? <X size={24} /> : <List size={24} />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>

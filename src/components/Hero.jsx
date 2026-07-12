@@ -2,75 +2,54 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Compass } from '@phosphor-icons/react'
-import Globe from './Globe'
+import { useHeroImagesData, useSiteCopy } from '../lib/content'
 
-const WORDS = ['Forests.', 'Rivers.', 'Cities.', 'Farmland.']
+const DEFAULT_HERO_SUBTITLE =
+  "The Geographical Lens translates peer-reviewed remote sensing and geospatial research into stories any reader can follow — tracking how the continent's land, water, and cities are actually changing."
 
-const TRUST_ITEMS = [
-  { label: '58+ studies reviewed', dot: 'bg-scan' },
-  { label: '6 regions covered', dot: 'bg-earth' },
-  { label: '40 yrs of satellite archive', dot: 'bg-scan' },
+const WORDS = [
+  'Forests.',
+  'Rivers.',
+  'Cities.',
+  'Farmland.',
+  'Topography.',
+  'Lakes.',
+  'National Parks.',
+  'Land Cover.',
+  'Climate.',
 ]
 
 export default function HeroSection() {
   const reduce = useReducedMotion()
+  const heroImages = useHeroImagesData()
+  const copy = useSiteCopy()
 
   return (
-    <div className="relative overflow-hidden border-b border-line bg-topo">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(51,225,200,0.10),transparent)]"
-      />
-
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-40 sm:opacity-90">
-        <Globe size={560} className="h-[420px] w-[420px] sm:h-[560px] sm:w-[560px]" />
-      </div>
+    <div
+      className="relative overflow-hidden bg-abyss"
+      style={{
+        maskImage: 'linear-gradient(to bottom, black 0%, black 88%, transparent 100%)',
+        WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 88%, transparent 100%)',
+      }}
+    >
+      <HeroBackgroundPhotos images={heroImages} reduce={reduce} />
 
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-abyss via-abyss/75 to-abyss/10 sm:from-abyss sm:via-abyss/50 sm:to-transparent"
       />
 
-      {!reduce && (
-        <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-scan/70 to-transparent"
-          initial={{ top: '-5%' }}
-          animate={{ top: '105%' }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-        />
-      )}
-
       <div className="relative mx-auto flex max-w-6xl flex-col px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="inline-flex w-fit items-center gap-2 rounded-full border border-line bg-surface/60 py-1.5 pl-2.5 pr-3.5 backdrop-blur"
-        >
-          <span className="relative flex h-1.5 w-1.5">
-            {!reduce && (
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-scan opacity-75" />
-            )}
-            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-scan" />
-          </span>
-          <span className="coordinate text-[11px] text-scan">
-            SATELLITE-DERIVED RESEARCH · PUBLIC EDITION
-          </span>
-        </motion.div>
-
         <motion.h1
           initial={reduce ? false : { opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           className="text-balance mt-6 max-w-3xl font-display text-5xl font-medium leading-[1.05] text-paper sm:text-6xl md:text-7xl"
         >
-          Watching Africa's{' '}
+          What satellite data reveals about Africa's{' '}
           <span className="italic text-scan">
             <RotatingWord reduce={reduce} />
           </span>
-          <br />
-          from orbit.
         </motion.h1>
 
         <motion.p
@@ -79,9 +58,7 @@ export default function HeroSection() {
           transition={{ duration: 0.7, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
           className="text-balance mt-6 max-w-xl text-lg leading-relaxed text-muted"
         >
-          The Geographical Lens translates peer-reviewed remote sensing and geospatial
-          research into stories any reader can follow — tracking how the continent's land,
-          water, and cities are actually changing.
+          {copy.heroSubtitle || DEFAULT_HERO_SUBTITLE}
         </motion.p>
 
         <motion.div
@@ -105,21 +82,41 @@ export default function HeroSection() {
             Browse publications
           </Link>
         </motion.div>
-
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.36, ease: [0.22, 1, 0.36, 1] }}
-          className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line/70 pt-6"
-        >
-          {TRUST_ITEMS.map((item) => (
-            <span key={item.label} className="coordinate flex items-center gap-2 text-[11px] text-muted-2">
-              <span className={`h-1 w-1 rounded-full ${item.dot}`} />
-              {item.label}
-            </span>
-          ))}
-        </motion.div>
       </div>
+    </div>
+  )
+}
+
+function HeroBackgroundPhotos({ images, reduce }) {
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    if (reduce || images.length <= 1) return
+    const id = setInterval(() => {
+      setIndex((i) => (i + 1) % images.length)
+    }, 5000)
+    return () => clearInterval(id)
+  }, [reduce, images.length])
+
+  if (images.length === 0) return null
+
+  const current = images[index % images.length]
+
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-35 sm:opacity-55">
+      <AnimatePresence mode="sync">
+        <motion.img
+          key={current.id}
+          src={current.imageUrl}
+          alt=""
+          decoding="async"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 1.8, ease: 'easeInOut' }}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      </AnimatePresence>
     </div>
   )
 }
@@ -138,7 +135,7 @@ function RotatingWord({ reduce }) {
   if (reduce) return <span>{WORDS[0]}</span>
 
   return (
-    <span className="relative inline-block h-[1.1em] w-[10ch] overflow-hidden align-bottom">
+    <span className="relative inline-block h-[1.1em] w-[16ch] overflow-hidden align-bottom">
       <AnimatePresence mode="wait">
         <motion.span
           key={WORDS[index]}

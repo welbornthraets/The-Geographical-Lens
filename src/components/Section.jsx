@@ -8,7 +8,7 @@ export default function Section({ children, className = '', id }) {
 
 export function Eyebrow({ children }) {
   return (
-    <p className="coordinate text-xs text-scan">{children}</p>
+    <p className="coordinate text-xs font-semibold text-scan">{children}</p>
   )
 }
 

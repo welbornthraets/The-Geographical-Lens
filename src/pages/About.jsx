@@ -1,6 +1,7 @@
-import { BookOpenText, Compass, MagnifyingGlass, ShieldCheck } from '@phosphor-icons/react'
+import { BookOpenText, Compass, MagnifyingGlass, ShieldCheck, ArrowSquareOut } from '@phosphor-icons/react'
 import Section, { Eyebrow } from '../components/Section'
 import Reveal, { Stagger, StaggerItem } from '../components/Reveal'
+import { useTeamMembersData } from '../lib/content'
 
 const PRINCIPLES = [
   {
@@ -25,14 +26,9 @@ const PRINCIPLES = [
   },
 ]
 
-const ROLES = [
-  { role: 'Editorial Lead', focus: 'Translates published research into public-facing writing' },
-  { role: 'Geospatial Analyst', focus: 'Verifies figures against source imagery and datasets' },
-  { role: 'Cartography & Data Viz', focus: 'Builds the maps and charts that carry each story' },
-  { role: 'Research Liaison', focus: 'Coordinates with authors and institutions for accuracy' },
-]
-
 export default function About() {
+  const team = useTeamMembersData()
+
   return (
     <>
       <Section className="py-28 sm:py-32">
@@ -83,11 +79,39 @@ export default function About() {
         </Reveal>
 
         <Stagger className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {ROLES.map((r) => (
-            <StaggerItem key={r.role}>
-              <div className="rounded-2xl border border-line bg-surface p-6">
-                <h3 className="font-display text-base text-paper">{r.role}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{r.focus}</p>
+          {team.map((member) => (
+            <StaggerItem key={member.id}>
+              <div className="overflow-hidden rounded-2xl border border-line bg-surface">
+                {member.photoUrl ? (
+                  <div className="aspect-[4/5] w-full bg-abyss">
+                    <img
+                      src={member.photoUrl}
+                      alt={member.name}
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex aspect-[4/5] w-full items-center justify-center bg-scan/10">
+                    <span className="font-display text-4xl text-scan">{member.name.charAt(0)}</span>
+                  </div>
+                )}
+                <div className="p-6">
+                  <h3 className="font-display text-base text-paper">{member.name}</h3>
+                  <p className="coordinate mt-1 text-[11px] text-scan">{member.role}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted">{member.bio}</p>
+                  {member.link && (
+                    <a
+                      href={member.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted-2 hover:text-scan"
+                    >
+                      View profile
+                      <ArrowSquareOut size={12} />
+                    </a>
+                  )}
+                </div>
               </div>
             </StaggerItem>
           ))}

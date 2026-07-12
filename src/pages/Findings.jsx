@@ -1,4 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
+import DOMPurify from 'dompurify'
 import Section, { Eyebrow } from '../components/Section'
 import Reveal, { Stagger, StaggerItem } from '../components/Reveal'
 import { useFindingsData } from '../lib/content'
@@ -11,7 +12,7 @@ export default function Findings() {
   const currentActiveId = activeId ?? findings[0]?.id
 
   return (
-    <>
+    <div className="theme-light bg-abyss">
       <Section className="py-28 sm:py-32">
         <Reveal>
           <Eyebrow>Findings</Eyebrow>
@@ -47,23 +48,20 @@ export default function Findings() {
                       : 'border-line bg-surface hover:border-muted-2'
                   }`}
                 >
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="coordinate text-[11px] text-scan">{f.region}</span>
-                    <span className="font-display text-2xl text-earth">{f.stat}</span>
-                  </div>
+                  <span className="coordinate text-[11px] font-semibold text-scan">{f.region}</span>
                   <h2 className="text-balance mt-3 font-display text-xl leading-snug text-paper">
                     {f.title}
                   </h2>
-                  <p className="mt-2 text-xs uppercase tracking-wide text-muted-2">
-                    {f.statLabel}
-                  </p>
-                  <p className="mt-4 text-sm leading-relaxed text-muted">{f.body}</p>
+                  <div
+                    className="prose-content mt-4 text-sm text-muted"
+                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(f.body || '') }}
+                  />
                 </button>
               </StaggerItem>
             ))}
           </Stagger>
         </div>
       </Section>
-    </>
+    </div>
   )
 }

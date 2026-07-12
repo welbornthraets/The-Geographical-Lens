@@ -1,7 +1,13 @@
--- Run this once in your Supabase project's SQL editor
+-- Run this in your Supabase project's SQL editor
 -- (Dashboard -> SQL Editor -> New query -> paste -> Run).
+-- Safe to re-run: every policy is dropped and recreated, so this file also
+-- serves as the migration when the admin policies change.
 
 create extension if not exists "pgcrypto";
+
+-- Only this email may create/edit/delete content. Update it here if the
+-- admin's email ever changes, then re-run this whole file.
+-- (Kept in sync with ADMIN_EMAIL in src/lib/supabase.js.)
 
 -- ---------------------------------------------------------------------------
 -- Publications
@@ -16,22 +22,28 @@ create table if not exists publications (
   journal text not null,
   satellite text not null,
   summary text not null,
+  body_html text,
   attachment_url text,
   created_at timestamptz not null default now()
 );
 
+alter table publications add column if not exists body_html text;
+
 alter table publications enable row level security;
 
+drop policy if exists "Public can read publications" on publications;
 create policy "Public can read publications"
   on publications for select
   to anon, authenticated
   using (true);
 
-create policy "Authenticated users can manage publications"
+drop policy if exists "Authenticated users can manage publications" on publications;
+drop policy if exists "Admin can manage publications" on publications;
+create policy "Admin can manage publications"
   on publications for all
   to authenticated
-  using (true)
-  with check (true);
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
 
 -- ---------------------------------------------------------------------------
 -- Findings
@@ -52,43 +64,396 @@ create table if not exists findings (
 
 alter table findings enable row level security;
 
+drop policy if exists "Public can read findings" on findings;
 create policy "Public can read findings"
   on findings for select
   to anon, authenticated
   using (true);
 
-create policy "Authenticated users can manage findings"
+drop policy if exists "Authenticated users can manage findings" on findings;
+drop policy if exists "Admin can manage findings" on findings;
+create policy "Admin can manage findings"
   on findings for all
   to authenticated
-  using (true)
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Maps (uploaded PDFs, JPEG/PNG/SVG images, or self-contained interactive
+-- webmap HTML files)
+-- ---------------------------------------------------------------------------
+create table if not exists maps (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  description text not null,
+  category text not null default 'image' check (category in ('webmap', 'pdf', 'image', 'package')),
+  region text,
+  file_url text not null,
+  file_name text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table maps enable row level security;
+
+drop policy if exists "Public can read maps" on maps;
+create policy "Public can read maps"
+  on maps for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can manage maps" on maps;
+create policy "Admin can manage maps"
+  on maps for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Contact messages
+-- Anyone can submit one (that's the point of a public contact form); only
+-- the admin (welborn@thraets.org, via the auth policies above) can read or
+-- delete them, since sign-in is already restricted to that one email.
+-- ---------------------------------------------------------------------------
+create table if not exists messages (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  email text not null,
+  reason text not null,
+  body text not null,
+  read boolean not null default false,
+  created_at timestamptz not null default now()
+);
+
+alter table messages enable row level security;
+
+drop policy if exists "Anyone can submit a message" on messages;
+create policy "Anyone can submit a message"
+  on messages for insert
+  to anon, authenticated
   with check (true);
+
+drop policy if exists "Admin can read messages" on messages;
+create policy "Admin can read messages"
+  on messages for select
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+drop policy if exists "Admin can update messages" on messages;
+create policy "Admin can update messages"
+  on messages for update
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+drop policy if exists "Admin can delete messages" on messages;
+create policy "Admin can delete messages"
+  on messages for delete
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Team members (About page)
+-- ---------------------------------------------------------------------------
+create table if not exists team_members (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
+  role text not null,
+  bio text not null,
+  photo_url text,
+  link text,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table team_members enable row level security;
+
+drop policy if exists "Public can read team members" on team_members;
+create policy "Public can read team members"
+  on team_members for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can manage team members" on team_members;
+create policy "Admin can manage team members"
+  on team_members for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Resource hub: curated external links (GIS tools, SRTM/DEM downloads,
+-- boundary polygons, etc.), grouped into categories
+-- ---------------------------------------------------------------------------
+create table if not exists resources (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  description text,
+  category text not null default 'external' check (category in ('external', 'toolkit')),
+  link text not null,
+  icon_url text,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table resources enable row level security;
+
+drop policy if exists "Public can read resources" on resources;
+create policy "Public can read resources"
+  on resources for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can manage resources" on resources;
+create policy "Admin can manage resources"
+  on resources for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Partners: logos shown in the footer, each linking out to the partner's site
+-- ---------------------------------------------------------------------------
+create table if not exists partners (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  name text not null,
+  logo_url text not null,
+  link text not null,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table partners enable row level security;
+
+drop policy if exists "Public can read partners" on partners;
+create policy "Public can read partners"
+  on partners for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can manage partners" on partners;
+create policy "Admin can manage partners"
+  on partners for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Site settings (singleton row) — currently just the "Follow us" social links
+-- ---------------------------------------------------------------------------
+create table if not exists site_settings (
+  id int primary key default 1,
+  twitter_url text,
+  linkedin_url text,
+  youtube_url text,
+  github_url text,
+  tiktok_url text,
+  instagram_url text,
+  facebook_url text,
+  footer_copyright_text text,
+  footer_tagline_text text,
+  footer_intro_text text,
+  footer_coordinates_text text,
+  home_map_heading text,
+  satellite_banner_heading text,
+  hero_subtitle_text text,
+  updated_at timestamptz not null default now(),
+  constraint site_settings_singleton check (id = 1)
+);
+
+alter table site_settings add column if not exists instagram_url text;
+alter table site_settings add column if not exists facebook_url text;
+alter table site_settings add column if not exists footer_copyright_text text;
+alter table site_settings add column if not exists footer_tagline_text text;
+alter table site_settings add column if not exists footer_intro_text text;
+alter table site_settings add column if not exists footer_coordinates_text text;
+alter table site_settings add column if not exists home_map_heading text;
+alter table site_settings add column if not exists satellite_banner_heading text;
+alter table site_settings add column if not exists hero_subtitle_text text;
+
+insert into site_settings (id) values (1) on conflict (id) do nothing;
+
+alter table site_settings enable row level security;
+
+drop policy if exists "Public can read site settings" on site_settings;
+create policy "Public can read site settings"
+  on site_settings for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can update site settings" on site_settings;
+create policy "Admin can update site settings"
+  on site_settings for update
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+-- ---------------------------------------------------------------------------
+-- Hero background images: the rotating photo set behind the homepage hero
+-- ---------------------------------------------------------------------------
+create table if not exists hero_images (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  image_url text not null,
+  caption text,
+  sort_order int not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table hero_images enable row level security;
+
+drop policy if exists "Public can read hero images" on hero_images;
+create policy "Public can read hero images"
+  on hero_images for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can manage hero images" on hero_images;
+create policy "Admin can manage hero images"
+  on hero_images for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+insert into hero_images (slug, image_url, caption, sort_order) values
+('nasa-2023-08', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2023-08-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · August 2023', 1),
+('nasa-2023-11', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2023-11-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · November 2023', 2),
+('nasa-2024-01', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-01-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · January 2024', 3),
+('nasa-2024-03', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-03-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · March 2024', 4),
+('nasa-2024-05', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-05-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · May 2024', 5),
+('nasa-2024-06', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-06-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · June 2024', 6),
+('nasa-2024-07', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-07-01&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · July 2024', 7),
+('nasa-2024-09', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-09-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · September 2024', 8),
+('nasa-2024-10', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-10-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · October 2024', 9),
+('nasa-2024-12', 'https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=2024-12-15&WRAP=day&BBOX=-38,-20,40,52&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600', 'NASA VIIRS · December 2024', 10)
+on conflict (slug) do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Field reports: on-the-ground dispatches from environmental fieldwork,
+-- distinct from Publications (peer-reviewed journal summaries) and Findings
+-- (single-stat satellite readings) — these are narrative accounts written by
+-- researchers actually visiting a site.
+-- ---------------------------------------------------------------------------
+create table if not exists field_reports (
+  id uuid primary key default gen_random_uuid(),
+  slug text unique not null,
+  title text not null,
+  author text not null,
+  region text not null,
+  lat double precision,
+  lon double precision,
+  date text not null,
+  summary text not null,
+  body_html text,
+  cover_image_url text,
+  created_at timestamptz not null default now()
+);
+
+alter table field_reports enable row level security;
+
+drop policy if exists "Public can read field reports" on field_reports;
+create policy "Public can read field reports"
+  on field_reports for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Admin can manage field reports" on field_reports;
+create policy "Admin can manage field reports"
+  on field_reports for all
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'))
+  with check (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
 
 -- ---------------------------------------------------------------------------
 -- Storage bucket for uploaded PDFs/images
 -- ---------------------------------------------------------------------------
-insert into storage.buckets (id, name, public)
-values ('attachments', 'attachments', true)
-on conflict (id) do nothing;
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('attachments', 'attachments', true, 1073741824)
+on conflict (id) do update set file_size_limit = 1073741824;
 
+drop policy if exists "Public can read attachments" on storage.objects;
 create policy "Public can read attachments"
   on storage.objects for select
   to anon, authenticated
   using (bucket_id = 'attachments');
 
-create policy "Authenticated users can upload attachments"
+drop policy if exists "Authenticated users can upload attachments" on storage.objects;
+drop policy if exists "Admin can upload attachments" on storage.objects;
+create policy "Admin can upload attachments"
   on storage.objects for insert
   to authenticated
-  with check (bucket_id = 'attachments');
+  with check (
+    bucket_id = 'attachments'
+    and lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org')
+  );
 
-create policy "Authenticated users can update their attachments"
+drop policy if exists "Authenticated users can update their attachments" on storage.objects;
+drop policy if exists "Admin can update attachments" on storage.objects;
+create policy "Admin can update attachments"
   on storage.objects for update
   to authenticated
-  using (bucket_id = 'attachments');
+  using (
+    bucket_id = 'attachments'
+    and lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org')
+  );
 
-create policy "Authenticated users can delete attachments"
+drop policy if exists "Authenticated users can delete attachments" on storage.objects;
+drop policy if exists "Admin can delete attachments" on storage.objects;
+create policy "Admin can delete attachments"
   on storage.objects for delete
   to authenticated
-  using (bucket_id = 'attachments');
+  using (
+    bucket_id = 'attachments'
+    and lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org')
+  );
+
+-- ---------------------------------------------------------------------------
+-- Analytics: page views, link clicks, and share-button taps
+-- Logged client-side on every visit; only the admin can read or clear them.
+-- ip_address here is the visitor's own public IP as self-reported by their
+-- browser via a third-party IP-echo lookup — not a server-verified value.
+-- ---------------------------------------------------------------------------
+create table if not exists analytics_events (
+  id uuid primary key default gen_random_uuid(),
+  session_id text not null,
+  event_type text not null check (event_type in ('page_view', 'link_click', 'share')),
+  path text,
+  label text,
+  referrer text,
+  ip_address text,
+  user_agent text,
+  browser text,
+  os text,
+  device_type text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists analytics_events_created_at_idx on analytics_events (created_at desc);
+create index if not exists analytics_events_session_id_idx on analytics_events (session_id);
+create index if not exists analytics_events_event_type_idx on analytics_events (event_type);
+
+alter table analytics_events enable row level security;
+
+drop policy if exists "Anyone can log an analytics event" on analytics_events;
+create policy "Anyone can log an analytics event"
+  on analytics_events for insert
+  to anon, authenticated
+  with check (true);
+
+drop policy if exists "Admin can read analytics" on analytics_events;
+create policy "Admin can read analytics"
+  on analytics_events for select
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
+
+drop policy if exists "Admin can delete analytics" on analytics_events;
+create policy "Admin can delete analytics"
+  on analytics_events for delete
+  to authenticated
+  using (lower(auth.jwt() ->> 'email') = lower('welborn@thraets.org'));
 
 -- ---------------------------------------------------------------------------
 -- Seed data (matches the placeholder content already on the site)

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { MapContainer, TileLayer, Marker, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
-import { Minus, Plus, ArrowCounterClockwise } from '@phosphor-icons/react'
+import { Minus, Plus, ArrowCounterClockwise, MapTrifold, Planet } from '@phosphor-icons/react'
 import 'leaflet/dist/leaflet.css'
 
 const AFRICA_CENTER = [2, 20] // [lat, lon]
@@ -12,6 +12,22 @@ const AFRICA_BOUNDS = [
   [-42, -32],
   [42, 62],
 ]
+
+// Real true-color imagery from NASA's GIBS service (the same feed behind
+// NASA Worldview), served as an ordinary Leaflet tile layer. Only a handful
+// of known-good dates are offered since arbitrary dates can have cloud
+// gaps or missing tiles.
+const SATELLITE_DATES = [
+  { date: '2024-06-15', label: 'Jun 2024' },
+  { date: '2024-01-15', label: 'Jan 2024' },
+]
+const SATELLITE_URL_BASE =
+  'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default'
+const SATELLITE_ATTRIBUTION =
+  '&copy; <a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noreferrer">NASA EOSDIS GIBS / Worldview</a>'
+const MAP_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+const MAP_ATTRIBUTION =
+  '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>'
 
 function markerIcon(active) {
   return L.divIcon({
@@ -57,6 +73,10 @@ function ZoomControls() {
 
 export default function AfricaMap({ points = [], onSelect, activeId }) {
   const [hovered, setHovered] = useState(null)
+  const [mode, setMode] = useState('map')
+  const [dateIndex, setDateIndex] = useState(0)
+  const isSatellite = mode === 'satellite'
+  const satelliteDate = SATELLITE_DATES[dateIndex]
 
   return (
     <div
@@ -75,11 +95,16 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
         zoomControl={false}
         className="h-[420px] w-full sm:h-[520px]"
       >
-        <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          subdomains="abcd"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>'
-        />
+        {isSatellite ? (
+          <TileLayer
+            key={`satellite-${satelliteDate.date}`}
+            url={`${SATELLITE_URL_BASE}/${satelliteDate.date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`}
+            maxNativeZoom={9}
+            attribution={SATELLITE_ATTRIBUTION}
+          />
+        ) : (
+          <TileLayer key="map" url={MAP_TILE_URL} subdomains="abcd" attribution={MAP_ATTRIBUTION} />
+        )}
 
         {points.map((point) => {
           const isActive = activeId === point.id
@@ -107,8 +132,53 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
         <ZoomControls />
       </MapContainer>
 
+      <div className="absolute left-3 top-3 z-[1000] flex flex-col gap-1.5">
+        <div className="flex overflow-hidden rounded-lg border border-line bg-surface/90 backdrop-blur">
+          <button
+            type="button"
+            onClick={() => setMode('map')}
+            aria-pressed={!isSatellite}
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] transition-colors ${
+              !isSatellite ? 'bg-scan/10 text-scan' : 'text-muted hover:text-paper'
+            }`}
+          >
+            <MapTrifold size={13} weight="bold" />
+            Map
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('satellite')}
+            aria-pressed={isSatellite}
+            className={`flex items-center gap-1.5 border-l border-line px-2.5 py-1.5 text-[11px] transition-colors ${
+              isSatellite ? 'bg-scan/10 text-scan' : 'text-muted hover:text-paper'
+            }`}
+          >
+            <Planet size={13} weight="bold" />
+            Satellite
+          </button>
+        </div>
+
+        {isSatellite && (
+          <div className="flex overflow-hidden rounded-lg border border-line bg-surface/90 backdrop-blur">
+            {SATELLITE_DATES.map((d, i) => (
+              <button
+                key={d.date}
+                type="button"
+                onClick={() => setDateIndex(i)}
+                aria-pressed={dateIndex === i}
+                className={`coordinate px-2.5 py-1.5 text-[10px] transition-colors ${
+                  i > 0 ? 'border-l border-line' : ''
+                } ${dateIndex === i ? 'bg-scan/10 text-scan' : 'text-muted-2 hover:text-paper'}`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
       <p className="coordinate pointer-events-none absolute bottom-3 left-3 z-[1000] text-[10px] text-muted-2">
-        DRAG TO PAN · PINCH OR USE +/− TO ZOOM
+        {isSatellite ? `NASA VIIRS · ${satelliteDate.label}` : 'DRAG TO PAN · PINCH OR USE +/− TO ZOOM'}
       </p>
     </div>
   )

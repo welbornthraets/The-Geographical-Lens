@@ -5,22 +5,71 @@
   --font-body: "IBM Plex Mono", ui-monospace, monospace;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-abyss: #070b14;
-  --color-surface: #0e1626;
-  --color-surface-2: #141d31;
-  --color-surface-3: #1c2740;
-  --color-line: #263252;
+  --color-abyss: #060a10;
+  --color-surface: #0c121b;
+  --color-surface-2: #111925;
+  --color-surface-3: #182231;
+  --color-line: #24303f;
 
-  --color-paper: #f4f1ea;
-  --color-muted: #98a2b8;
-  --color-muted-2: #5f6a85;
+  --color-paper: #f2efe5;
+  --color-muted: #92a1ac;
+  --color-muted-2: #57667a;
 
-  --color-scan: #33e1c8;
-  --color-scan-dim: #1c8d7f;
-  --color-earth: #e08d3c;
-  --color-earth-dim: #a5602a;
+  --color-scan: #2bb5c4;
+  --color-scan-dim: #1c7a86;
+  --color-earth: #c67f3e;
+  --color-earth-dim: #8a5729;
+
+  --color-canopy: #4b9968;
+  --color-canopy-dim: #326a47;
+  --color-gold: #c2a134;
+  --color-gold-dim: #8a7325;
+  --color-urban: #7c8ca8;
+  --color-urban-dim: #525f76;
 
   --ease-lens: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Cream reading theme: scoped override of the same token vocabulary, so
+   every component (cards, badges, buttons) built on bg-abyss/text-paper/etc.
+   automatically reads correctly here without any component-level changes.
+   Used on long-form reading pages (publications, field reports, findings)
+   so body text isn't fighting the animated photo background for contrast. */
+.theme-light {
+  color-scheme: light;
+
+  --color-abyss: #f6f2e8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1ebdc;
+  --color-surface-3: #e8e0cb;
+  --color-line: #ddd3b8;
+
+  --color-paper: #201c14;
+  --color-muted: #5b5343;
+  --color-muted-2: #85795f;
+
+  --color-scan: #0f7d89;
+  --color-scan-dim: #0a5a63;
+  --color-earth: #8f5726;
+  --color-earth-dim: #6b3f1a;
+
+  --color-canopy: #2f6b46;
+  --color-canopy-dim: #1f4a30;
+  --color-gold: #8a7325;
+  --color-gold-dim: #665419;
+  --color-urban: #4f5d75;
+  --color-urban-dim: #38425a;
+}
+
+/* Deeper, richer cream variant of the reading theme above — used for the
+   admin dashboard so dense data (tables, charts, breakdowns) reads clearly
+   without the stark white of the public .theme-light surface. */
+.theme-light.admin-cream {
+  --color-abyss: #e8d9b3;
+  --color-surface: #f6ecd3;
+  --color-surface-2: #efe2c0;
+  --color-surface-3: #e4d3a8;
+  --color-line: #d6c294;
 }
 
 @layer base {
@@ -62,21 +111,6 @@
   .coordinate {
     font-family: var(--font-mono);
     letter-spacing: 0.08em;
-  }
-
-  .bg-topo {
-    background-image:
-      repeating-radial-gradient(circle at 20% 30%, rgba(51, 225, 200, 0.05) 0, rgba(51, 225, 200, 0.05) 1px, transparent 1px, transparent 34px),
-      repeating-radial-gradient(circle at 80% 70%, rgba(224, 141, 60, 0.05) 0, rgba(224, 141, 60, 0.05) 1px, transparent 1px, transparent 46px);
-  }
-}
-
-@keyframes globe-spin {
-  from {
-    transform: rotateY(0deg);
-  }
-  to {
-    transform: rotateY(360deg);
   }
 }
 
@@ -139,6 +173,172 @@
   100% {
     box-shadow: 0 0 0 12px rgba(51, 225, 200, 0);
   }
+}
+
+/* Rich text: shared by the TipTap editor and the read-only article render */
+.prose-content, .prose-editor {
+  line-height: 1.7;
+}
+
+.prose-content p, .prose-editor p {
+  margin: 0 0 1em;
+}
+
+.prose-content h1, .prose-editor h1 {
+  margin: 1.4em 0 0.5em;
+  font-family: var(--font-display);
+  font-size: 1.75em;
+  color: var(--color-paper);
+}
+
+.prose-content h2, .prose-editor h2 {
+  margin: 1.4em 0 0.5em;
+  font-family: var(--font-display);
+  font-size: 1.4em;
+  color: var(--color-paper);
+}
+
+.prose-content h3, .prose-editor h3 {
+  margin: 1.2em 0 0.5em;
+  font-family: var(--font-display);
+  font-size: 1.15em;
+  color: var(--color-paper);
+}
+
+.prose-content ul, .prose-editor ul {
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+.prose-content ol, .prose-editor ol {
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.prose-content blockquote, .prose-editor blockquote {
+  margin: 0 0 1em;
+  padding-left: 1em;
+  border-left: 2px solid var(--color-scan);
+  color: var(--color-muted);
+  font-style: italic;
+}
+
+.prose-content a, .prose-editor a {
+  color: var(--color-scan);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.prose-content strong, .prose-editor strong {
+  color: var(--color-paper);
+  font-weight: 600;
+}
+
+.prose-content img, .prose-editor img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 1em 0;
+}
+
+.prose-content video, .prose-editor video {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  margin: 1em 0;
+  background: #000;
+}
+
+.prose-content hr, .prose-editor hr {
+  margin: 2em 0;
+  border: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.prose-content mark, .prose-editor mark {
+  background: rgba(51, 225, 200, 0.35);
+  color: inherit;
+  border-radius: 0.15em;
+  padding: 0 0.1em;
+}
+
+.prose-content code, .prose-editor code {
+  background: var(--color-surface-2);
+  border-radius: 0.3em;
+  padding: 0.15em 0.4em;
+  font-size: 0.9em;
+}
+
+.prose-content pre, .prose-editor pre {
+  margin: 0 0 1em;
+  padding: 0.9em 1em;
+  border-radius: 0.75rem;
+  background: var(--color-surface-2);
+  overflow-x: auto;
+}
+
+.prose-content pre code, .prose-editor pre code {
+  background: none;
+  padding: 0;
+  font-size: 0.85em;
+}
+
+.prose-content sub, .prose-editor sub {
+  vertical-align: sub;
+  font-size: 0.75em;
+}
+
+.prose-content sup, .prose-editor sup {
+  vertical-align: super;
+  font-size: 0.75em;
+}
+
+.prose-content table, .prose-editor table {
+  width: 100%;
+  margin: 0 0 1em;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.prose-content th, .prose-content td,
+.prose-editor th, .prose-editor td {
+  border: 1px solid var(--color-line);
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose-content th, .prose-editor th {
+  background: var(--color-surface-2);
+  color: var(--color-paper);
+  font-weight: 600;
+}
+
+.prose-editor .tableWrapper {
+  overflow-x: auto;
+}
+
+.prose-editor .selectedCell {
+  background: rgba(51, 225, 200, 0.1);
+}
+
+.prose-editor .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background: var(--color-scan);
+  pointer-events: none;
+}
+
+.prose-editor .is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--color-muted-2);
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

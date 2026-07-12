@@ -1,7 +1,9 @@
 import { useState } from 'react'
-import { CheckCircle, PaperPlaneTilt } from '@phosphor-icons/react'
+import { CheckCircle, PaperPlaneTilt, Warning } from '@phosphor-icons/react'
 import Section, { Eyebrow } from '../components/Section'
 import Reveal from '../components/Reveal'
+import { submitMessage } from '../lib/content'
+import { isSupabaseConfigured } from '../lib/supabase'
 
 const REASONS = ['Submit your research', 'Press inquiry', 'General question', 'Something else']
 
@@ -29,8 +31,22 @@ export default function Contact() {
     e.preventDefault()
     if (!validate()) return
     setStatus('sending')
-    await new Promise((r) => setTimeout(r, 900))
-    setStatus('sent')
+    try {
+      if (isSupabaseConfigured) {
+        await submitMessage({
+          name: form.name.trim(),
+          email: form.email.trim(),
+          reason: form.reason,
+          body: form.message.trim(),
+        })
+      } else {
+        await new Promise((r) => setTimeout(r, 900))
+      }
+      setStatus('sent')
+    } catch {
+      setErrors({ form: 'Something went wrong sending your message. Please try again.' })
+      setStatus('idle')
+    }
   }
 
   return (
@@ -139,6 +155,13 @@ export default function Contact() {
                 </p>
               )}
             </div>
+
+            {errors.form && (
+              <div className="flex items-start gap-2 rounded-xl border border-earth/40 bg-earth/5 p-3">
+                <Warning size={16} className="mt-0.5 shrink-0 text-earth" />
+                <p className="text-xs text-muted">{errors.form}</p>
+              </div>
+            )}
 
             <button
               type="submit"

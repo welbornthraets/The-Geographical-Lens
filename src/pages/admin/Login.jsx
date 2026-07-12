@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
-import { EnvelopeSimple, CheckCircle, Warning } from '@phosphor-icons/react'
-import { supabase, isSupabaseConfigured } from '../../lib/supabase'
+import { Navigate, useLocation } from 'react-router-dom'
+import { EnvelopeSimple, CheckCircle, Warning, ShieldWarning } from '@phosphor-icons/react'
+import { supabase, isSupabaseConfigured, isAllowedAdminEmail } from '../../lib/supabase'
 import { useAuth } from '../../lib/AuthContext'
 import Section, { Eyebrow } from '../../components/Section'
 import Reveal from '../../components/Reveal'
@@ -9,6 +9,7 @@ import LensMark from '../../components/LensMark'
 
 export default function AdminLogin() {
   const { user, loading } = useAuth()
+  const location = useLocation()
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -27,7 +28,7 @@ export default function AdminLogin() {
     )
   }
 
-  if (!loading && user) {
+  if (!loading && user && isAllowedAdminEmail(user.email)) {
     return <Navigate to="/admin" replace />
   }
 
@@ -36,6 +37,10 @@ export default function AdminLogin() {
     setError('')
     if (!/^\S+@\S+\.\S+$/.test(email)) {
       setError('Enter a valid email address.')
+      return
+    }
+    if (!isAllowedAdminEmail(email)) {
+      setError('This email is not authorized for admin access.')
       return
     }
     setStatus('sending')
@@ -61,6 +66,15 @@ export default function AdminLogin() {
           <Eyebrow>ADMIN ACCESS</Eyebrow>
         </div>
         <h1 className="mt-2 font-display text-2xl text-paper">Sign in to manage content</h1>
+
+        {location.state?.unauthorized && status !== 'sent' && (
+          <div className="mt-6 flex items-start gap-2 rounded-xl border border-earth/40 bg-earth/5 p-4 text-left">
+            <ShieldWarning size={18} className="mt-0.5 shrink-0 text-earth" />
+            <p className="text-xs leading-relaxed text-muted">
+              That account isn't authorized for admin access. You've been signed out.
+            </p>
+          </div>
+        )}
 
         {status === 'sent' ? (
           <div className="mt-8 flex flex-col items-center gap-3 rounded-2xl border border-scan/40 bg-scan/5 p-6">
