@@ -23,7 +23,7 @@ export default function SiteBackground() {
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-abyss" aria-hidden="true">
-      <AnimatePresence mode="sync">
+      <AnimatePresence mode="sync" initial={false}>
         <motion.img
           key={IMAGES[index]}
           src={IMAGES[index]}

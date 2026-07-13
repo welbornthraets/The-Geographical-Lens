@@ -74,7 +74,7 @@ export default function SatelliteBanner() {
 
   return (
     <div className="relative h-[70vh] min-h-[420px] w-full overflow-hidden border-y border-line bg-abyss">
-      <AnimatePresence mode="sync">
+      <AnimatePresence mode="sync" initial={false}>
         <motion.img
           key={frame.src}
           src={frame.src}

@@ -64,9 +64,9 @@ export default function NavSearch() {
         aria-label={open ? 'Close search' : 'Search'}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-11 w-11 items-center justify-center rounded-full text-paper transition-colors hover:text-scan"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-paper transition-colors hover:text-scan"
       >
-        {open ? <X size={20} /> : <MagnifyingGlass size={20} />}
+        {open ? <X size={18} /> : <MagnifyingGlass size={18} />}
       </button>
 
       <AnimatePresence>

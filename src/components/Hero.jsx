@@ -36,7 +36,7 @@ export default function HeroSection() {
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-abyss via-abyss/75 to-abyss/10 sm:from-abyss sm:via-abyss/50 sm:to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-abyss/85 via-abyss/55 to-abyss/5 sm:from-abyss sm:via-abyss/50 sm:to-transparent"
       />
 
       <div className="relative mx-auto flex max-w-6xl flex-col px-5 pb-20 pt-32 sm:px-8 sm:pb-28 sm:pt-40">
@@ -103,8 +103,8 @@ function HeroBackgroundPhotos({ images, reduce }) {
   const current = images[index % images.length]
 
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-35 sm:opacity-55">
-      <AnimatePresence mode="sync">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-45 sm:opacity-55">
+      <AnimatePresence mode="sync" initial={false}>
         <motion.img
           key={current.id}
           src={current.imageUrl}

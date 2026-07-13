@@ -56,12 +56,12 @@ export default function NavBar() {
           : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-8">
-        <NavLink to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-          <LensMark size={34} />
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 sm:px-6">
+        <NavLink to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <LensMark size={28} />
           <span className="flex flex-col leading-none">
-            <span className="font-display text-base font-bold text-paper">The Geographical Lens</span>
-            <span className="coordinate text-[10px] text-[#8B2635]">AFRICA · GEOSPATIAL RESEARCH</span>
+            <span className="font-display text-sm font-bold text-paper sm:text-base">The Geographical Lens</span>
+            <span className="coordinate text-[9px] text-[#8B2635] sm:text-[10px]">AFRICA · GEOSPATIAL RESEARCH</span>
           </span>
         </NavLink>
 
@@ -79,9 +79,9 @@ export default function NavBar() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-paper md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-paper md:hidden"
           >
-            {open ? <X size={24} /> : <List size={24} />}
+            {open ? <X size={22} /> : <List size={22} />}
           </button>
         </div>
       </div>

@@ -47,7 +47,7 @@ export default function App() {
     <div className="flex min-h-dvh flex-col">
       <SiteBackground />
       <NavBar />
-      <div className="flex-1 pt-[64px]">
+      <div className="flex-1 pt-[56px]">
         <Suspense fallback={<RouteLoader />}>
           <AnimatePresence mode="sync" initial={false}>
             <PageTransition key={location.pathname}>
