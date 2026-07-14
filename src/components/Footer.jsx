@@ -115,7 +115,7 @@ export default function Footer() {
           </div>
         )}
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-paper sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} {copy.footerCopyright || DEFAULT_FOOTER_COPYRIGHT}</span>
           <span className="flex items-center gap-4">
             <span className="coordinate">{copy.footerTagline || DEFAULT_FOOTER_TAGLINE}</span>
