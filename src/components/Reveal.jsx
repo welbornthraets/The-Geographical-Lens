@@ -16,7 +16,7 @@ export default function Reveal({
       className={className}
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once, margin: '-80px' }}
+      viewport={{ once, margin: '0px', amount: 0 }}
       transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
@@ -32,7 +32,7 @@ export function Stagger({ children, className = '', gap = 0.08 }) {
       className={className}
       initial={reduce ? false : 'hidden'}
       whileInView={reduce ? undefined : 'show'}
-      viewport={{ once: true, margin: '-80px' }}
+      viewport={{ once: true, margin: '0px', amount: 0 }}
       variants={{
         hidden: {},
         show: { transition: { staggerChildren: gap } },

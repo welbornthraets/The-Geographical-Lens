@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useEditor, EditorContent } from '@tiptap/react'
 import { Node, mergeAttributes } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
@@ -101,8 +101,18 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
   const [videoUploading, setVideoUploading] = useState(false)
   const [videoError, setVideoError] = useState('')
 
-  const editor = useEditor({
-    extensions: [
+  // Captured once on mount only — ongoing external value changes are synced
+  // via the setContent effect below, never by re-diffing this option object.
+  const [initialContent] = useState(value || '')
+
+  // TipTap re-diffs its options against the editor on every render and calls
+  // setOptions() (forcing a full ProseMirror view redraw) whenever anything
+  // differs — including by reference. Without memoizing these, the
+  // .configure() calls and the plain object literal below created a new
+  // reference every keystroke, forcing a redraw on every keystroke and
+  // causing the cursor/scroll position to jump and text to appear to vanish.
+  const extensions = useMemo(
+    () => [
       StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: false, underline: false }),
       Underline,
       Link.configure({ openOnClick: false, autolink: true }),
@@ -119,12 +129,22 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
       TableCell,
       Placeholder.configure({ placeholder: placeholder || 'Write the full article…' }),
     ],
-    content: value || '',
-    editorProps: {
+    [placeholder],
+  )
+
+  const editorProps = useMemo(
+    () => ({
       attributes: {
         class: 'prose-editor min-h-[220px] max-w-none px-4 py-3 text-sm text-paper focus:outline-none',
       },
-    },
+    }),
+    [],
+  )
+
+  const editor = useEditor({
+    extensions,
+    content: initialContent,
+    editorProps,
     onUpdate: ({ editor }) => onChange(editor.getHTML()),
   })
 
