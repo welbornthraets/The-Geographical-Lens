@@ -21,7 +21,7 @@ export async function fetchPublications() {
   const { data, error } = await supabase
     .from('publications')
     .select('*')
-    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data
 }
@@ -87,7 +87,7 @@ export async function fetchFieldReports() {
   const { data, error } = await supabase
     .from('field_reports')
     .select('*')
-    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
   if (error) throw error
   return data
 }
