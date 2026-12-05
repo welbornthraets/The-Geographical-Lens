@@ -102,42 +102,22 @@ const SOCIAL_FIELDS = [
 const SITE_COPY_FIELDS = [
   {
     key: 'hero_subtitle_text',
-    label: 'Hero subtitle',
+    label: 'Home page hero text (under "Mapping a changing Africa")',
     textarea: true,
     placeholder:
-      "The Geographical Lens turns peer-reviewed remote sensing and geospatial research into clear, accurate stories about how Africa's land, water and cities are changing.",
-  },
-  {
-    key: 'home_map_heading',
-    label: 'Home page: "Where the research happens" heading',
-    placeholder: "An interactive map of the continent's changing ground truth",
-  },
-  {
-    key: 'satellite_banner_heading',
-    label: 'Satellite banner heading',
-    placeholder: "Africa, photographed from orbit",
+      'We are a youth led association of Makerere University students using GIS, remote sensing and field research to understand how Africa’s land, water, climate and cities are changing, and to share that knowledge with everyone.',
   },
   {
     key: 'footer_intro_text',
     label: 'Footer intro paragraph',
     textarea: true,
     placeholder:
-      "We translate satellite imagery and remote sensing science into plain language, following how Africa's land, water and cities are changing.",
-  },
-  {
-    key: 'footer_coordinates_text',
-    label: 'Footer coordinates line',
-    placeholder: '8.7832° N, 34.5085° E, the geographic centre of Africa',
+      'A youth led association of geography and geospatial science students at Makerere University, using maps, satellite data and field research to understand a changing Africa.',
   },
   {
     key: 'footer_copyright_text',
     label: 'Footer copyright (year is added automatically)',
-    placeholder: 'The Geographical Lens. Independent research digest, not a data provider.',
-  },
-  {
-    key: 'footer_tagline_text',
-    label: 'Footer tagline',
-    placeholder: 'BUILT FOR PUBLIC UNDERSTANDING OF AFRICAN EARTH OBSERVATION',
+    placeholder: 'The Geographical Lens. All rights reserved.',
   },
 ]
 

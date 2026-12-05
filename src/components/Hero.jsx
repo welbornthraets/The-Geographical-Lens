@@ -1,70 +1,60 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight } from '@phosphor-icons/react'
-import StudyMap from './StudyMap'
-import { useFindingsData, usePublicationsData, useSiteCopy } from '../lib/content'
-import { missionFamilies } from '../data/publications'
+import { ArrowRight, GraduationCap } from '@phosphor-icons/react'
+import { useSiteCopy } from '../lib/content'
+import { PHOTOS } from '../data/photos'
 
 const DEFAULT_HERO_SUBTITLE =
-  "The Geographical Lens turns peer-reviewed remote sensing and geospatial research into clear, accurate stories about how Africa's land, water and cities are changing."
+  'We are a youth led association of Makerere University students using GIS, remote sensing and field research to understand how Africa’s land, water, climate and cities are changing, and to share that knowledge with everyone.'
 
-// Static research masthead: who we are on the left, a map of the study
-// sites on the right. No slideshows or motion.
+// Full width hero: Africa seen from orbit, with the association's headline.
+// A single still image, no slideshow or motion.
 export default function HeroSection() {
   const copy = useSiteCopy()
-  const findings = useFindingsData()
-  const publications = usePublicationsData()
-
-  const regions = new Set(findings.map((f) => f.region).filter(Boolean))
-  const missions = new Set(publications.flatMap((p) => missionFamilies(p.satellite)))
-  const stats = [
-    { value: publications.length, label: 'peer-reviewed studies summarised' },
-    { value: findings.length, label: 'featured findings' },
-    { value: regions.size, label: 'African regions covered' },
-    { value: missions.size, label: 'satellite data sources referenced' },
-  ]
+  const globe = PHOTOS.globe
 
   return (
-    <section className="topo-bg border-b border-line">
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-start lg:gap-14">
-        <div>
-          <p className="kicker text-scan">Geospatial research on Africa</p>
-          <h1 className="text-balance mt-5 font-display text-[2.6rem] font-semibold leading-[1.08] text-paper sm:text-6xl">
-            What satellite data reveals about Africa’s land, water and cities
+    <section className="theme-dark relative isolate overflow-hidden bg-black">
+      <img
+        src={globe.src}
+        srcSet={globe.srcSet}
+        sizes="(min-width: 1024px) 62vw, 120vw"
+        alt={globe.alt}
+        fetchPriority="high"
+        className="absolute -z-20 h-auto object-contain max-lg:-right-[30%] max-lg:top-1/2 max-lg:w-[120vw] max-lg:-translate-y-1/2 max-lg:opacity-60 lg:-right-[6%] lg:top-1/2 lg:w-[62vw] lg:max-w-[1000px] lg:-translate-y-1/2"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/80 to-black/0"
+      />
+
+      <div className="mx-auto flex min-h-[34rem] max-w-7xl items-center px-5 py-20 sm:px-8 lg:min-h-[40rem]">
+        <div className="max-w-2xl">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-sm font-medium text-white">
+            <GraduationCap size={18} weight="fill" className="text-leaf" />
+            Youth led, student driven, Makerere University
+          </p>
+          <h1 className="text-balance mt-6 text-5xl font-bold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            Mapping a changing Africa
           </h1>
-          <p className="text-pretty mt-6 max-w-xl text-lg leading-relaxed text-muted">
+          <p className="text-pretty mt-6 max-w-xl text-lg leading-relaxed text-white/85">
             {copy.heroSubtitle || DEFAULT_HERO_SUBTITLE}
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              to="/findings"
-              className="inline-flex items-center gap-2 rounded-sm bg-paper px-6 py-3.5 text-sm font-semibold text-abyss hover:bg-scan"
-            >
-              Explore the findings
-              <ArrowRight size={16} weight="bold" />
-            </Link>
+          <div className="mt-9 flex flex-wrap gap-4">
             <Link
               to="/publications"
-              className="inline-flex items-center gap-2 rounded-sm border border-paper/30 bg-surface px-6 py-3.5 text-sm font-semibold text-paper hover:border-paper"
+              className="inline-flex items-center gap-2 rounded-full bg-leaf px-7 py-3.5 font-semibold text-white hover:bg-leaf-dim"
             >
-              Browse the research archive
+              Explore our research
+              <ArrowRight size={18} weight="bold" />
+            </Link>
+            <Link
+              to="/about"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-white/80 px-7 py-3 font-semibold text-white hover:bg-white hover:text-brand"
+            >
+              Who we are
             </Link>
           </div>
-
-          <dl className="mt-12 grid grid-cols-2 border-t border-paper/80 sm:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="border-b border-line py-4 pr-4 sm:border-b-0">
-                <dt className="sr-only">{s.label}</dt>
-                <dd>
-                  <span className="coordinate block font-display text-4xl font-semibold text-paper">{s.value}</span>
-                  <span className="mt-1 block text-sm leading-snug text-muted-2">{s.label}</span>
-                </dd>
-              </div>
-            ))}
-          </dl>
         </div>
-
-        <StudyMap points={findings} />
       </div>
     </section>
   )

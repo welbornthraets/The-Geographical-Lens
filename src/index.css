@@ -1,34 +1,43 @@
 @import "tailwindcss";
 
 @theme {
-  /* Type system: Bitter, a sturdy slab serif with a printed-report feel, for
-     both headlines and reading text, with tabular figures for data labels.
-     Fonts are self-hosted (see fonts.css) so nothing blocks first paint. */
-  --font-display: "Bitter Variable", "Rockwell", Georgia, serif;
-  --font-body: "Bitter Variable", "Rockwell", Georgia, serif;
-  --font-mono: "Bitter Variable", "Rockwell", Georgia, serif;
+  /* Type system: Outfit, a clean geometric sans used by many mapping and
+     Earth observation institutions, for headlines and text alike. Fonts are
+     self-hosted (see fonts.css) so nothing blocks first paint. */
+  --font-display: "Outfit Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body: "Outfit Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Outfit Variable", ui-sans-serif, system-ui, sans-serif;
 
-  /* Token names are kept from the original dark theme so every component
-     keeps working: "abyss" is the page background, "paper" the ink colour. */
-  --color-abyss: #faf8f3;
+  /* Token names are kept from the original theme so every component keeps
+     working: "abyss" is the page background, "paper" the ink colour and
+     "scan" the brand colour. */
+  --color-abyss: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #f3efe6;
-  --color-surface-3: #e9e3d6;
-  --color-line: #e2dccf;
+  --color-surface-2: #f2f5fb;
+  --color-surface-3: #e6ecf6;
+  --color-line: #dde3ee;
 
-  --color-paper: #17140f;
-  --color-muted: #4d483f;
-  --color-muted-2: #746d60;
+  --color-paper: #131a2b;
+  --color-muted: #475169;
+  --color-muted-2: #6b7489;
 
-  --color-scan: #0b6a73;
-  --color-scan-dim: #084f56;
-  --color-earth: #a0501c;
-  --color-earth-dim: #7a3c14;
+  /* Brand: deep cartographic blue, with a fresh green and a warm orange
+     for highlights (status badges, dates). */
+  --color-scan: #0a3a8f;
+  --color-scan-dim: #072b6b;
+  --color-brand: #0a3a8f;
+  --color-brand-deep: #06275f;
+  --color-brand-bright: #1d5fd1;
+  --color-leaf: #17a34a;
+  --color-leaf-dim: #12823b;
+  --color-sun: #e8730c;
 
-  --color-canopy: #2f6b46;
-  --color-canopy-dim: #1f4a30;
-  --color-gold: #84691a;
-  --color-gold-dim: #665419;
+  --color-earth: #b4501a;
+  --color-earth-dim: #8a3c12;
+  --color-canopy: #2f7a4a;
+  --color-canopy-dim: #1f5532;
+  --color-gold: #a06a00;
+  --color-gold-dim: #7a5100;
   --color-urban: #4f5d75;
   --color-urban-dim: #38425a;
 
@@ -40,21 +49,21 @@
 .theme-light {
   color-scheme: light;
 
-  --color-abyss: #faf8f3;
+  --color-abyss: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #f3efe6;
-  --color-surface-3: #e9e3d6;
-  --color-line: #e2dccf;
+  --color-surface-2: #f2f5fb;
+  --color-surface-3: #e6ecf6;
+  --color-line: #dde3ee;
 
-  --color-paper: #17140f;
-  --color-muted: #4d483f;
-  --color-muted-2: #746d60;
+  --color-paper: #131a2b;
+  --color-muted: #475169;
+  --color-muted-2: #6b7489;
 
-  --color-scan: #0b6a73;
-  --color-scan-dim: #084f56;
-  --color-earth: #a0501c;
-  --color-earth-dim: #7a3c14;
-  --color-gold: #84691a;
+  --color-scan: #0a3a8f;
+  --color-scan-dim: #072b6b;
+  --color-earth: #b4501a;
+  --color-earth-dim: #8a3c12;
+  --color-gold: #a06a00;
 }
 
 /* Deeper, richer cream variant — used for the admin dashboard so dense data
@@ -80,20 +89,20 @@
 .theme-dark {
   color-scheme: dark;
 
-  --color-abyss: #0d0f12;
-  --color-surface: #16191e;
-  --color-surface-2: #1d2128;
-  --color-surface-3: #262b33;
-  --color-line: #2f343d;
+  --color-abyss: #06275f;
+  --color-surface: #0a3a8f;
+  --color-surface-2: #0d4299;
+  --color-surface-3: #1450ad;
+  --color-line: rgba(255, 255, 255, 0.16);
 
-  --color-paper: #f7f4ec;
-  --color-muted: #c9c3b6;
-  --color-muted-2: #9b958a;
+  --color-paper: #ffffff;
+  --color-muted: #d3def3;
+  --color-muted-2: #a9bbdd;
 
-  --color-scan: #5cc6cf;
-  --color-scan-dim: #2f8f98;
-  --color-earth: #e29a5c;
-  --color-gold: #d8b850;
+  --color-scan: #6fe39a;
+  --color-scan-dim: #3fc771;
+  --color-earth: #ffb27a;
+  --color-gold: #ffd166;
 }
 
 @layer base {
@@ -114,8 +123,8 @@
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-optical-sizing: auto;
-    letter-spacing: -0.015em;
-    font-weight: 500;
+    letter-spacing: -0.01em;
+    font-weight: 600;
   }
 
   ::selection {
@@ -196,7 +205,7 @@
 /* Default course artwork when no background image is uploaded:
    contour lines over a deep teal field. */
 .course-fallback {
-  background: linear-gradient(135deg, #0f6b74 0%, #17140f 90%);
+  background: linear-gradient(135deg, #1d5fd1 0%, #06275f 90%);
 }
 
 .course-fallback::after {

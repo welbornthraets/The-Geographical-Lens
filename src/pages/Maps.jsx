@@ -5,6 +5,7 @@ import MapCard from '../components/MapCard'
 import LensMark from '../components/LensMark'
 import { MAP_CATEGORIES } from '../data/maps'
 import { useMapsData } from '../lib/content'
+import { PHOTOS } from '../data/photos'
 
 export default function Maps() {
   const { items: maps, loading } = useMapsData()
@@ -17,7 +18,7 @@ export default function Maps() {
 
   return (
     <>
-      <PageHeader eyebrow="Map library" title="Explore the source maps">
+      <PageHeader photo={PHOTOS.terraces} eyebrow="Map library" title="Explore the source maps">
         Interactive web maps, scanned map documents, and raw map images published alongside the research. Browse
         them here, or open the full file for a closer look.
       </PageHeader>

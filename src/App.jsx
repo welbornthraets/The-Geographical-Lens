@@ -72,7 +72,7 @@ export default function App() {
       </a>
       <ScrollManager pathname={location.pathname} hash={location.hash} />
       <NavBar />
-      <div id="main" className="flex-1 pt-16">
+      <div id="main" className="flex-1 pt-16 lg:pt-28">
         <Suspense fallback={<RouteLoader />}>
           <main>
             <Routes location={location}>

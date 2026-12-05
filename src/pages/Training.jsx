@@ -5,6 +5,7 @@ import CourseIcon from '../components/CourseIcon'
 import CourseStatus from '../components/CourseStatus'
 import { TRAINING_FORMATS, courseStatusLabel } from '../data/training'
 import { useCoursesData } from '../lib/content'
+import { PHOTOS } from '../data/photos'
 
 function enquiryLink(course) {
   const params = new URLSearchParams({ reason: 'Training enquiry' })
@@ -25,14 +26,14 @@ function CourseAction({ course, size = 'md' }) {
   }
   if (course.status === 'open' && course.applyUrl) {
     return (
-      <a href={course.applyUrl} target="_blank" rel="noopener noreferrer" className={`${base} bg-white text-[#17140f] hover:bg-scan hover:text-white`}>
+      <a href={course.applyUrl} target="_blank" rel="noopener noreferrer" className={`${base} bg-leaf text-white hover:bg-leaf-dim`}>
         Apply now
         <ArrowUpRight size={16} weight="bold" />
       </a>
     )
   }
   return (
-    <Link to={enquiryLink(course)} className={`${base} bg-white text-[#17140f] hover:bg-scan hover:text-white`}>
+    <Link to={enquiryLink(course)} className={`${base} bg-leaf text-white hover:bg-leaf-dim`}>
       {course.status === 'open' ? 'Apply now' : 'Register interest'}
       <ArrowRight size={16} />
     </Link>
@@ -42,7 +43,7 @@ function CourseAction({ course, size = 'md' }) {
 function CourseBanner({ course }) {
   const done = course.status === 'completed'
   return (
-    <div className="relative isolate overflow-hidden rounded-md bg-[#17140f] text-white">
+    <div className="relative isolate overflow-hidden rounded-lg bg-brand-deep text-white">
       {course.coverImageUrl ? (
         <img
           src={course.coverImageUrl}
@@ -54,7 +55,7 @@ function CourseBanner({ course }) {
       ) : (
         <div className="course-fallback absolute inset-0 -z-10" aria-hidden="true" />
       )}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#17140f]/95 via-[#17140f]/80 to-[#17140f]/40" aria-hidden="true" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-deep/95 via-brand-deep/75 to-brand-deep/25" aria-hidden="true" />
       <div className="flex min-h-[22rem] flex-col justify-end gap-5 p-6 sm:p-10">
         <div className="flex flex-wrap items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-md border border-white/30 bg-white/10">
@@ -89,7 +90,7 @@ function CourseBanner({ course }) {
 
 function CourseSheet({ course }) {
   return (
-    <article id={course.id} className="scroll-mt-24 border-t-2 border-paper py-10 sm:py-12">
+    <article id={course.id} className="scroll-mt-32 py-10 sm:py-12">
       <CourseBanner course={course} />
       <div className="mt-10 grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-12">
         {/* Course details column */}
@@ -172,7 +173,7 @@ export default function Training() {
 
   return (
     <>
-      <PageHeader eyebrow="Training" title="Training in geospatial science">
+      <PageHeader photo={PHOTOS.terraces} eyebrow="Training" title="Training in geospatial science">
         Practical courses in GIS, remote sensing, AI and open data research, taught with African case studies and
         built on open data and open source tools wherever possible.
       </PageHeader>
@@ -235,7 +236,7 @@ export default function Training() {
             </p>
             <Link
               to={enquiryLink()}
-              className="inline-flex shrink-0 items-center gap-2 rounded-sm bg-paper px-6 py-3.5 text-sm font-semibold text-abyss hover:bg-scan"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-sm font-semibold text-white hover:bg-leaf-dim"
             >
               Make a training enquiry
               <ArrowRight size={16} />

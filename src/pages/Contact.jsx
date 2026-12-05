@@ -4,6 +4,7 @@ import { CheckCircle, PaperPlaneTilt, Warning } from '@phosphor-icons/react'
 import Section, { PageHeader } from '../components/Section'
 import { submitMessage } from '../lib/content'
 import { isSupabaseConfigured } from '../lib/supabase'
+import { PHOTOS } from '../data/photos'
 
 const REASONS = ['Submit your research', 'Training enquiry', 'Press inquiry', 'General question', 'Something else']
 
@@ -63,7 +64,7 @@ export default function Contact() {
   return (
     // Contact keeps the Fraunces + Inter pairing (see .font-classic in index.css)
     <div className="font-classic">
-      <PageHeader eyebrow="Contact" title="Get in touch">
+      <PageHeader photo={PHOTOS.makerereLawn} eyebrow="Contact" title="Get in touch">
         Researcher with a study we should cover? Journalist on deadline? Just curious about a finding? Send us a
         note.
       </PageHeader>
@@ -174,7 +175,7 @@ export default function Contact() {
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="mt-2 inline-flex w-fit items-center justify-center gap-2 rounded-sm bg-paper px-7 py-3.5 text-sm font-semibold text-abyss hover:bg-scan disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex w-fit items-center justify-center gap-2 rounded-full bg-leaf px-7 py-3.5 text-sm font-semibold text-white hover:bg-scan disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'sending' ? 'Sending…' : 'Send message'}
               {status !== 'sending' && <PaperPlaneTilt size={16} weight="bold" />}

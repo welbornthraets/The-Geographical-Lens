@@ -4,13 +4,14 @@ import ResourceCard from '../components/ResourceCard'
 import LensMark from '../components/LensMark'
 import { RESOURCE_CATEGORIES } from '../data/resources'
 import { useResourcesData } from '../lib/content'
+import { PHOTOS } from '../data/photos'
 
 export default function ResourceHub() {
   const { items: resources, loading } = useResourcesData()
 
   return (
     <>
-      <PageHeader eyebrow="Resource hub" title="Resources">
+      <PageHeader photo={PHOTOS.tea} eyebrow="Resource hub" title="Resources">
         A curated list of GIS software, open data portals and learning materials for students and researchers.
       </PageHeader>
 
