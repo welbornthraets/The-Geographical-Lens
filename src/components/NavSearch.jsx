@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
 import { MagnifyingGlass, X } from '@phosphor-icons/react'
 import { usePublicationsData, useFindingsData, useFieldReportsData } from '../lib/content'
 
@@ -69,16 +68,13 @@ export default function NavSearch() {
         {open ? <X size={18} /> : <MagnifyingGlass size={18} />}
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-full mt-2 w-[min(90vw,380px)] rounded-2xl border border-line bg-abyss/40 p-3 shadow-xl backdrop-blur-xl"
+      {open && (
+          <div
+            role="dialog"
+            aria-label="Search the site"
+            className="theme-light fade-in absolute right-0 top-full mt-2 w-[min(92vw,400px)] rounded-2xl border border-line bg-surface p-3 text-paper shadow-[0_18px_50px_rgba(23,20,15,0.18)]"
           >
-            <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5">
+            <div className="flex items-center gap-2 rounded-xl border border-line bg-abyss px-3 py-2.5">
               <MagnifyingGlass size={16} className="shrink-0 text-muted-2" />
               <input
                 ref={inputRef}
@@ -104,7 +100,7 @@ export default function NavSearch() {
                         <Link
                           to={r.to}
                           onClick={close}
-                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-surface"
+                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-surface-2"
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-paper">{r.title}</span>
@@ -120,9 +116,8 @@ export default function NavSearch() {
                 )}
               </div>
             )}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   )
 }

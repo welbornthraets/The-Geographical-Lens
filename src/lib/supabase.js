@@ -1,11 +1,15 @@
-import { createClient } from '@supabase/supabase-js'
+export const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+export const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY)
 
-export const isSupabaseConfigured = Boolean(url && anonKey)
-
-export const supabase = isSupabaseConfigured ? createClient(url, anonKey) : null
+// Lazily loads the Supabase client. Public pages render their content first
+// and only then pull in the SDK, keeping it off the critical rendering path.
+let clientPromise
+export function getSupabase() {
+  if (!clientPromise) clientPromise = import('./supabaseClient').then((m) => m.supabase)
+  return clientPromise
+}
 
 export const ATTACHMENTS_BUCKET = 'attachments'
 

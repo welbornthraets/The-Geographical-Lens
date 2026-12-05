@@ -1,12 +1,9 @@
 import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
-import { AnimatePresence } from 'framer-motion'
 import NavBar from './components/NavBar'
 import Footer from './components/Footer'
 import PageTransition from './components/PageTransition'
 import LensMark from './components/LensMark'
-import RequireAuth from './components/RequireAuth'
-import SiteBackground from './components/SiteBackground'
 import { trackPageView, initLinkTracking } from './lib/analytics'
 
 const Home = lazy(() => import('./pages/Home'))
@@ -20,8 +17,8 @@ const ResourceHub = lazy(() => import('./pages/ResourceHub'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const NotFound = lazy(() => import('./pages/NotFound'))
-const AdminLogin = lazy(() => import('./pages/admin/Login'))
-const AdminDashboard = lazy(() => import('./pages/admin/Dashboard'))
+// Admin is a separate bundle (auth, editor, charts) that public visitors never download.
+const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'))
 
 function RouteLoader() {
   return (
@@ -31,50 +28,56 @@ function RouteLoader() {
   )
 }
 
+function ScrollToTop({ pathname }) {
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
 export default function App() {
   const location = useLocation()
+  const isAdmin = location.pathname.startsWith('/admin')
+  // The home page opens on a full-bleed photo, so the nav sits on top of it.
+  const overlayNav = location.pathname === '/'
 
   useEffect(() => {
     initLinkTracking()
   }, [])
 
   useEffect(() => {
-    if (location.pathname.startsWith('/admin')) return
+    if (isAdmin) return
     trackPageView(location.pathname)
-  }, [location.pathname])
+  }, [location.pathname, isAdmin])
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <SiteBackground />
-      <NavBar />
-      <div className="flex-1 pt-[56px]">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:text-abyss"
+      >
+        Skip to content
+      </a>
+      <ScrollToTop pathname={location.pathname} />
+      <NavBar overlay={overlayNav} />
+      <div id="main" className={`flex-1 ${overlayNav ? '' : 'pt-16'}`}>
         <Suspense fallback={<RouteLoader />}>
-          <AnimatePresence mode="sync" initial={false}>
-            <PageTransition key={location.pathname}>
-              <Routes location={location}>
-                <Route path="/" element={<Home />} />
-                <Route path="/publications" element={<Publications />} />
-                <Route path="/publications/:slug" element={<PublicationDetail />} />
-                <Route path="/findings" element={<Findings />} />
-                <Route path="/maps" element={<Maps />} />
-                <Route path="/field-reports" element={<FieldReports />} />
-                <Route path="/field-reports/:slug" element={<FieldReportDetail />} />
-                <Route path="/resources" element={<ResourceHub />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route
-                  path="/admin"
-                  element={
-                    <RequireAuth>
-                      <AdminDashboard />
-                    </RequireAuth>
-                  }
-                />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </PageTransition>
-          </AnimatePresence>
+          <PageTransition key={location.pathname}>
+            <Routes location={location}>
+              <Route path="/" element={<Home />} />
+              <Route path="/publications" element={<Publications />} />
+              <Route path="/publications/:slug" element={<PublicationDetail />} />
+              <Route path="/findings" element={<Findings />} />
+              <Route path="/maps" element={<Maps />} />
+              <Route path="/field-reports" element={<FieldReports />} />
+              <Route path="/field-reports/:slug" element={<FieldReportDetail />} />
+              <Route path="/resources" element={<ResourceHub />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/admin/*" element={<AdminRoutes />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </PageTransition>
         </Suspense>
       </div>
       <Footer />

@@ -32,15 +32,15 @@ export default function Footer() {
   const activeSocials = SOCIAL_PLATFORMS.filter((p) => social[p.key])
 
   return (
-    <footer className="border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 md:grid-cols-4">
-          <div className="md:col-span-2">
+    <footer className="theme-dark bg-abyss text-paper">
+      <div className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
+        <div className="grid gap-12 md:grid-cols-12">
+          <div className="md:col-span-6">
             <div className="flex items-center gap-3">
-              <LensMark size={30} />
-              <span className="font-display text-lg text-paper">The Geographical Lens</span>
+              <LensMark size={36} />
+              <span className="font-display text-2xl text-paper">The Geographical Lens</span>
             </div>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
+            <p className="text-pretty mt-5 max-w-md text-base leading-relaxed text-muted">
               {copy.footerIntro || DEFAULT_FOOTER_INTRO}
             </p>
             <p className="coordinate mt-6 text-xs text-muted-2">
@@ -48,9 +48,9 @@ export default function Footer() {
             </p>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-scan">Explore</h3>
-            <ul className="mt-4 flex flex-col gap-3 text-sm text-muted">
+          <div className="md:col-span-3">
+            <h3 className="kicker text-muted-2">Explore</h3>
+            <ul className="mt-5 flex flex-col gap-3 text-[0.95rem] text-muted">
               <li><NavLink to="/publications" className="hover:text-paper">Publications</NavLink></li>
               <li><NavLink to="/findings" className="hover:text-paper">Findings</NavLink></li>
               <li><NavLink to="/maps" className="hover:text-paper">Map library</NavLink></li>
@@ -60,12 +60,12 @@ export default function Footer() {
             </ul>
           </div>
 
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-scan">Contact</h3>
-            <ul className="mt-4 flex flex-col gap-3 text-sm text-muted">
+          <div className="md:col-span-3">
+            <h3 className="kicker text-muted-2">Contact</h3>
+            <ul className="mt-5 flex flex-col gap-3 text-[0.95rem] text-muted">
               <li><NavLink to="/contact" className="hover:text-paper">Get in touch</NavLink></li>
               <li>
-                <a href="mailto:hey.geographicalllens@protonmail.com" className="hover:text-paper">
+                <a href="mailto:hey.geographicalllens@protonmail.com" className="break-all hover:text-paper">
                   hey.geographicalllens@protonmail.com
                 </a>
               </li>
@@ -73,8 +73,8 @@ export default function Footer() {
 
             {activeSocials.length > 0 && (
               <>
-                <h3 className="mt-6 text-xs font-semibold uppercase tracking-widest text-scan">Follow us</h3>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+                <h3 className="kicker mt-8 text-muted-2">Follow us</h3>
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   {activeSocials.map(({ key, label, icon }) => (
                     <a
                       key={key}
@@ -85,7 +85,7 @@ export default function Footer() {
                       title={label}
                       className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1.5 transition-transform hover:scale-110"
                     >
-                      <img src={icon} alt="" className="h-full w-full object-contain" />
+                      <img src={icon} alt="" width="24" height="24" loading="lazy" className="h-full w-full object-contain" />
                     </a>
                   ))}
                 </div>
@@ -95,9 +95,9 @@ export default function Footer() {
         </div>
 
         {partners.length > 0 && (
-          <div className="mt-12 border-t border-line pt-8">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-scan">Our partners</h3>
-            <div className="mt-4 flex flex-wrap items-center gap-6">
+          <div className="mt-14 border-t border-line pt-8">
+            <h3 className="kicker text-muted-2">Our partners</h3>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
               {partners.map((partner) => (
                 <a
                   key={partner.id}
@@ -106,19 +106,19 @@ export default function Footer() {
                   rel="noreferrer"
                   aria-label={partner.name}
                   title={partner.name}
-                  className="flex h-20 w-40 items-center justify-center overflow-hidden rounded-lg bg-white p-3 opacity-90 transition-opacity hover:opacity-100"
+                  className="flex h-16 w-36 items-center justify-center overflow-hidden rounded-lg bg-white p-3 opacity-90 transition-opacity hover:opacity-100"
                 >
-                  <img src={partner.logoUrl} alt="" className="h-full w-full object-contain" />
+                  <img src={partner.logoUrl} alt="" loading="lazy" className="h-full w-full object-contain" />
                 </a>
               ))}
             </div>
           </div>
         )}
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-paper sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted-2 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} {copy.footerCopyright || DEFAULT_FOOTER_COPYRIGHT}</span>
-          <span className="flex items-center gap-4">
-            <span className="coordinate">{copy.footerTagline || DEFAULT_FOOTER_TAGLINE}</span>
+          <span className="flex items-center gap-5">
+            <span className="kicker text-[0.65rem]">{copy.footerTagline || DEFAULT_FOOTER_TAGLINE}</span>
             <NavLink to="/admin/login" className="hover:text-paper">Admin</NavLink>
           </span>
         </div>

@@ -25,7 +25,7 @@ const SATELLITE_URL_BASE =
   'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default'
 const SATELLITE_ATTRIBUTION =
   '&copy; <a href="https://worldview.earthdata.nasa.gov" target="_blank" rel="noreferrer">NASA EOSDIS GIBS / Worldview</a>'
-const MAP_TILE_URL = 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+const MAP_TILE_URL = 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
 const MAP_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noreferrer">CARTO</a>'
 
@@ -47,7 +47,7 @@ function ZoomControls() {
         type="button"
         onClick={() => map.zoomIn()}
         aria-label="Zoom in"
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface/90 text-paper backdrop-blur transition-colors hover:border-scan hover:text-scan"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm transition-colors hover:border-scan hover:text-scan"
       >
         <Plus size={14} weight="bold" />
       </button>
@@ -55,7 +55,7 @@ function ZoomControls() {
         type="button"
         onClick={() => map.zoomOut()}
         aria-label="Zoom out"
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface/90 text-paper backdrop-blur transition-colors hover:border-scan hover:text-scan"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm transition-colors hover:border-scan hover:text-scan"
       >
         <Minus size={14} weight="bold" />
       </button>
@@ -63,7 +63,7 @@ function ZoomControls() {
         type="button"
         onClick={() => map.setView(AFRICA_CENTER, DEFAULT_ZOOM)}
         aria-label="Reset map view"
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface/90 text-paper backdrop-blur transition-colors hover:border-scan hover:text-scan"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm transition-colors hover:border-scan hover:text-scan"
       >
         <ArrowCounterClockwise size={14} weight="bold" />
       </button>
@@ -80,7 +80,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-line"
+      className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_10px_40px_rgba(23,20,15,0.06)]"
       role="img"
       aria-label="Map of Africa with markers for featured research locations. Use the on-screen controls or drag and pinch to zoom and pan."
     >
@@ -133,13 +133,13 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
       </MapContainer>
 
       <div className="absolute left-3 top-3 z-[1000] flex flex-col gap-1.5">
-        <div className="flex overflow-hidden rounded-lg border border-line bg-surface/90 backdrop-blur">
+        <div className="flex overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
           <button
             type="button"
             onClick={() => setMode('map')}
             aria-pressed={!isSatellite}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] transition-colors ${
-              !isSatellite ? 'bg-scan/10 text-scan' : 'text-muted hover:text-paper'
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors ${
+              !isSatellite ? 'bg-paper text-abyss' : 'text-muted hover:text-paper'
             }`}
           >
             <MapTrifold size={13} weight="bold" />
@@ -149,8 +149,8 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
             type="button"
             onClick={() => setMode('satellite')}
             aria-pressed={isSatellite}
-            className={`flex items-center gap-1.5 border-l border-line px-2.5 py-1.5 text-[11px] transition-colors ${
-              isSatellite ? 'bg-scan/10 text-scan' : 'text-muted hover:text-paper'
+            className={`flex items-center gap-1.5 border-l border-line px-3 py-1.5 text-xs font-semibold transition-colors ${
+              isSatellite ? 'bg-paper text-abyss' : 'text-muted hover:text-paper'
             }`}
           >
             <Planet size={13} weight="bold" />
@@ -159,7 +159,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
         </div>
 
         {isSatellite && (
-          <div className="flex overflow-hidden rounded-lg border border-line bg-surface/90 backdrop-blur">
+          <div className="flex overflow-hidden rounded-lg border border-line bg-surface shadow-sm">
             {SATELLITE_DATES.map((d, i) => (
               <button
                 key={d.date}
@@ -168,7 +168,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
                 aria-pressed={dateIndex === i}
                 className={`coordinate px-2.5 py-1.5 text-[10px] transition-colors ${
                   i > 0 ? 'border-l border-line' : ''
-                } ${dateIndex === i ? 'bg-scan/10 text-scan' : 'text-muted-2 hover:text-paper'}`}
+                } ${dateIndex === i ? 'bg-paper text-abyss' : 'text-muted-2 hover:text-paper'}`}
               >
                 {d.label}
               </button>
@@ -177,8 +177,8 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
         )}
       </div>
 
-      <p className="coordinate pointer-events-none absolute bottom-3 left-3 z-[1000] text-[10px] text-muted-2">
-        {isSatellite ? `NASA VIIRS · ${satelliteDate.label}` : 'DRAG TO PAN · PINCH OR USE +/− TO ZOOM'}
+      <p className="pointer-events-none absolute bottom-3 left-3 z-[1000] rounded bg-surface/85 px-2 py-0.5 text-[11px] text-muted">
+        {isSatellite ? `NASA VIIRS · ${satelliteDate.label}` : 'Drag to pan · pinch or use +/− to zoom'}
       </p>
     </div>
   )

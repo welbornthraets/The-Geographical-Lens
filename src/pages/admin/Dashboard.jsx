@@ -16,7 +16,7 @@ import githubIcon from '../../social-icons/Github.png'
 import tiktokIcon from '../../social-icons/TikTok.png'
 import instagramIcon from '../../social-icons/Instagram.png'
 import facebookIcon from '../../social-icons/Facebook.png'
-import { supabase } from '../../lib/supabase'
+import { supabase } from '../../lib/supabaseClient'
 import {
   fetchPublications,
   fetchFindings,
