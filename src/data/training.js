@@ -1,19 +1,39 @@
-import {
-  Polygon,
-  GlobeHemisphereEast,
-  BookOpenText,
-  Cpu,
-  CloudRain,
-  Detective,
-} from '@phosphor-icons/react'
+// Course status values the admin can choose from.
+export const COURSE_STATUSES = [
+  { id: 'open', label: 'Applications open' },
+  { id: 'upcoming', label: 'Upcoming' },
+  { id: 'in-progress', label: 'In progress' },
+  { id: 'completed', label: 'Completed' },
+]
 
-// Training programmes offered by The Geographical Lens. Edit this file to
-// change course content; each course gets its own anchor on /training.
+export function courseStatusLabel(id) {
+  return COURSE_STATUSES.find((s) => s.id === id)?.label ?? 'Upcoming'
+}
+
+// Icon keys the admin can pick for a course (rendered by CourseIcon).
+export const COURSE_ICON_OPTIONS = [
+  { id: 'gis', label: 'GIS (polygon)' },
+  { id: 'satellite', label: 'Remote sensing (globe)' },
+  { id: 'research', label: 'Research (book)' },
+  { id: 'ai', label: 'AI (chip)' },
+  { id: 'climate', label: 'Climate (rain cloud)' },
+  { id: 'osint', label: 'OSINT (detective)' },
+  { id: 'map', label: 'Mapping (map)' },
+  { id: 'data', label: 'Data (database)' },
+]
+
+// Default training programmes. Courses are managed from the admin dashboard
+// (Training tab); this list is shown until the courses table has rows.
+// Each course gets its own anchor on /training.
 export const COURSES = [
   {
     id: 'gis',
     code: 'GL-T101',
-    icon: Polygon,
+    icon: 'gis',
+    status: 'upcoming',
+    schedule: '',
+    applyUrl: '',
+    coverImageUrl: '',
     title: 'Geographic Information Systems for Research',
     level: 'Foundation',
     audience: 'Students, early-career researchers and analysts new to spatial data',
@@ -32,7 +52,11 @@ export const COURSES = [
   {
     id: 'remote-sensing',
     code: 'GL-T102',
-    icon: GlobeHemisphereEast,
+    icon: 'satellite',
+    status: 'upcoming',
+    schedule: '',
+    applyUrl: '',
+    coverImageUrl: '',
     title: 'Remote Sensing and Earth Observation',
     level: 'Foundation to intermediate',
     audience: 'Geographers, environmental scientists and GIS users moving into satellite data',
@@ -51,7 +75,11 @@ export const COURSES = [
   {
     id: 'geo-research-ai',
     code: 'GL-T201',
-    icon: BookOpenText,
+    icon: 'research',
+    status: 'upcoming',
+    schedule: '',
+    applyUrl: '',
+    coverImageUrl: '',
     title: 'Geographic Research in the Age of AI',
     level: 'All levels',
     audience: 'Researchers, lecturers, postgraduate students and research managers',
@@ -70,7 +98,11 @@ export const COURSES = [
   {
     id: 'ai-gis-rs',
     code: 'GL-T202',
-    icon: Cpu,
+    icon: 'ai',
+    status: 'upcoming',
+    schedule: '',
+    applyUrl: '',
+    coverImageUrl: '',
     title: 'AI in GIS and Remote Sensing',
     level: 'Intermediate to advanced',
     audience: 'Analysts and researchers comfortable with GIS and basic Python',
@@ -89,7 +121,11 @@ export const COURSES = [
   {
     id: 'climate-open-data',
     code: 'GL-T203',
-    icon: CloudRain,
+    icon: 'climate',
+    status: 'upcoming',
+    schedule: '',
+    applyUrl: '',
+    coverImageUrl: '',
     title: 'Climate Research Using Open Data',
     level: 'Intermediate',
     audience: 'Climate, agriculture, water and disaster-risk researchers and practitioners',
@@ -108,7 +144,11 @@ export const COURSES = [
   {
     id: 'osint-geography',
     code: 'GL-T204',
-    icon: Detective,
+    icon: 'osint',
+    status: 'upcoming',
+    schedule: '',
+    applyUrl: '',
+    coverImageUrl: '',
     title: 'OSINT in Geography',
     level: 'Intermediate',
     audience: 'Journalists, researchers, human rights and humanitarian practitioners',

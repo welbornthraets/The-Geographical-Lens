@@ -8,8 +8,9 @@ import SatelliteBanner from '../components/SatelliteBanner'
 import { formatCoord } from '../lib/geo'
 import { THEMES, THEME_SWATCH_CLASSES } from '../data/publications'
 import { MISSION, PRINCIPLES } from '../data/principles'
-import { COURSES } from '../data/training'
-import { usePublicationsData, useFindingsData, useFieldReportsData } from '../lib/content'
+import CourseIcon from '../components/CourseIcon'
+import CourseStatus from '../components/CourseStatus'
+import { usePublicationsData, useFindingsData, useFieldReportsData, useCoursesData } from '../lib/content'
 
 function TextLink({ to, children }) {
   return (
@@ -27,6 +28,7 @@ export default function Home() {
   const findings = useFindingsData()
   const publications = usePublicationsData()
   const { items: fieldReports } = useFieldReportsData()
+  const { items: courses } = useCoursesData()
   const latestPubs = publications.slice(0, 4)
   const latestReports = fieldReports.slice(0, 3)
 
@@ -104,27 +106,41 @@ export default function Home() {
         </SectionHeading>
 
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {COURSES.map((c) => {
-            const Icon = c.icon
-            return (
-              <li key={c.id}>
-                <Link
-                  to={`/training#${c.id}`}
-                  className="group flex h-full flex-col rounded-md border border-line bg-surface p-6 hover:border-paper"
-                >
-                  <span className="flex items-center justify-between">
-                    <Icon size={28} className="text-scan" />
-                    <span className="coordinate text-xs font-semibold text-muted-2">{c.code}</span>
-                  </span>
-                  <h3 className="text-balance mt-5 font-display text-xl font-semibold leading-snug text-paper group-hover:text-scan">
+          {courses.map((c) => (
+            <li key={c.id}>
+              <Link
+                to={`/training#${c.id}`}
+                className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface hover:border-paper"
+              >
+                <div className="relative isolate flex h-36 items-end justify-between bg-[#17140f] p-4 text-white">
+                  {c.coverImageUrl ? (
+                    <img
+                      src={c.coverImageUrl}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className={`absolute inset-0 -z-10 h-full w-full object-cover ${c.status === 'completed' ? 'grayscale' : ''}`}
+                    />
+                  ) : (
+                    <span className="course-fallback absolute inset-0 -z-10" aria-hidden="true" />
+                  )}
+                  <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#17140f]/85 to-[#17140f]/20" aria-hidden="true" />
+                  <CourseIcon name={c.icon} size={28} />
+                  <CourseStatus status={c.status} />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <span className="coordinate text-xs font-semibold text-muted-2">{c.code}</span>
+                  <h3 className="text-balance mt-2 font-display text-xl font-semibold leading-snug text-paper group-hover:text-scan">
                     {c.title}
                   </h3>
                   <p className="mt-2 flex-1 text-[0.95rem] leading-relaxed text-muted">{c.audience}</p>
-                  <p className="mt-5 border-t border-line pt-4 text-sm font-semibold text-paper/80">Level: {c.level}</p>
-                </Link>
-              </li>
-            )
-          })}
+                  <p className="mt-5 border-t border-line pt-4 text-sm font-semibold text-paper/80">
+                    {c.schedule || (c.level && `Level: ${c.level}`)}
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
         </ol>
       </Section>
 

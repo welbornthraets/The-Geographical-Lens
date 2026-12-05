@@ -8,6 +8,7 @@ import { TEAM_MEMBERS as STATIC_TEAM_MEMBERS } from '../data/team'
 import { HERO_IMAGES as STATIC_HERO_IMAGES } from '../data/heroImages'
 import { PARTNERS as STATIC_PARTNERS } from '../data/partners'
 import { RESOURCES as STATIC_RESOURCES } from '../data/resources'
+import { COURSES as STATIC_COURSES } from '../data/training'
 
 function slugify(text) {
   return text
@@ -278,6 +279,30 @@ export async function deleteHeroImage(id) {
   if (error) throw error
 }
 
+export async function fetchCourses() {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase
+    .from('courses')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return data
+}
+
+export async function upsertCourse(course) {
+  const supabase = await getSupabase()
+  const row = { ...course, slug: course.slug || slugify(course.title) }
+  const { error } = await supabase.from('courses').upsert(row)
+  if (error) throw error
+}
+
+export async function deleteCourse(id) {
+  const supabase = await getSupabase()
+  const { error } = await supabase.from('courses').delete().eq('id', id)
+  if (error) throw error
+}
+
 export async function uploadAttachment(file, folder) {
   const supabase = await getSupabase()
   const cleanName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
@@ -370,6 +395,35 @@ function normalizeResource(row) {
     category: row.category,
     link: row.link,
     iconUrl: row.icon_url,
+  }
+}
+
+function splitLines(text) {
+  return (text || '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+}
+
+function normalizeCourse(row) {
+  return {
+    id: row.slug,
+    code: row.code || '',
+    icon: row.icon || 'map',
+    title: row.title,
+    level: row.level || '',
+    audience: row.audience || '',
+    summary: row.summary || '',
+    modules: splitLines(row.modules),
+    tools: (row.tools || '')
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean),
+    outcome: row.outcome || '',
+    status: row.status || 'upcoming',
+    schedule: row.schedule || '',
+    applyUrl: row.apply_url || '',
+    coverImageUrl: row.cover_image_url || '',
   }
 }
 
@@ -586,6 +640,12 @@ export function usePartnersData() {
 
 export function useResourcesData() {
   return useRemoteList('resources', fetchResources, normalizeResource, STATIC_RESOURCES)
+}
+
+export function useCoursesData() {
+  return useRemoteList('courses', fetchCourses, normalizeCourse, STATIC_COURSES, {
+    keepFallbackWhenEmpty: true,
+  })
 }
 
 export function useHeroImagesData() {

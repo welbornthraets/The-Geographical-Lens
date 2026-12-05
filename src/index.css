@@ -193,6 +193,21 @@
   filter: invert(1);
 }
 
+/* Default course artwork when no background image is uploaded:
+   contour lines over a deep teal field. */
+.course-fallback {
+  background: linear-gradient(135deg, #0f6b74 0%, #17140f 90%);
+}
+
+.course-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./assets/contours.svg") center / cover no-repeat;
+  filter: invert(1);
+  opacity: 0.3;
+}
+
 /* Faint graticule, like gridded mapping paper */
 .graticule-bg {
   background-image:
