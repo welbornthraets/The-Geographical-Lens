@@ -11,12 +11,25 @@ export const THEMES = [
 // theme badges read like a map legend rather than one flat accent color.
 // Written as complete literal class strings so Tailwind's scanner can find
 // them (dynamic `bg-${x}/10` interpolation would not be detected).
+export function themeLabel(id) {
+  return THEMES.find((t) => t.id === id)?.label ?? id
+}
+
 export const THEME_BADGE_CLASSES = {
-  'land-cover': 'border-canopy/30 bg-canopy/10 text-canopy',
-  water: 'border-scan/30 bg-scan/10 text-scan',
-  climate: 'border-earth/30 bg-earth/10 text-earth',
-  urban: 'border-urban/30 bg-urban/10 text-urban',
-  agriculture: 'border-gold/30 bg-gold/10 text-gold',
+  'land-cover': 'text-canopy',
+  water: 'text-scan',
+  climate: 'text-earth',
+  urban: 'text-urban',
+  agriculture: 'text-gold',
+}
+
+// Solid swatch used as a small legend dot / top rule on cards.
+export const THEME_SWATCH_CLASSES = {
+  'land-cover': 'bg-canopy',
+  water: 'bg-scan',
+  climate: 'bg-earth',
+  urban: 'bg-urban',
+  agriculture: 'bg-gold',
 }
 
 export const PUBLICATIONS = [

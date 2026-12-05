@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { CheckCircle, PaperPlaneTilt, Warning } from '@phosphor-icons/react'
-import Section, { Eyebrow } from '../components/Section'
-import Reveal from '../components/Reveal'
+import Section, { PageHeader } from '../components/Section'
 import { submitMessage } from '../lib/content'
 import { isSupabaseConfigured } from '../lib/supabase'
 
@@ -50,19 +49,15 @@ export default function Contact() {
   }
 
   return (
-    <Section className="py-28 sm:py-32">
-      <Reveal>
-        <Eyebrow>Contact</Eyebrow>
-        <h1 className="text-balance mt-3 max-w-2xl font-display text-4xl text-paper sm:text-5xl">
-          Get in touch
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-          Researcher with a study we should cover? Journalist on deadline? Just curious about a
-          finding? Send us a note.
-        </p>
-      </Reveal>
+    <>
+      <PageHeader eyebrow="Contact" title="Get in touch">
+        Researcher with a study we should cover? Journalist on deadline? Just curious about a finding? Send us a
+        note.
+      </PageHeader>
 
-      <Reveal delay={0.1} className="mt-10 max-w-xl">
+      <Section className="py-12 sm:py-16">
+      <div className="grid gap-12 md:grid-cols-[1.3fr_0.7fr]">
+      <div className="max-w-xl">
         {status === 'sent' ? (
           <div className="flex items-start gap-4 rounded-2xl border border-scan/40 bg-scan/5 p-8">
             <CheckCircle size={28} weight="fill" className="mt-0.5 shrink-0 text-scan" />
@@ -77,7 +72,7 @@ export default function Contact() {
         ) : (
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
             <div>
-              <label htmlFor="name" className="text-sm text-paper">
+              <label htmlFor="name" className="text-sm font-semibold text-paper">
                 Name
               </label>
               <input
@@ -86,7 +81,7 @@ export default function Contact() {
                 autoComplete="name"
                 value={form.name}
                 onChange={(e) => update('name', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? 'name-error' : undefined}
               />
@@ -98,7 +93,7 @@ export default function Contact() {
             </div>
 
             <div>
-              <label htmlFor="email" className="text-sm text-paper">
+              <label htmlFor="email" className="text-sm font-semibold text-paper">
                 Email
               </label>
               <input
@@ -107,7 +102,7 @@ export default function Contact() {
                 autoComplete="email"
                 value={form.email}
                 onChange={(e) => update('email', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'email-error' : undefined}
               />
@@ -119,14 +114,14 @@ export default function Contact() {
             </div>
 
             <div>
-              <label htmlFor="reason" className="text-sm text-paper">
+              <label htmlFor="reason" className="text-sm font-semibold text-paper">
                 Reason for contact
               </label>
               <select
                 id="reason"
                 value={form.reason}
                 onChange={(e) => update('reason', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
               >
                 {REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -137,7 +132,7 @@ export default function Contact() {
             </div>
 
             <div>
-              <label htmlFor="message" className="text-sm text-paper">
+              <label htmlFor="message" className="text-sm font-semibold text-paper">
                 Message
               </label>
               <textarea
@@ -145,7 +140,7 @@ export default function Contact() {
                 rows={5}
                 value={form.message}
                 onChange={(e) => update('message', e.target.value)}
-                className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-4 py-3 text-sm text-paper outline-none focus:border-scan"
+                className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? 'message-error' : undefined}
               />
@@ -166,14 +161,39 @@ export default function Contact() {
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-scan px-6 py-3 text-sm font-medium text-abyss transition-transform hover:scale-[1.02] disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex w-fit items-center justify-center gap-2 rounded-full bg-paper px-7 py-3.5 text-sm font-semibold text-abyss transition-colors hover:bg-scan disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'sending' ? 'Sending…' : 'Send message'}
               {status !== 'sending' && <PaperPlaneTilt size={16} weight="bold" />}
             </button>
           </form>
         )}
-      </Reveal>
-    </Section>
+      </div>
+
+      <aside className="flex flex-col gap-8 md:border-l md:border-line md:pl-10">
+        <div>
+          <h2 className="kicker text-muted-2">Email us directly</h2>
+          <a
+            href="mailto:hey.geographicalllens@protonmail.com"
+            className="mt-3 block break-all font-display text-lg text-paper hover:text-scan"
+          >
+            hey.geographicalllens@protonmail.com
+          </a>
+        </div>
+        <div>
+          <h2 className="kicker text-muted-2">Submitting research?</h2>
+          <p className="mt-3 leading-relaxed text-muted">
+            Include the paper's title, journal, and a link or DOI. We credit every study in full and link back to
+            the original.
+          </p>
+        </div>
+        <div>
+          <h2 className="kicker text-muted-2">Response time</h2>
+          <p className="mt-3 leading-relaxed text-muted">We read every message and reply within a few days.</p>
+        </div>
+      </aside>
+      </div>
+      </Section>
+    </>
   )
 }

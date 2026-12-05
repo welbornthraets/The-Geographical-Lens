@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowSquareOut } from '@phosphor-icons/react'
 import { useSiteCopy } from '../lib/content'
 
@@ -54,76 +53,112 @@ const FRAMES = [
   },
 ].map((frame) => ({
   ...frame,
-  src: `${SNAPSHOT_BASE}?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=${frame.date}&WRAP=day&BBOX=${AFRICA_BBOX}&FORMAT=image/jpeg&WIDTH=1600&HEIGHT=1600`,
+  src: `${SNAPSHOT_BASE}?REQUEST=GetSnapshot&LAYERS=VIIRS_SNPP_CorrectedReflectance_TrueColor&CRS=EPSG:4326&TIME=${frame.date}&WRAP=day&BBOX=${AFRICA_BBOX}&FORMAT=image/jpeg&WIDTH=1100&HEIGHT=1100`,
 }))
 
+const SLIDE_MS = 7000
+
 export default function SatelliteBanner() {
-  const reduce = useReducedMotion()
-  const [index, setIndex] = useState(0)
+  const ref = useRef(null)
   const copy = useSiteCopy()
+  const [inView, setInView] = useState(false)
+  const [loaded, setLoaded] = useState([]) // frame indexes that finished downloading
+  const [index, setIndex] = useState(0)
 
+  // Nothing is requested from NASA until the section is near the viewport.
   useEffect(() => {
-    if (reduce) return
-    const id = setInterval(() => {
-      setIndex((i) => (i + 1) % FRAMES.length)
-    }, 7000)
-    return () => clearInterval(id)
-  }, [reduce])
+    if (!ref.current) return
+    if (typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return
+    }
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: '300px' })
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [])
 
+  // Only rotate while visible, and only to frames that have already loaded.
+  useEffect(() => {
+    if (!inView || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const id = setInterval(() => {
+      setIndex((i) => {
+        const next = (i + 1) % FRAMES.length
+        return loaded.includes(next) ? next : i
+      })
+    }, SLIDE_MS)
+    return () => clearInterval(id)
+  }, [inView, loaded])
+
+  // Preload one frame ahead of the one showing.
+  const nextIndex = (index + 1) % FRAMES.length
+  const markLoaded = (i) => setLoaded((l) => (l.includes(i) ? l : [...l, i]))
   const frame = FRAMES[index]
 
   return (
-    <div className="relative h-[70vh] min-h-[420px] w-full overflow-hidden border-y border-line bg-abyss">
-      <AnimatePresence mode="sync" initial={false}>
-        <motion.img
-          key={frame.src}
-          src={frame.src}
-          alt={frame.alt}
-          loading="lazy"
-          decoding="async"
-          initial={{ opacity: 0, scale: reduce ? 1 : 1.02 }}
-          animate={{ opacity: 1, scale: reduce ? 1 : 1.08 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            opacity: { duration: 1.6, ease: 'easeInOut' },
-            scale: { duration: 7.6, ease: 'linear' },
-          }}
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      </AnimatePresence>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-abyss via-abyss/40 to-abyss/10"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-abyss/70 via-transparent to-transparent"
-      />
-
-      <div className="relative flex h-full items-end">
-        <div className="mx-auto w-full max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14">
-          <h2 className="text-balance max-w-xl font-display text-3xl text-paper sm:text-4xl">
+    <section ref={ref} className="theme-dark bg-abyss text-paper">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-20 sm:px-8 sm:py-28 md:grid-cols-[0.9fr_1.1fr] md:gap-16">
+        <div>
+          <p className="kicker text-[#e9c46a]">Seen from orbit</p>
+          <h2 className="text-balance mt-4 font-display text-4xl leading-[1.08] text-paper sm:text-5xl">
             {copy.satelliteBannerHeading || DEFAULT_SATELLITE_HEADING}
           </h2>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted">
-            Pulled live from NASA's GIBS imagery service, the same open feed behind NASA
-            Worldview. The image above cycles through real capture dates across the year.
+          <p className="text-pretty mt-5 max-w-md text-lg leading-relaxed text-muted">
+            Pulled live from NASA's GIBS imagery service, the same open feed behind NASA Worldview. The image
+            cycles through real capture dates across the year.
           </p>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-            <span className="coordinate text-[11px] text-scan">{frame.label}</span>
+          <div className="mt-8 flex flex-col gap-3 border-t border-line pt-5">
+            <span className="coordinate text-sm text-paper" aria-live="polite">
+              {frame.label}
+            </span>
             <a
               href="https://worldview.earthdata.nasa.gov"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs text-muted-2 hover:text-scan"
+              className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-scan hover:underline"
             >
               Explore NASA Worldview
-              <ArrowSquareOut size={12} />
+              <ArrowSquareOut size={14} />
             </a>
           </div>
         </div>
+
+        <figure className="relative aspect-square w-full overflow-hidden rounded-3xl bg-surface">
+          {inView || loaded.length > 0
+            ? FRAMES.map((f, i) =>
+                i === index || i === nextIndex || loaded.includes(i) ? (
+                  <img
+                    key={f.src}
+                    src={f.src}
+                    alt={i === index ? f.alt : ''}
+                    aria-hidden={i !== index}
+                    decoding="async"
+                    onLoad={() => markLoaded(i)}
+                    className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1400ms] ${
+                      i === index && loaded.includes(i) ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                ) : null,
+              )
+            : null}
+          {!loaded.includes(index) && (
+            <div aria-hidden="true" className="absolute inset-0 animate-pulse bg-surface-2" />
+          )}
+          <div className="absolute bottom-0 left-0 flex gap-1.5 p-4">
+            {FRAMES.map((f, i) => (
+              <button
+                key={f.date}
+                type="button"
+                aria-label={`Show ${f.label}`}
+                aria-current={i === index}
+                onClick={() => setIndex(i)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  i === index ? 'w-6 bg-white' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
+        </figure>
       </div>
-    </div>
+    </section>
   )
 }

@@ -6,17 +6,17 @@ export default function ResourceCard({ resource }) {
       href={resource.link}
       target="_blank"
       rel="noreferrer"
-      className="group flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-6 transition-colors duration-300 hover:border-muted-2"
+      className="group flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-6 transition-[border-color,box-shadow] duration-300 hover:border-paper/25 hover:shadow-[0_14px_40px_rgba(23,20,15,0.08)]"
     >
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white">
           {resource.iconUrl ? (
-            <img src={resource.iconUrl} alt="" className="h-full w-full object-contain p-1" />
+            <img src={resource.iconUrl} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
           ) : (
             <LinkIcon size={18} weight="bold" className="text-abyss" />
           )}
         </span>
-        <h3 className="text-balance font-display text-base leading-snug text-paper group-hover:text-scan">
+        <h3 className="text-balance font-display text-lg leading-snug text-paper group-hover:text-scan">
           {resource.title}
         </h3>
       </div>
@@ -25,7 +25,7 @@ export default function ResourceCard({ resource }) {
         <p className="flex-1 text-sm leading-relaxed text-muted">{resource.description}</p>
       )}
 
-      <span className="inline-flex items-center gap-1.5 text-xs text-muted-2 group-hover:text-scan">
+      <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-scan">
         Visit resource
         <ArrowSquareOut size={12} />
       </span>

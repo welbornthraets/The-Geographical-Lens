@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from './supabase'
+import { getSupabase, isSupabaseConfigured } from './supabase'
 
 function parseUserAgent(ua) {
   let browser = 'Unknown'
@@ -51,6 +51,7 @@ async function logEvent(eventType, { path, label } = {}) {
   try {
     const ip = await getClientIp()
     const { browser, os, deviceType } = parseUserAgent(navigator.userAgent)
+    const supabase = await getSupabase()
     await supabase.from('analytics_events').insert({
       session_id: getSessionId(),
       event_type: eventType,

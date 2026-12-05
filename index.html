@@ -5,7 +5,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="The Geographical Lens — geospatial and remote sensing research findings across Africa, made for the public." />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#faf8f3" />
     <title>The Geographical Lens — Geospatial Research on Africa</title>
     <link rel="canonical" href="https://the-geographical-lens.vercel.app/" />
 
@@ -21,12 +22,22 @@
     <meta name="twitter:description" content="Geospatial and remote sensing research findings across Africa, made for the public." />
     <meta name="twitter:image" content="https://the-geographical-lens.vercel.app/og-image.jpg" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2" />
+    <script>
+      // Home page only: start downloading the hero photo immediately, in
+      // parallel with the app's JavaScript, so it paints as early as possible.
+      if (location.pathname === '/') {
+        var l = document.createElement('link')
+        l.rel = 'preload'
+        l.as = 'image'
+        l.href = '/hero/forest-aerial-1600.webp'
+        l.setAttribute('imagesrcset', '/hero/forest-aerial-640.webp 640w, /hero/forest-aerial-960.webp 960w, /hero/forest-aerial-1600.webp 1600w')
+        l.setAttribute('imagesizes', '100vw')
+        l.setAttribute('fetchpriority', 'high')
+        document.head.appendChild(l)
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { MapTrifold } from '@phosphor-icons/react'
-import Section, { Eyebrow, Tag } from '../components/Section'
-import Reveal, { Stagger, StaggerItem } from '../components/Reveal'
+import Section, { PageHeader, Tag, EmptyState } from '../components/Section'
+import { Stagger, StaggerItem } from '../components/Reveal'
 import MapCard from '../components/MapCard'
 import LensMark from '../components/LensMark'
 import { MAP_CATEGORIES } from '../data/maps'
@@ -17,63 +17,51 @@ export default function Maps() {
   }, [maps, activeCategory])
 
   return (
-    <Section className="py-28 sm:py-32">
-      <Reveal>
-        <Eyebrow>Map library</Eyebrow>
-        <h1 className="text-balance mt-3 max-w-2xl font-display text-4xl text-paper sm:text-5xl">
-          Explore the source maps
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
-          Interactive web maps, scanned map documents, and raw map images published alongside the
-          research — browse them directly, or open the full file for a closer look.
-        </p>
-      </Reveal>
+    <>
+      <PageHeader eyebrow="Map library" title="Explore the source maps">
+        Interactive web maps, scanned map documents, and raw map images published alongside the research — browse
+        them directly, or open the full file for a closer look.
+      </PageHeader>
 
-      {maps.length > 0 && (
-        <Reveal delay={0.1} className="mt-10 flex flex-wrap gap-3">
-          <Tag active={activeCategory === 'all'} onClick={() => setActiveCategory('all')}>
-            All maps
-          </Tag>
-          {MAP_CATEGORIES.map((c) => (
-            <Tag key={c.id} active={activeCategory === c.id} onClick={() => setActiveCategory(c.id)}>
-              {c.label}
-            </Tag>
-          ))}
-        </Reveal>
-      )}
+      <Section className="py-12 sm:py-16">
+        {maps.length > 0 ? (
+          <>
+            <div
+              role="group"
+              aria-label="Filter by map type"
+              className="scrollbar-none -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+            >
+              <Tag active={activeCategory === 'all'} onClick={() => setActiveCategory('all')}>
+                All maps
+              </Tag>
+              {MAP_CATEGORIES.map((c) => (
+                <Tag key={c.id} active={activeCategory === c.id} onClick={() => setActiveCategory(c.id)}>
+                  {c.label}
+                </Tag>
+              ))}
+            </div>
 
-      {maps.length > 0 ? (
-        <>
-          <Stagger key={activeCategory} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map((map) => (
-              <StaggerItem key={map.id}>
-                <MapCard map={map} />
-              </StaggerItem>
-            ))}
-          </Stagger>
+            <Stagger key={activeCategory} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {filtered.map((map) => (
+                <StaggerItem key={map.id}>
+                  <MapCard map={map} />
+                </StaggerItem>
+              ))}
+            </Stagger>
 
-          {filtered.length === 0 && (
-            <p className="mt-10 text-sm text-muted">No maps in this category yet.</p>
-          )}
-        </>
-      ) : (
-        <Reveal delay={0.1} className="mt-14 flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface py-20 text-center">
-          {loading ? (
+            {filtered.length === 0 && <p className="mt-10 text-muted">No maps in this category yet.</p>}
+          </>
+        ) : loading ? (
+          <div className="flex justify-center py-20">
             <LensMark size={40} animated />
-          ) : (
-            <>
-              <MapTrifold size={36} className="text-muted-2" />
-              <div>
-                <h2 className="font-display text-lg text-paper">No maps published yet</h2>
-                <p className="mt-2 max-w-sm text-sm text-muted">
-                  Interactive web maps, PDF map documents, and map images will appear here as the
-                  editorial team publishes them.
-                </p>
-              </div>
-            </>
-          )}
-        </Reveal>
-      )}
-    </Section>
+          </div>
+        ) : (
+          <EmptyState icon={MapTrifold} title="No maps published yet">
+            Interactive web maps, PDF map documents, and map images will appear here as the editorial team publishes
+            them.
+          </EmptyState>
+        )}
+      </Section>
+    </>
   )
 }

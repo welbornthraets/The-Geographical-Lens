@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { supabase, isSupabaseConfigured, ATTACHMENTS_BUCKET } from './supabase'
+import { getSupabase, isSupabaseConfigured, ATTACHMENTS_BUCKET } from './supabase'
 import { PUBLICATIONS as STATIC_PUBLICATIONS } from '../data/publications'
 import { FINDINGS as STATIC_FINDINGS } from '../data/findings'
 import { MAPS as STATIC_MAPS } from '../data/maps'
@@ -18,6 +18,7 @@ function slugify(text) {
 }
 
 export async function fetchPublications() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('publications')
     .select('*')
@@ -27,6 +28,7 @@ export async function fetchPublications() {
 }
 
 export async function fetchFindings() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('findings')
     .select('*')
@@ -36,34 +38,40 @@ export async function fetchFindings() {
 }
 
 export async function fetchPublicationBySlug(slug) {
+  const supabase = await getSupabase()
   const { data, error } = await supabase.from('publications').select('*').eq('slug', slug).single()
   if (error) throw error
   return data
 }
 
 export async function upsertPublication(pub) {
+  const supabase = await getSupabase()
   const row = { ...pub, slug: pub.slug || slugify(pub.title) }
   const { error } = await supabase.from('publications').upsert(row)
   if (error) throw error
 }
 
 export async function deletePublication(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('publications').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function upsertFinding(finding) {
+  const supabase = await getSupabase()
   const row = { ...finding, slug: finding.slug || slugify(finding.title) }
   const { error } = await supabase.from('findings').upsert(row)
   if (error) throw error
 }
 
 export async function deleteFinding(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('findings').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function fetchMaps() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('maps')
     .select('*')
@@ -73,17 +81,20 @@ export async function fetchMaps() {
 }
 
 export async function upsertMap(map) {
+  const supabase = await getSupabase()
   const row = { ...map, slug: map.slug || slugify(map.title) }
   const { error } = await supabase.from('maps').upsert(row)
   if (error) throw error
 }
 
 export async function deleteMap(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('maps').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function fetchFieldReports() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('field_reports')
     .select('*')
@@ -93,28 +104,33 @@ export async function fetchFieldReports() {
 }
 
 export async function fetchFieldReportBySlug(slug) {
+  const supabase = await getSupabase()
   const { data, error } = await supabase.from('field_reports').select('*').eq('slug', slug).single()
   if (error) throw error
   return data
 }
 
 export async function upsertFieldReport(report) {
+  const supabase = await getSupabase()
   const row = { ...report, slug: report.slug || slugify(report.title) }
   const { error } = await supabase.from('field_reports').upsert(row)
   if (error) throw error
 }
 
 export async function deleteFieldReport(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('field_reports').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function submitMessage({ name, email, reason, body }) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('messages').insert({ name, email, reason, body })
   if (error) throw error
 }
 
 export async function fetchMessages() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('messages')
     .select('*')
@@ -124,16 +140,19 @@ export async function fetchMessages() {
 }
 
 export async function markMessageRead(id, read = true) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('messages').update({ read }).eq('id', id)
   if (error) throw error
 }
 
 export async function deleteMessage(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('messages').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function fetchAnalyticsEvents({ since, limit = 1000 } = {}) {
+  const supabase = await getSupabase()
   let query = supabase.from('analytics_events').select('*').order('created_at', { ascending: false }).limit(limit)
   if (since) query = query.gte('created_at', since)
   const { data, error } = await query
@@ -142,11 +161,13 @@ export async function fetchAnalyticsEvents({ since, limit = 1000 } = {}) {
 }
 
 export async function clearAnalyticsEvents() {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('analytics_events').delete().neq('id', '00000000-0000-0000-0000-000000000000')
   if (error) throw error
 }
 
 export async function fetchTeamMembers() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('team_members')
     .select('*')
@@ -157,17 +178,20 @@ export async function fetchTeamMembers() {
 }
 
 export async function upsertTeamMember(member) {
+  const supabase = await getSupabase()
   const row = { ...member, slug: member.slug || slugify(member.name) }
   const { error } = await supabase.from('team_members').upsert(row)
   if (error) throw error
 }
 
 export async function deleteTeamMember(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('team_members').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function fetchPartners() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('partners')
     .select('*')
@@ -178,17 +202,20 @@ export async function fetchPartners() {
 }
 
 export async function upsertPartner(partner) {
+  const supabase = await getSupabase()
   const row = { ...partner, slug: partner.slug || slugify(partner.name) }
   const { error } = await supabase.from('partners').upsert(row)
   if (error) throw error
 }
 
 export async function deletePartner(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('partners').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function fetchResources() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('resources')
     .select('*')
@@ -199,23 +226,27 @@ export async function fetchResources() {
 }
 
 export async function upsertResource(resource) {
+  const supabase = await getSupabase()
   const row = { ...resource, slug: resource.slug || slugify(resource.title) }
   const { error } = await supabase.from('resources').upsert(row)
   if (error) throw error
 }
 
 export async function deleteResource(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('resources').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function fetchSiteSettings() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase.from('site_settings').select('*').eq('id', 1).single()
   if (error) throw error
   return data
 }
 
 export async function updateSiteSettings(settings) {
+  const supabase = await getSupabase()
   const { error } = await supabase
     .from('site_settings')
     .update({ ...settings, updated_at: new Date().toISOString() })
@@ -224,6 +255,7 @@ export async function updateSiteSettings(settings) {
 }
 
 export async function fetchHeroImages() {
+  const supabase = await getSupabase()
   const { data, error } = await supabase
     .from('hero_images')
     .select('*')
@@ -234,17 +266,20 @@ export async function fetchHeroImages() {
 }
 
 export async function upsertHeroImage(image) {
+  const supabase = await getSupabase()
   const row = { ...image, slug: image.slug || slugify(image.caption || `hero-${Date.now()}`) }
   const { error } = await supabase.from('hero_images').upsert(row)
   if (error) throw error
 }
 
 export async function deleteHeroImage(id) {
+  const supabase = await getSupabase()
   const { error } = await supabase.from('hero_images').delete().eq('id', id)
   if (error) throw error
 }
 
 export async function uploadAttachment(file, folder) {
+  const supabase = await getSupabase()
   const cleanName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
   const path = `${folder}/${Date.now()}-${cleanName}`
   const { error } = await supabase.storage.from(ATTACHMENTS_BUCKET).upload(path, file)
@@ -372,18 +407,85 @@ function normalizeSiteCopy(row) {
   }
 }
 
-// Live data hooks: render static placeholder content immediately, then swap
-// in real Supabase rows once fetched (only if the table actually has rows,
-// so an empty/unconfigured backend never blanks out the demo content).
-export function usePublicationsData() {
-  const [items, setItems] = useState(STATIC_PUBLICATIONS)
+
+// ---------------------------------------------------------------------------
+// Read cache for the public hooks: several components ask for the same table
+// on one page (e.g. site settings in the hero, banner and footer), so each
+// request is shared, and the last good result is kept in localStorage so a
+// returning visitor sees the real content immediately instead of the demo
+// placeholders while the network catches up.
+// ---------------------------------------------------------------------------
+const inflight = new Map()
+const CACHE_PREFIX = 'gl-cache:'
+
+function readCache(key) {
+  try {
+    const raw = localStorage.getItem(CACHE_PREFIX + key)
+    return raw ? JSON.parse(raw) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function writeCache(key, value) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value))
+  } catch {
+    // storage full or unavailable: caching is best-effort
+  }
+}
+
+function sharedFetch(key, fetcher) {
+  if (!inflight.has(key)) {
+    const promise = fetcher().then((value) => {
+      writeCache(key, value)
+      return value
+    })
+    promise.catch(() => inflight.delete(key))
+    inflight.set(key, promise)
+  }
+  return inflight.get(key)
+}
+
+// Generic list hook: starts from cached rows (or the static fallback), then
+// refreshes from Supabase. keepFallbackWhenEmpty preserves demo content for
+// tables that have never been filled in.
+function useRemoteList(key, fetcher, normalize, fallback, { keepFallbackWhenEmpty = false } = {}) {
+  const cached = isSupabaseConfigured ? readCache(key) : undefined
+  const initial = cached && (!keepFallbackWhenEmpty || cached.length > 0) ? cached.map(normalize) : fallback
+  const [items, setItems] = useState(initial)
+  const [loading, setLoading] = useState(isSupabaseConfigured && cached === undefined)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
     let cancelled = false
-    fetchPublications()
+    sharedFetch(key, fetcher)
       .then((rows) => {
-        if (!cancelled && rows.length > 0) setItems(rows.map(normalizePublication))
+        if (cancelled) return
+        if (rows.length > 0 || !keepFallbackWhenEmpty) setItems(rows.map(normalize))
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
+
+  return { items, loading }
+}
+
+function useSiteSettingsRow() {
+  const [row, setRow] = useState(() => (isSupabaseConfigured ? readCache('site_settings') : undefined))
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return
+    let cancelled = false
+    sharedFetch('site_settings', fetchSiteSettings)
+      .then((value) => {
+        if (!cancelled) setRow(value)
       })
       .catch(() => {})
     return () => {
@@ -391,7 +493,15 @@ export function usePublicationsData() {
     }
   }, [])
 
-  return items
+  return row
+}
+
+// Live data hooks: render cached or static placeholder content immediately,
+// then swap in real Supabase rows once fetched.
+export function usePublicationsData() {
+  return useRemoteList('publications', fetchPublications, normalizePublication, STATIC_PUBLICATIONS, {
+    keepFallbackWhenEmpty: true,
+  }).items
 }
 
 export function usePublicationBySlug(slug) {
@@ -423,68 +533,17 @@ export function usePublicationBySlug(slug) {
 }
 
 export function useFindingsData() {
-  const [items, setItems] = useState(STATIC_FINDINGS)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchFindings()
-      .then((rows) => {
-        if (!cancelled && rows.length > 0) setItems(rows.map(normalizeFinding))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return items
+  return useRemoteList('findings', fetchFindings, normalizeFinding, STATIC_FINDINGS, {
+    keepFallbackWhenEmpty: true,
+  }).items
 }
 
 export function useMapsData() {
-  const [items, setItems] = useState(STATIC_MAPS)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchMaps()
-      .then((rows) => {
-        if (!cancelled) setItems(rows.map(normalizeMap))
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return { items, loading }
+  return useRemoteList('maps', fetchMaps, normalizeMap, STATIC_MAPS)
 }
 
 export function useFieldReportsData() {
-  const [items, setItems] = useState(STATIC_FIELD_REPORTS)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchFieldReports()
-      .then((rows) => {
-        if (!cancelled) setItems(rows.map(normalizeFieldReport))
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return { items, loading }
+  return useRemoteList('field_reports', fetchFieldReports, normalizeFieldReport, STATIC_FIELD_REPORTS)
 }
 
 export function useFieldReportBySlug(slug) {
@@ -516,119 +575,29 @@ export function useFieldReportBySlug(slug) {
 }
 
 export function useTeamMembersData() {
-  const [items, setItems] = useState(STATIC_TEAM_MEMBERS)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchTeamMembers()
-      .then((rows) => {
-        if (!cancelled && rows.length > 0) setItems(rows.map(normalizeTeamMember))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return items
+  return useRemoteList('team_members', fetchTeamMembers, normalizeTeamMember, STATIC_TEAM_MEMBERS, {
+    keepFallbackWhenEmpty: true,
+  }).items
 }
 
 export function usePartnersData() {
-  const [items, setItems] = useState(STATIC_PARTNERS)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchPartners()
-      .then((rows) => {
-        if (!cancelled) setItems(rows.map(normalizePartner))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return items
+  return useRemoteList('partners', fetchPartners, normalizePartner, STATIC_PARTNERS).items
 }
 
 export function useResourcesData() {
-  const [items, setItems] = useState(STATIC_RESOURCES)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchResources()
-      .then((rows) => {
-        if (!cancelled) setItems(rows.map(normalizeResource))
-      })
-      .catch(() => {})
-      .finally(() => {
-        if (!cancelled) setLoading(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return { items, loading }
+  return useRemoteList('resources', fetchResources, normalizeResource, STATIC_RESOURCES)
 }
 
 export function useHeroImagesData() {
-  const [items, setItems] = useState(STATIC_HERO_IMAGES)
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchHeroImages()
-      .then((rows) => {
-        if (!cancelled && rows.length > 0) setItems(rows.map(normalizeHeroImage))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return items
+  return useRemoteList('hero_images', fetchHeroImages, normalizeHeroImage, STATIC_HERO_IMAGES, {
+    keepFallbackWhenEmpty: true,
+  }).items
 }
 
 export function useSocialLinks() {
-  const [links, setLinks] = useState({})
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchSiteSettings()
-      .then((row) => {
-        if (!cancelled) setLinks(normalizeSocialLinks(row))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return links
+  return normalizeSocialLinks(useSiteSettingsRow())
 }
 
 export function useSiteCopy() {
-  const [copy, setCopy] = useState({})
-
-  useEffect(() => {
-    if (!isSupabaseConfigured) return
-    let cancelled = false
-    fetchSiteSettings()
-      .then((row) => {
-        if (!cancelled) setCopy(normalizeSiteCopy(row))
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  return copy
+  return normalizeSiteCopy(useSiteSettingsRow())
 }

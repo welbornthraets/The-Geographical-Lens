@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
-import { supabase, isSupabaseConfigured, isAllowedAdminEmail } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured, isAllowedAdminEmail } from '../lib/supabase'
 import LensMark from './LensMark'
 
 export default function RequireAuth({ children }) {
@@ -10,7 +10,7 @@ export default function RequireAuth({ children }) {
 
   useEffect(() => {
     if (unauthorized) {
-      supabase.auth.signOut()
+      getSupabase().then((supabase) => supabase.auth.signOut())
     }
   }, [unauthorized])
 

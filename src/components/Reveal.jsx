@@ -1,68 +1,90 @@
-import { motion, useReducedMotion } from 'framer-motion'
+import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from 'react'
 
-export default function Reveal({
-  children,
-  delay = 0,
-  y = 24,
-  className = '',
-  as = 'div',
-  once = true,
-}) {
-  const reduce = useReducedMotion()
-  const Component = motion[as] ?? motion.div
+// Shared observer: one IntersectionObserver for every revealed element.
+let observer
+const callbacks = new WeakMap()
 
+function observe(el, cb) {
+  if (typeof IntersectionObserver === 'undefined') {
+    cb()
+    return () => {}
+  }
+  if (!observer) {
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            callbacks.get(entry.target)?.()
+            observer.unobserve(entry.target)
+            callbacks.delete(entry.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+  }
+  callbacks.set(el, cb)
+  observer.observe(el)
+  return () => {
+    observer.unobserve(el)
+    callbacks.delete(el)
+  }
+}
+
+function useReveal() {
+  const ref = useRef(null)
+  const [visible, setVisible] = useState(false)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    // Anything already on screen at mount shows immediately.
+    const rect = el.getBoundingClientRect()
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setVisible(true)
+      return
+    }
+    return observe(el, () => setVisible(true))
+  }, [])
+
+  return [ref, visible]
+}
+
+export default function Reveal({ children, delay = 0, className = '', as: Tag = 'div' }) {
+  const [ref, visible] = useReveal()
   return (
-    <Component
-      className={className}
-      initial={reduce ? false : { opacity: 0, y }}
-      whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
-      viewport={{ once, margin: '0px', amount: 0 }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+    <Tag
+      ref={ref}
+      className={`reveal ${visible ? 'is-visible' : ''} ${className}`}
+      style={delay ? { '--reveal-delay': `${delay}s` } : undefined}
     >
       {children}
-    </Component>
+    </Tag>
   )
 }
 
-export function Stagger({ children, className = '', gap = 0.08 }) {
-  const reduce = useReducedMotion()
-
+// Reveals each child in turn once the group scrolls into view.
+export function Stagger({ children, className = '', gap = 0.07 }) {
+  const [ref, visible] = useReveal()
+  let i = 0
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : 'hidden'}
-      whileInView={reduce ? undefined : 'show'}
-      viewport={{ once: true, margin: '0px', amount: 0 }}
-      variants={{
-        hidden: {},
-        show: { transition: { staggerChildren: gap } },
-      }}
-    >
-      {children}
-    </motion.div>
+    <div ref={ref} className={className}>
+      {Children.map(children, (child) => {
+        if (!isValidElement(child)) return child
+        const index = i++
+        return cloneElement(child, { visible, delay: Math.min(index, 8) * gap })
+      })}
+    </div>
   )
 }
 
-export function StaggerItem({ children, className = '', y = 20 }) {
-  const reduce = useReducedMotion()
-
+export function StaggerItem({ children, className = '', visible = true, delay = 0 }) {
   return (
-    <motion.div
-      className={className}
-      variants={
-        reduce
-          ? undefined
-          : {
-              hidden: { opacity: 0, y },
-              show: {
-                opacity: 1,
-                y: 0,
-                transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
-              },
-            }
-      }
+    <div
+      className={`reveal ${visible ? 'is-visible' : ''} ${className}`}
+      style={delay ? { '--reveal-delay': `${delay}s` } : undefined}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

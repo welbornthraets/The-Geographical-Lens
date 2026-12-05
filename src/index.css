@@ -1,69 +1,64 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "IBM Plex Mono", ui-monospace, monospace;
-  --font-body: "IBM Plex Mono", ui-monospace, monospace;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  /* Editorial type system: a high-contrast serif for headlines, a neutral
+     sans for reading, and tabular figures for data labels. Fonts are
+     self-hosted (see main.jsx) so nothing blocks first paint. */
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-abyss: #060a10;
-  --color-surface: #0c121b;
-  --color-surface-2: #111925;
-  --color-surface-3: #182231;
-  --color-line: #24303f;
+  /* Token names are kept from the original dark theme so every component
+     keeps working: "abyss" is the page background, "paper" the ink colour. */
+  --color-abyss: #faf8f3;
+  --color-surface: #ffffff;
+  --color-surface-2: #f3efe6;
+  --color-surface-3: #e9e3d6;
+  --color-line: #e2dccf;
 
-  --color-paper: #f2efe5;
-  --color-muted: #92a1ac;
-  --color-muted-2: #57667a;
+  --color-paper: #17140f;
+  --color-muted: #4d483f;
+  --color-muted-2: #746d60;
 
-  --color-scan: #2bb5c4;
-  --color-scan-dim: #1c7a86;
-  --color-earth: #c67f3e;
-  --color-earth-dim: #8a5729;
+  --color-scan: #0b6a73;
+  --color-scan-dim: #084f56;
+  --color-earth: #a0501c;
+  --color-earth-dim: #7a3c14;
 
-  --color-canopy: #4b9968;
-  --color-canopy-dim: #326a47;
-  --color-gold: #c2a134;
-  --color-gold-dim: #8a7325;
-  --color-urban: #7c8ca8;
-  --color-urban-dim: #525f76;
+  --color-canopy: #2f6b46;
+  --color-canopy-dim: #1f4a30;
+  --color-gold: #84691a;
+  --color-gold-dim: #665419;
+  --color-urban: #4f5d75;
+  --color-urban-dim: #38425a;
 
   --ease-lens: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Cream reading theme: scoped override of the same token vocabulary, so
-   every component (cards, badges, buttons) built on bg-abyss/text-paper/etc.
-   automatically reads correctly here without any component-level changes.
-   Used on long-form reading pages (publications, field reports, findings)
-   so body text isn't fighting the animated photo background for contrast. */
+/* Re-applies the default light palette inside a dark scope (e.g. the search
+   popover over the home hero). Also the base for the admin cream variant. */
 .theme-light {
   color-scheme: light;
 
-  --color-abyss: #f6f2e8;
+  --color-abyss: #faf8f3;
   --color-surface: #ffffff;
-  --color-surface-2: #f1ebdc;
-  --color-surface-3: #e8e0cb;
-  --color-line: #ddd3b8;
+  --color-surface-2: #f3efe6;
+  --color-surface-3: #e9e3d6;
+  --color-line: #e2dccf;
 
-  --color-paper: #201c14;
-  --color-muted: #5b5343;
-  --color-muted-2: #85795f;
+  --color-paper: #17140f;
+  --color-muted: #4d483f;
+  --color-muted-2: #746d60;
 
-  --color-scan: #0f7d89;
-  --color-scan-dim: #0a5a63;
-  --color-earth: #8f5726;
-  --color-earth-dim: #6b3f1a;
-
-  --color-canopy: #2f6b46;
-  --color-canopy-dim: #1f4a30;
-  --color-gold: #8a7325;
-  --color-gold-dim: #665419;
-  --color-urban: #4f5d75;
-  --color-urban-dim: #38425a;
+  --color-scan: #0b6a73;
+  --color-scan-dim: #084f56;
+  --color-earth: #a0501c;
+  --color-earth-dim: #7a3c14;
+  --color-gold: #84691a;
 }
 
-/* Deeper, richer cream variant of the reading theme above — used for the
-   admin dashboard so dense data (tables, charts, breakdowns) reads clearly
-   without the stark white of the public .theme-light surface. */
+/* Deeper, richer cream variant — used for the admin dashboard so dense data
+   (tables, charts, breakdowns) reads clearly. */
 .theme-light.admin-cream {
   --color-abyss: #e8d9b3;
   --color-surface: #f6ecd3;
@@ -72,34 +67,62 @@
   --color-line: #d6c294;
 }
 
+/* Dark scope for photo heroes, the satellite feature and the footer. */
+.theme-dark {
+  color-scheme: dark;
+
+  --color-abyss: #0d0f12;
+  --color-surface: #16191e;
+  --color-surface-2: #1d2128;
+  --color-surface-3: #262b33;
+  --color-line: #2f343d;
+
+  --color-paper: #f7f4ec;
+  --color-muted: #c9c3b6;
+  --color-muted-2: #9b958a;
+
+  --color-scan: #5cc6cf;
+  --color-scan-dim: #2f8f98;
+  --color-earth: #e29a5c;
+  --color-gold: #d8b850;
+}
+
 @layer base {
   html {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
     overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     background: var(--color-abyss);
     color: var(--color-paper);
     font-family: var(--font-body);
+    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+    font-weight: 500;
   }
 
   ::selection {
     background: var(--color-scan);
-    color: var(--color-abyss);
+    color: #fff;
   }
 
   :focus-visible {
     outline: 2px solid var(--color-scan);
     outline-offset: 3px;
+  }
+
+  img {
+    color: transparent; /* hide alt-text flash while images decode */
   }
 }
 
@@ -108,21 +131,106 @@
     text-wrap: balance;
   }
 
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /* Small data labels: dates, regions, stats */
   .coordinate {
     font-family: var(--font-mono);
-    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+  }
+
+  /* Section kicker: small caps-style label above headlines */
+  .kicker {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
   }
 }
 
-/* Leaflet theming: reskin the default light chrome to match the site */
+/* ---------------------------------------------------------------------------
+   Motion: lightweight CSS replacements for the old animation library.
+   .reveal elements start hidden only once JS has confirmed it can show them
+   again (html.js-reveal), so content is never stuck invisible.
+--------------------------------------------------------------------------- */
+.js-reveal .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s var(--ease-lens),
+    transform 0.7s var(--ease-lens);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.js-reveal .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.page-enter {
+  animation: page-enter 0.45s var(--ease-lens) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Slow Ken Burns drift for photo heroes */
+.ken-burns {
+  animation: ken-burns 18s ease-out both;
+}
+
+@keyframes ken-burns {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Leaflet theming: light, editorial map chrome */
 .leaflet-container {
-  background: #0a1220;
-  font-family: var(--font-mono);
+  background: #e9e4d8;
+  font-family: var(--font-body);
   outline: none;
 }
 
 .leaflet-control-attribution {
-  background: rgba(7, 11, 20, 0.75) !important;
+  background: rgba(255, 255, 255, 0.85) !important;
   color: var(--color-muted-2) !important;
   font-size: 10px !important;
   padding: 2px 6px !important;
@@ -136,13 +244,14 @@
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   color: var(--color-paper);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 4px 8px;
   border-radius: 6px;
-  box-shadow: none;
+  box-shadow: 0 4px 14px rgba(23, 20, 15, 0.12);
 }
 
 .leaflet-tooltip.map-tooltip::before {
@@ -155,7 +264,8 @@
   height: 12px;
   border-radius: 50%;
   background: var(--color-earth);
-  border: 1.5px solid var(--color-abyss);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
   transition: background 0.2s, width 0.2s, height 0.2s;
 }
 
@@ -168,16 +278,31 @@
 
 @keyframes marker-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(51, 225, 200, 0.5);
+    box-shadow: 0 0 0 0 rgba(11, 106, 115, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 12px rgba(51, 225, 200, 0);
+    box-shadow: 0 0 0 12px rgba(11, 106, 115, 0);
   }
 }
 
 /* Rich text: shared by the TipTap editor and the read-only article render */
 .prose-content, .prose-editor {
-  line-height: 1.7;
+  line-height: 1.75;
+}
+
+/* Long-form article body: larger type, comfortable measure */
+.prose-article {
+  font-size: 1.125rem;
+  color: var(--color-muted);
+}
+
+.prose-article > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-size: 3.6em;
+  line-height: 0.85;
+  padding: 0.08em 0.1em 0 0;
+  color: var(--color-paper);
 }
 
 .prose-content p, .prose-editor p {
@@ -257,7 +382,7 @@
 }
 
 .prose-content mark, .prose-editor mark {
-  background: rgba(51, 225, 200, 0.35);
+  background: rgba(216, 184, 80, 0.35);
   color: inherit;
   border-radius: 0.15em;
   padding: 0 0.1em;
@@ -320,7 +445,7 @@
 }
 
 .prose-editor .selectedCell {
-  background: rgba(51, 225, 200, 0.1);
+  background: rgba(11, 106, 115, 0.1);
 }
 
 .prose-editor .column-resize-handle {

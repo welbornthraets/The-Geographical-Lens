@@ -1,24 +1,28 @@
 import DOMPurify from 'dompurify'
 
-export default function FindingCard({ finding, active, onSelect }) {
+// A single data story, led by its headline number.
+export default function FindingCard({ finding, active = false, onSelect, as: Tag = 'article' }) {
+  const interactive = Boolean(onSelect)
+  const Component = interactive ? 'button' : Tag
   return (
-    <button
-      type="button"
-      onClick={() => onSelect?.(finding.id)}
-      className={`w-full rounded-2xl border p-6 text-left backdrop-blur-sm transition-colors duration-300 ${
-        active
-          ? 'border-scan bg-scan/5'
-          : 'border-line hover:border-muted-2'
+    <Component
+      {...(interactive ? { type: 'button', onClick: () => onSelect(finding.id), 'aria-pressed': active } : {})}
+      className={`flex h-full w-full flex-col rounded-2xl border bg-surface p-6 text-left transition-[border-color,box-shadow] duration-300 sm:p-7 ${
+        active ? 'border-scan shadow-[0_0_0_1px_var(--color-scan)]' : 'border-line hover:border-paper/25'
       }`}
     >
-      <span className="coordinate text-[11px] text-scan">{finding.region}</span>
-      <h3 className="text-balance mt-3 font-display text-lg leading-snug text-paper">
+      <span className="kicker text-scan">{finding.region}</span>
+      {finding.stat && (
+        <p className="mt-4 font-display text-5xl leading-none tracking-tight text-paper">{finding.stat}</p>
+      )}
+      {finding.statLabel && <p className="mt-2 text-sm text-muted-2">{finding.statLabel}</p>}
+      <h3 className="text-balance mt-5 border-t border-line pt-5 font-display text-xl leading-snug text-paper">
         {finding.title}
       </h3>
       <div
-        className="prose-content mt-4 text-sm text-muted"
+        className="prose-content mt-3 text-[0.95rem] text-muted"
         dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(finding.body || '') }}
       />
-    </button>
+    </Component>
   )
 }
