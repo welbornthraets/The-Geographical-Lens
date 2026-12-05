@@ -137,12 +137,7 @@ export default function Footer() {
           <span>
             © {new Date().getFullYear()} {copy.footerCopyright || DEFAULT_FOOTER_COPYRIGHT}
           </span>
-          <span className="flex items-center gap-5">
-            <span>Based at Makerere University, Uganda</span>
-            <NavLink to="/admin/login" className="hover:text-white">
-              Admin
-            </NavLink>
-          </span>
+          <span>Based at Makerere University, Uganda</span>
         </div>
       </div>
     </footer>
