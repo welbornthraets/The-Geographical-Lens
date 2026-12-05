@@ -53,7 +53,7 @@ export default function ShareButtons({ url, title }) {
           aria-label={label}
           title={label}
           onClick={() => trackShare(`${label}:${url}`)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-scan/50 hover:text-scan"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted hover:border-scan/50 hover:text-scan"
         >
           <Icon size={16} weight="bold" />
         </a>
@@ -68,7 +68,7 @@ export default function ShareButtons({ url, title }) {
           }}
           aria-label="Share on Instagram"
           title="Share on Instagram"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted transition-colors hover:border-scan/50 hover:text-scan"
+          className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-muted hover:border-scan/50 hover:text-scan"
         >
           <InstagramLogo size={16} weight="bold" />
         </button>
@@ -83,7 +83,7 @@ export default function ShareButtons({ url, title }) {
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs text-paper transition-colors hover:border-scan/50"
+        className="inline-flex items-center gap-2 rounded-sm border border-line px-4 py-2 text-xs text-paper hover:border-scan/50"
       >
         {copied ? (
           <>

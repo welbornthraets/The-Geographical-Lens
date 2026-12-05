@@ -4,7 +4,7 @@ export default function FieldReportCard({ report }) {
   return (
     <Link
       to={`/field-reports/${report.id}`}
-      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-paper/25 hover:shadow-[0_14px_40px_rgba(23,20,15,0.08)]"
+      className="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface hover:border-paper/25 hover:shadow-[0_14px_40px_rgba(23,20,15,0.08)]"
     >
       {report.coverImageUrl ? (
         <div className="aspect-[16/10] overflow-hidden bg-surface-2">
@@ -13,7 +13,7 @@ export default function FieldReportCard({ report }) {
             alt=""
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            className="h-full w-full object-cover"
           />
         </div>
       ) : null}
@@ -24,7 +24,7 @@ export default function FieldReportCard({ report }) {
           <span className="coordinate text-xs text-muted-2">{report.date}</span>
         </div>
 
-        <h3 className="text-balance mt-4 font-display text-[1.45rem] leading-[1.15] text-paper transition-colors group-hover:text-scan">
+        <h3 className="text-balance mt-4 font-display text-[1.45rem] leading-[1.15] text-paper group-hover:text-scan">
           {report.title}
         </h3>
 

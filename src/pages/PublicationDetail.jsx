@@ -36,7 +36,7 @@ export default function PublicationDetail() {
             href={pub.attachmentUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-10 inline-flex items-center gap-2 rounded-full border border-line px-5 py-3 text-sm font-semibold text-paper transition-colors hover:border-paper"
+            className="mt-10 inline-flex items-center gap-2 rounded-sm border border-line px-5 py-3 text-sm font-semibold text-paper hover:border-paper"
           >
             <FilePdf size={18} />
             View attached file

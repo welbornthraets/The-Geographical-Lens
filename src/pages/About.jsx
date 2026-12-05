@@ -1,31 +1,9 @@
-import { BookOpenText, Compass, MagnifyingGlass, ShieldCheck, ArrowSquareOut } from '@phosphor-icons/react'
+import { ArrowSquareOut } from '@phosphor-icons/react'
+import { PRINCIPLES } from '../data/principles'
 import Section, { Eyebrow, PageHeader } from '../components/Section'
 import { PHOTOS } from '../data/photos'
-import Reveal, { Stagger, StaggerItem } from '../components/Reveal'
 import { useTeamMembersData } from '../lib/content'
 
-const PRINCIPLES = [
-  {
-    icon: MagnifyingGlass,
-    title: 'Source every claim',
-    body: 'Every figure on this site traces back to a specific peer-reviewed publication or public satellite archive, linked in full on the Publications page.',
-  },
-  {
-    icon: BookOpenText,
-    title: 'Write for a general reader',
-    body: 'We strip out jargon without stripping out nuance — if a finding is contested or partial, we say so.',
-  },
-  {
-    icon: Compass,
-    title: 'Stay regionally grounded',
-    body: 'We prioritise research led by or conducted in partnership with African institutions, and credit local context alongside the remote sensing.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Separate data from opinion',
-    body: 'Findings pages report what the data shows. Interpretation and policy implications are always labelled as such.',
-  },
-]
 
 export default function About() {
   const team = useTeamMembersData()
@@ -47,7 +25,7 @@ export default function About() {
             alt={PHOTOS.forest.alt}
             loading="lazy"
             decoding="async"
-            className="aspect-[21/9] w-full rounded-3xl object-cover"
+            className="aspect-[21/9] w-full rounded-lg object-cover"
           />
           <figcaption className="mt-3 text-right text-xs text-muted-2">Photo: {PHOTOS.forest.credit}</figcaption>
         </figure>
@@ -55,42 +33,42 @@ export default function About() {
 
       <Section className="py-20 sm:py-24">
         <div className="grid gap-12 md:grid-cols-[0.8fr_1.2fr]">
-          <Reveal>
+          <div>
             <Eyebrow>How we work</Eyebrow>
             <h2 className="text-balance mt-4 font-display text-4xl leading-[1.08] text-paper sm:text-5xl">
               Editorial principles
             </h2>
-          </Reveal>
+          </div>
 
-          <Stagger className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
+          <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
             {PRINCIPLES.map(({ icon: Icon, title, body }) => (
-              <StaggerItem key={title}>
+              <div key={title}>
                 <div className="border-t-2 border-paper pt-5">
                   <Icon size={24} className="text-scan" />
                   <h3 className="mt-4 font-display text-2xl text-paper">{title}</h3>
                   <p className="mt-2 leading-relaxed text-muted">{body}</p>
                 </div>
-              </StaggerItem>
+              </div>
             ))}
-          </Stagger>
+          </div>
         </div>
       </Section>
 
       <div className="border-t border-line bg-surface-2/60">
         <Section className="py-20 sm:py-24">
-          <Reveal className="max-w-2xl">
+          <div className="max-w-2xl">
             <Eyebrow>Who's behind it</Eyebrow>
             <h2 className="mt-4 font-display text-4xl leading-[1.08] text-paper sm:text-5xl">A small, focused team</h2>
             <p className="mt-4 text-lg leading-relaxed text-muted">
               The Geographical Lens is run by a small editorial team working with contributing researchers across
               the continent.
             </p>
-          </Reveal>
+          </div>
 
-          <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {team.map((member) => (
-              <StaggerItem key={member.id}>
-                <div className="h-full overflow-hidden rounded-2xl border border-line bg-surface">
+              <div key={member.id}>
+                <div className="h-full overflow-hidden rounded-md border border-line bg-surface">
                   {member.photoUrl ? (
                     <div className="aspect-[4/5] w-full bg-surface-2">
                       <img
@@ -123,9 +101,9 @@ export default function About() {
                     )}
                   </div>
                 </div>
-              </StaggerItem>
+              </div>
             ))}
-          </Stagger>
+          </div>
         </Section>
       </div>
     </>

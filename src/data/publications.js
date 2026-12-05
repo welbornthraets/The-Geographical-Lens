@@ -1,9 +1,29 @@
 export const THEMES = [
-  { id: 'land-cover', label: 'Land Cover & Forests' },
-  { id: 'water', label: 'Water & Hydrology' },
-  { id: 'climate', label: 'Climate & Drought' },
-  { id: 'urban', label: 'Urban Growth' },
-  { id: 'agriculture', label: 'Agriculture & Food Security' },
+  {
+    id: 'land-cover',
+    label: 'Land Cover & Forests',
+    description: 'Forest cover, deforestation and land-use change, mapped from optical and radar imagery.',
+  },
+  {
+    id: 'water',
+    label: 'Water & Hydrology',
+    description: 'Lakes, rivers and wetlands, tracked through surface-water mapping and satellite altimetry.',
+  },
+  {
+    id: 'climate',
+    label: 'Climate & Drought',
+    description: 'Drought, rainfall anomalies and vegetation response, measured across seasons and decades.',
+  },
+  {
+    id: 'urban',
+    label: 'Urban Growth',
+    description: 'City expansion, impervious surfaces and urban heat, measured from multispectral and thermal data.',
+  },
+  {
+    id: 'agriculture',
+    label: 'Agriculture & Food Security',
+    description: 'Cropland condition, soil salinity and food-security risk, monitored from orbit.',
+  },
 ]
 
 // Legend colors mirroring real land-classification cartography (forest
@@ -133,3 +153,13 @@ export const PUBLICATIONS = [
       'Episodic dust plumes measurably suppress short-term NDVI in downwind cropland, complicating yield forecasts that rely on vegetation indices alone.',
   },
 ]
+
+// Satellite mission "families" referenced in a publication's data-source
+// line, e.g. "Sentinel-2, Landsat 8/9" -> ["Sentinel", "Landsat"].
+export function missionFamilies(satellite = '') {
+  return satellite
+    .split(/[,;&]| and /)
+    .map((part) => part.trim().match(/^[A-Za-z]+/)?.[0])
+    .filter(Boolean)
+    .map((name) => (name === name.toUpperCase() ? name : name[0].toUpperCase() + name.slice(1)))
+}

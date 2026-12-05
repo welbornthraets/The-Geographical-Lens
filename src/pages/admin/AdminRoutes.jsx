@@ -7,17 +7,20 @@ import AdminDashboard from './Dashboard'
 export default function AdminRoutes() {
   return (
     <AuthProvider>
-      <Routes>
-        <Route path="login" element={<AdminLogin />} />
-        <Route
-          index
-          element={
-            <RequireAuth>
-              <AdminDashboard />
-            </RequireAuth>
-          }
-        />
-      </Routes>
+      {/* Admin keeps the Fraunces + Inter pairing (see .font-classic in index.css) */}
+      <div className="font-classic">
+        <Routes>
+          <Route path="login" element={<AdminLogin />} />
+          <Route
+            index
+            element={
+              <RequireAuth>
+                <AdminDashboard />
+              </RequireAuth>
+            }
+          />
+        </Routes>
+      </div>
     </AuthProvider>
   )
 }

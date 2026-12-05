@@ -1,39 +1,24 @@
-import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
-import DOMPurify from 'dompurify'
-import { ArrowRight } from '@phosphor-icons/react'
+import { ArrowRight, MapTrifold, PaperPlaneTilt } from '@phosphor-icons/react'
 import HeroSection from '../components/Hero'
-import Section, { Eyebrow } from '../components/Section'
-import Reveal, { Stagger, StaggerItem } from '../components/Reveal'
-import FindingCard from '../components/FindingCard'
-import PublicationCard from '../components/PublicationCard'
+import Section, { SectionHeading } from '../components/Section'
+import PublicationCitation from '../components/PublicationCitation'
 import FieldReportCard from '../components/FieldReportCard'
 import SatelliteBanner from '../components/SatelliteBanner'
-import LazyMount from '../components/LazyMount'
-import { PHOTOS } from '../data/photos'
-import { usePublicationsData, useFindingsData, useFieldReportsData, useSiteCopy } from '../lib/content'
+import { formatCoord } from '../lib/geo'
+import { THEMES, THEME_SWATCH_CLASSES } from '../data/publications'
+import { MISSION, PRINCIPLES } from '../data/principles'
+import { usePublicationsData, useFindingsData, useFieldReportsData } from '../lib/content'
 
-const AfricaMap = lazy(() => import('../components/AfricaMap'))
-const DEFAULT_HOME_MAP_HEADING = "An interactive map of the continent's changing ground truth"
-
-function SectionHeading({ eyebrow, title, link, linkLabel, children }) {
+function TextLink({ to, children }) {
   return (
-    <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h2 className="text-balance mt-4 font-display text-4xl leading-[1.08] text-paper sm:text-5xl">{title}</h2>
-        {children && <p className="text-pretty mt-4 text-lg leading-relaxed text-muted">{children}</p>}
-      </div>
-      {link && (
-        <Link
-          to={link}
-          className="group inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-paper underline decoration-line decoration-2 underline-offset-[6px] transition-colors hover:text-scan hover:decoration-scan"
-        >
-          {linkLabel}
-          <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
-        </Link>
-      )}
-    </Reveal>
+    <Link
+      to={to}
+      className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-paper underline decoration-paper/30 decoration-2 underline-offset-[6px] hover:text-scan hover:decoration-scan"
+    >
+      {children}
+      <ArrowRight size={16} />
+    </Link>
   )
 }
 
@@ -41,197 +26,213 @@ export default function Home() {
   const findings = useFindingsData()
   const publications = usePublicationsData()
   const { items: fieldReports } = useFieldReportsData()
-  const copy = useSiteCopy()
-  const [activeFinding, setActiveFinding] = useState(null)
-  const currentActiveFinding = activeFinding ?? findings[0]?.id
-  const [leadPub, ...otherPubs] = publications.slice(0, 3)
+  const latestPubs = publications.slice(0, 4)
   const latestReports = fieldReports.slice(0, 3)
-  const activePoint = findings.find((f) => f.id === currentActiveFinding)
 
   return (
     <>
       <HeroSection />
 
-      {/* Featured findings */}
-      <Section id="featured" className="scroll-mt-20 py-20 sm:py-28">
-        <SectionHeading
-          eyebrow="Featured findings"
-          title="What the data actually shows"
-          link="/findings"
-          linkLabel="See all findings"
-        >
-          Single, concrete measurements from the research — not broad claims.
+      {/* 01 Who we are */}
+      <Section className="py-16 sm:py-24">
+        <SectionHeading number="01" eyebrow="Who we are" title="Satellite science, written for everyone">
+          {MISSION}
         </SectionHeading>
 
-        <Stagger className="mt-12 grid gap-5 md:grid-cols-3">
-          {findings.slice(0, 3).map((f) => (
-            <StaggerItem key={f.id}>
-              <FindingCard finding={f} />
-            </StaggerItem>
+        <div className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {PRINCIPLES.map(({ icon: Icon, title, body }) => (
+            <div key={title}>
+              <Icon size={26} className="text-scan" />
+              <h3 className="mt-4 font-display text-xl font-semibold text-paper">{title}</h3>
+              <p className="mt-2 leading-relaxed text-muted">{body}</p>
+            </div>
           ))}
-        </Stagger>
+        </div>
+
+        <div className="mt-10">
+          <TextLink to="/about">More about the project</TextLink>
+        </div>
       </Section>
 
-      {/* Interactive map */}
-      <div className="border-y border-line bg-surface-2/60">
-        <Section className="py-20 sm:py-28">
-          <SectionHeading eyebrow="Where the research happens" title={copy.homeMapHeading || DEFAULT_HOME_MAP_HEADING} />
+      {/* 02 Research areas */}
+      <div className="graticule-bg border-y border-line bg-surface-2/50">
+        <Section className="py-16 sm:py-24">
+          <SectionHeading
+            number="02"
+            eyebrow="Research areas"
+            title="Five themes, one continent"
+            action={<TextLink to="/publications">Browse the archive</TextLink>}
+          >
+            The research we summarise falls into five areas of Earth observation.
+          </SectionHeading>
 
-          <div className="mt-12 grid gap-10 md:grid-cols-[1.15fr_0.85fr] md:items-start">
-            <Reveal>
-              <LazyMount
-                className="aspect-square w-full"
-                placeholder={<div className="aspect-square w-full animate-pulse rounded-2xl border border-line bg-surface" />}
-              >
-                <Suspense
-                  fallback={<div className="aspect-square w-full animate-pulse rounded-2xl border border-line bg-surface" />}
-                >
-                  <AfricaMap points={findings} activeId={currentActiveFinding} onSelect={setActiveFinding} />
-                </Suspense>
-              </LazyMount>
-            </Reveal>
-
-            <Reveal delay={0.1} className="flex flex-col">
-              <ul className="flex flex-col border-t border-line">
-                {findings.map((f) => (
-                  <li key={f.id} className="border-b border-line">
-                    <button
-                      type="button"
-                      onClick={() => setActiveFinding(f.id)}
-                      aria-pressed={currentActiveFinding === f.id}
-                      className={`flex w-full items-center justify-between gap-4 py-4 text-left transition-colors ${
-                        currentActiveFinding === f.id ? 'text-paper' : 'text-muted hover:text-paper'
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                            currentActiveFinding === f.id ? 'bg-scan' : 'bg-earth/60'
-                          }`}
-                        />
-                        <span className="font-medium">{f.region}</span>
-                      </span>
-                      <span className="coordinate font-display text-lg text-paper">{f.stat}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              {activePoint && (
-                <div key={activePoint.id} className="fade-in mt-6">
-                  <h3 className="text-balance font-display text-2xl leading-snug text-paper">{activePoint.title}</h3>
-                  <div
-                    className="prose-content mt-3 text-base text-muted"
-                    dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(activePoint.body || '') }}
-                  />
-                </div>
-              )}
-            </Reveal>
-          </div>
+          <ol className="mt-12 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
+            {THEMES.map((t, i) => {
+              const count = publications.filter((p) => p.theme === t.id).length
+              return (
+                <li key={t.id} className="bg-surface">
+                  <Link to={`/publications?theme=${t.id}`} className="group flex h-full flex-col p-6 hover:bg-abyss">
+                    <span className="flex items-center justify-between">
+                      <span aria-hidden="true" className={`h-3 w-3 rounded-sm ${THEME_SWATCH_CLASSES[t.id]}`} />
+                      <span className="coordinate text-sm text-muted-2">{String(i + 1).padStart(2, '0')}</span>
+                    </span>
+                    <h3 className="mt-5 font-display text-xl font-semibold leading-snug text-paper group-hover:text-scan">
+                      {t.label}
+                    </h3>
+                    <p className="mt-2 flex-1 text-[0.95rem] leading-relaxed text-muted">{t.description}</p>
+                    <p className="mt-5 text-sm font-semibold text-paper/80">
+                      {count} {count === 1 ? 'study' : 'studies'}
+                    </p>
+                  </Link>
+                </li>
+              )
+            })}
+          </ol>
         </Section>
       </div>
 
-      {/* Latest publications: lead story + two secondary */}
-      <Section className="py-20 sm:py-28">
+      {/* 03 Findings table */}
+      <Section className="py-16 sm:py-24">
         <SectionHeading
-          eyebrow="Latest publications"
-          title="Fresh from the archive"
-          link="/publications"
-          linkLabel="Browse the full archive"
-        />
+          number="03"
+          eyebrow="Selected findings"
+          title="What the data actually shows"
+          action={<TextLink to="/findings">All findings on the map</TextLink>}
+        >
+          Single, concrete measurements from the research, not broad claims. Site numbers match Fig. 1.
+        </SectionHeading>
 
-        {leadPub && (
-          <div className="mt-12 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-            <Reveal className="h-full">
-              <PublicationCard pub={leadPub} size="lead" />
-            </Reveal>
-            <Stagger className="grid gap-5">
-              {otherPubs.map((p) => (
-                <StaggerItem key={p.id}>
-                  <PublicationCard pub={p} />
-                </StaggerItem>
+        <div className="mt-10 overflow-x-auto">
+          <table className="w-full min-w-[640px] border-collapse text-left">
+            <caption className="caption-top pb-3 text-left text-sm text-muted-2">
+              <span className="font-semibold text-paper">Table 1.</span> Featured findings by region.
+            </caption>
+            <thead>
+              <tr className="border-y-2 border-paper text-xs font-semibold uppercase tracking-wider text-muted-2">
+                <th scope="col" className="w-12 py-3 pr-4">
+                  Site
+                </th>
+                <th scope="col" className="py-3 pr-6">
+                  Region
+                </th>
+                <th scope="col" className="py-3 pr-6">
+                  Measurement
+                </th>
+                <th scope="col" className="py-3">
+                  Finding
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {findings.map((f, i) => (
+                <tr key={f.id} className="border-b border-line align-top">
+                  <td className="py-5 pr-4">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-scan text-[11px] font-bold text-white">
+                      {i + 1}
+                    </span>
+                  </td>
+                  <td className="py-5 pr-6">
+                    <span className="block font-semibold text-paper">{f.region}</span>
+                    {Array.isArray(f.coords) && f.coords.every(Number.isFinite) && (
+                      <span className="coordinate mt-1 block text-xs text-muted-2">{formatCoord(f.coords)}</span>
+                    )}
+                  </td>
+                  <td className="py-5 pr-6">
+                    <span className="coordinate block whitespace-nowrap font-display text-2xl font-semibold text-paper">
+                      {f.stat}
+                    </span>
+                    {f.statLabel && <span className="mt-1 block max-w-[16rem] text-sm text-muted-2">{f.statLabel}</span>}
+                  </td>
+                  <td className="py-5">
+                    <Link to="/findings" className="font-display text-lg font-semibold leading-snug text-paper hover:text-scan hover:underline">
+                      {f.title}
+                    </Link>
+                  </td>
+                </tr>
               ))}
-            </Stagger>
-          </div>
-        )}
+            </tbody>
+          </table>
+        </div>
       </Section>
 
-      <SatelliteBanner />
+      {/* 04 Recent publications */}
+      <div className="border-y border-line bg-surface">
+        <Section className="py-16 sm:py-24">
+          <SectionHeading
+            number="04"
+            eyebrow="Recent publications"
+            title="From the research archive"
+            action={<TextLink to="/publications">Full reference list</TextLink>}
+          >
+            Each summary credits the original authors, journal and satellite data.
+          </SectionHeading>
+
+          <ol className="mt-6">
+            {latestPubs.map((p, i) => (
+              <PublicationCitation key={p.id} pub={p} index={i + 1} />
+            ))}
+          </ol>
+        </Section>
+      </div>
+
+      {/* 05 Earth observation */}
+      <Section className="py-16 sm:py-24">
+        <SectionHeading number="05" eyebrow="Earth observation" title="The data behind the research" />
+        <div className="mt-12">
+          <SatelliteBanner publications={publications} />
+        </div>
+      </Section>
 
       {latestReports.length > 0 && (
-        <Section className="py-20 sm:py-28">
+        <Section className="pb-16 sm:pb-24">
           <SectionHeading
+            number="06"
             eyebrow="Field reports"
             title="Dispatches from the field"
-            link="/field-reports"
-            linkLabel="All field reports"
+            action={<TextLink to="/field-reports">All field reports</TextLink>}
           />
-
-          <Stagger className="mt-12 grid gap-5 md:grid-cols-3">
+          <div className="mt-12 grid gap-5 md:grid-cols-3">
             {latestReports.map((report) => (
-              <StaggerItem key={report.id}>
-                <FieldReportCard report={report} />
-              </StaggerItem>
+              <FieldReportCard key={report.id} report={report} />
             ))}
-          </Stagger>
+          </div>
         </Section>
       )}
 
-      {/* Map library + submit research */}
-      <Section className="py-20 sm:py-28">
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Reveal className="h-full">
-            <Link
-              to="/maps"
-              className="theme-dark group relative isolate flex h-full min-h-[380px] flex-col justify-end overflow-hidden rounded-3xl p-8 text-paper sm:p-10"
-            >
-              <img
-                src={PHOTOS.canyon.src}
-                srcSet={PHOTOS.canyon.srcSet}
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-              />
-              <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-              <Eyebrow className="text-[#e9c46a]">Map library</Eyebrow>
-              <h2 className="text-balance mt-3 max-w-md font-display text-3xl leading-tight text-white sm:text-4xl">
+      {/* Get involved */}
+      <div className="theme-dark topo-bg bg-abyss text-paper">
+        <Section className="py-16 sm:py-20">
+          <div className="grid gap-px overflow-hidden rounded-md border border-line bg-line md:grid-cols-2">
+            <Link to="/maps" className="group flex flex-col bg-abyss p-8 hover:bg-surface sm:p-10">
+              <MapTrifold size={30} className="text-scan" />
+              <h2 className="text-balance mt-5 font-display text-3xl font-semibold leading-tight text-paper">
                 Every map behind the research, in one place
               </h2>
-              <p className="mt-3 max-w-md text-white/80">
-                Interactive web maps, scanned map documents, and raw map imagery.
+              <p className="mt-3 flex-1 leading-relaxed text-muted">
+                Interactive web maps, scanned map documents, and raw map imagery from the studies we cover.
               </p>
-              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white">
-                Browse the map library
-                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-scan group-hover:underline">
+                Open the map library
+                <ArrowRight size={16} />
               </span>
             </Link>
-          </Reveal>
-
-          <Reveal delay={0.08} className="h-full">
-            <div className="flex h-full min-h-[380px] flex-col justify-between rounded-3xl border border-line bg-surface p-8 sm:p-10">
-              <div>
-                <Eyebrow>For researchers</Eyebrow>
-                <h2 className="text-balance mt-3 max-w-md font-display text-3xl leading-tight text-paper sm:text-4xl">
-                  Researching Africa from space? We want to feature your work.
-                </h2>
-                <p className="text-pretty mt-4 max-w-md text-lg leading-relaxed text-muted">
-                  We translate peer-reviewed geospatial research into accessible public stories — with full
-                  attribution and a link back to the original study.
-                </p>
-              </div>
-              <Link
-                to="/contact"
-                className="group mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-paper px-6 py-3.5 text-sm font-semibold text-abyss transition-colors hover:bg-scan"
-              >
+            <Link to="/contact" className="group flex flex-col bg-abyss p-8 hover:bg-surface sm:p-10">
+              <PaperPlaneTilt size={30} className="text-scan" />
+              <h2 className="text-balance mt-5 font-display text-3xl font-semibold leading-tight text-paper">
+                Researching Africa from space? We want to feature your work.
+              </h2>
+              <p className="mt-3 flex-1 leading-relaxed text-muted">
+                We translate peer-reviewed geospatial research into accessible public stories, with full attribution
+                and a link back to the original study.
+              </p>
+              <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-scan group-hover:underline">
                 Submit your research
-                <ArrowRight size={16} className="transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </Section>
+                <ArrowRight size={16} />
+              </span>
+            </Link>
+          </div>
+        </Section>
+      </div>
     </>
   )
 }

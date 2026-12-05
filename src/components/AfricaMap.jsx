@@ -47,7 +47,7 @@ function ZoomControls() {
         type="button"
         onClick={() => map.zoomIn()}
         aria-label="Zoom in"
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm transition-colors hover:border-scan hover:text-scan"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm hover:border-scan hover:text-scan"
       >
         <Plus size={14} weight="bold" />
       </button>
@@ -55,7 +55,7 @@ function ZoomControls() {
         type="button"
         onClick={() => map.zoomOut()}
         aria-label="Zoom out"
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm transition-colors hover:border-scan hover:text-scan"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm hover:border-scan hover:text-scan"
       >
         <Minus size={14} weight="bold" />
       </button>
@@ -63,7 +63,7 @@ function ZoomControls() {
         type="button"
         onClick={() => map.setView(AFRICA_CENTER, DEFAULT_ZOOM)}
         aria-label="Reset map view"
-        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm transition-colors hover:border-scan hover:text-scan"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-paper shadow-sm hover:border-scan hover:text-scan"
       >
         <ArrowCounterClockwise size={14} weight="bold" />
       </button>
@@ -80,7 +80,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_10px_40px_rgba(23,20,15,0.06)]"
+      className="relative overflow-hidden rounded-md border border-line bg-surface shadow-[0_10px_40px_rgba(23,20,15,0.06)]"
       role="img"
       aria-label="Map of Africa with markers for featured research locations. Use the on-screen controls or drag and pinch to zoom and pan."
     >
@@ -138,7 +138,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
             type="button"
             onClick={() => setMode('map')}
             aria-pressed={!isSatellite}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${
               !isSatellite ? 'bg-paper text-abyss' : 'text-muted hover:text-paper'
             }`}
           >
@@ -149,7 +149,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
             type="button"
             onClick={() => setMode('satellite')}
             aria-pressed={isSatellite}
-            className={`flex items-center gap-1.5 border-l border-line px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`flex items-center gap-1.5 border-l border-line px-3 py-1.5 text-xs font-semibold ${
               isSatellite ? 'bg-paper text-abyss' : 'text-muted hover:text-paper'
             }`}
           >
@@ -166,7 +166,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
                 type="button"
                 onClick={() => setDateIndex(i)}
                 aria-pressed={dateIndex === i}
-                className={`coordinate px-2.5 py-1.5 text-[10px] transition-colors ${
+                className={`coordinate px-2.5 py-1.5 text-[10px] ${
                   i > 0 ? 'border-l border-line' : ''
                 } ${dateIndex === i ? 'bg-paper text-abyss' : 'text-muted-2 hover:text-paper'}`}
               >

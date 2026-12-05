@@ -7,7 +7,7 @@ export default function FindingCard({ finding, active = false, onSelect, as: Tag
   return (
     <Component
       {...(interactive ? { type: 'button', onClick: () => onSelect(finding.id), 'aria-pressed': active } : {})}
-      className={`flex h-full w-full flex-col rounded-2xl border bg-surface p-6 text-left transition-[border-color,box-shadow] duration-300 sm:p-7 ${
+      className={`flex h-full w-full flex-col rounded-md border bg-surface p-6 text-left sm:p-7 ${
         active ? 'border-scan shadow-[0_0_0_1px_var(--color-scan)]' : 'border-line hover:border-paper/25'
       }`}
     >

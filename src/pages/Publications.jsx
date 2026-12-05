@@ -1,57 +1,65 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import Section, { PageHeader, Tag } from '../components/Section'
-import { Stagger, StaggerItem } from '../components/Reveal'
-import PublicationCard from '../components/PublicationCard'
+import PublicationCitation from '../components/PublicationCitation'
 import { THEMES } from '../data/publications'
 import { usePublicationsData } from '../lib/content'
 
 export default function Publications() {
   const publications = usePublicationsData()
-  const [activeTheme, setActiveTheme] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const requested = params.get('theme')
+  const activeTheme = THEMES.some((t) => t.id === requested) ? requested : 'all'
+
+  function setTheme(id) {
+    setParams(id === 'all' ? {} : { theme: id }, { replace: true })
+  }
 
   const filtered = useMemo(() => {
     if (activeTheme === 'all') return publications
     return publications.filter((p) => p.theme === activeTheme)
   }, [publications, activeTheme])
 
+  const themeInfo = THEMES.find((t) => t.id === activeTheme)
+
   return (
     <>
       <PageHeader eyebrow="Publications" title="The research archive">
-        Summaries of peer-reviewed geospatial and remote sensing studies focused on Africa — rewritten for a
-        general audience, with the original journal and satellite source always credited.
+        Summaries of peer-reviewed geospatial and remote sensing studies focused on Africa, rewritten for a general
+        audience, with the original journal and satellite source always credited.
       </PageHeader>
 
       <Section className="py-12 sm:py-16">
         <div
           role="group"
-          aria-label="Filter by theme"
+          aria-label="Filter by research area"
           className="scrollbar-none -mx-5 flex gap-2.5 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
         >
-          <Tag active={activeTheme === 'all'} onClick={() => setActiveTheme('all')}>
-            All themes
+          <Tag active={activeTheme === 'all'} onClick={() => setTheme('all')}>
+            All research areas
           </Tag>
           {THEMES.map((t) => (
-            <Tag key={t.id} active={activeTheme === t.id} onClick={() => setActiveTheme(t.id)}>
+            <Tag key={t.id} active={activeTheme === t.id} onClick={() => setTheme(t.id)}>
               {t.label}
             </Tag>
           ))}
         </div>
 
-        <p className="mt-6 text-sm text-muted-2" aria-live="polite">
-          {filtered.length} {filtered.length === 1 ? 'study' : 'studies'}
-        </p>
+        <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-paper pb-3">
+          <h2 className="font-display text-2xl font-semibold text-paper">{themeInfo ? themeInfo.label : 'References'}</h2>
+          <p className="text-sm text-muted-2" aria-live="polite">
+            {filtered.length} {filtered.length === 1 ? 'study' : 'studies'}
+          </p>
+        </div>
+        {themeInfo && <p className="mt-3 text-muted">{themeInfo.description}</p>}
 
-        <Stagger key={activeTheme} className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((pub) => (
-            <StaggerItem key={pub.id}>
-              <PublicationCard pub={pub} />
-            </StaggerItem>
+        <ol>
+          {filtered.map((pub, i) => (
+            <PublicationCitation key={pub.id} pub={pub} index={i + 1} />
           ))}
-        </Stagger>
+        </ol>
 
-        {filtered.length === 0 && (
-          <p className="mt-10 text-muted">No publications tagged for this theme yet.</p>
-        )}
+        {filtered.length === 0 && <p className="mt-10 text-muted">No publications in this research area yet.</p>}
       </Section>
     </>
   )

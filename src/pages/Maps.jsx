@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react'
 import { MapTrifold } from '@phosphor-icons/react'
 import Section, { PageHeader, Tag, EmptyState } from '../components/Section'
-import { Stagger, StaggerItem } from '../components/Reveal'
 import MapCard from '../components/MapCard'
 import LensMark from '../components/LensMark'
 import { MAP_CATEGORIES } from '../data/maps'
@@ -41,19 +40,19 @@ export default function Maps() {
               ))}
             </div>
 
-            <Stagger key={activeCategory} className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((map) => (
-                <StaggerItem key={map.id}>
+                <div key={map.id}>
                   <MapCard map={map} />
-                </StaggerItem>
+                </div>
               ))}
-            </Stagger>
+            </div>
 
             {filtered.length === 0 && <p className="mt-10 text-muted">No maps in this category yet.</p>}
           </>
         ) : loading ? (
           <div className="flex justify-center py-20">
-            <LensMark size={40} animated />
+            <LensMark size={40} />
           </div>
         ) : (
           <EmptyState icon={MapTrifold} title="No maps published yet">

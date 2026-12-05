@@ -14,7 +14,7 @@ function CategoryIcon({ category, ...props }) {
 
 export default function MapCard({ map }) {
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+    <article className="flex h-full flex-col overflow-hidden rounded-md border border-line bg-surface">
       <MapPreview map={map} />
 
       <div className="flex flex-1 flex-col p-6">
@@ -51,7 +51,7 @@ function MapPreview({ map }) {
           src={map.fileUrl}
           alt={map.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+          className="h-full w-full object-cover"
         />
       </a>
     )

@@ -1,6 +1,5 @@
 import { Compass } from '@phosphor-icons/react'
 import Section, { PageHeader, EmptyState } from '../components/Section'
-import Reveal, { Stagger, StaggerItem } from '../components/Reveal'
 import ResourceCard from '../components/ResourceCard'
 import LensMark from '../components/LensMark'
 import { RESOURCE_CATEGORIES } from '../data/resources'
@@ -23,24 +22,24 @@ export default function ResourceHub() {
               if (items.length === 0) return null
               return (
                 <div key={cat.id}>
-                  <Reveal className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-line pb-4">
                     <h2 className="font-display text-3xl text-paper">{cat.label}</h2>
                     <span className="coordinate text-sm text-muted-2">{items.length}</span>
-                  </Reveal>
-                  <Stagger className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  </div>
+                  <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {items.map((resource) => (
-                      <StaggerItem key={resource.id}>
+                      <div key={resource.id}>
                         <ResourceCard resource={resource} />
-                      </StaggerItem>
+                      </div>
                     ))}
-                  </Stagger>
+                  </div>
                 </div>
               )
             })}
           </div>
         ) : loading ? (
           <div className="flex justify-center py-20">
-            <LensMark size={40} animated />
+            <LensMark size={40} />
           </div>
         ) : (
           <EmptyState icon={Compass} title="No resources published yet">

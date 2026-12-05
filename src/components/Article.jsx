@@ -7,7 +7,7 @@ import LensMark from './LensMark'
 export function ArticleLoading() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <LensMark size={40} animated />
+      <LensMark size={40} />
     </div>
   )
 }
@@ -35,7 +35,7 @@ export default function Article({ backTo, backLabel, kicker, date, title, byline
       <header className="mx-auto max-w-3xl px-5 pt-10 sm:px-8 sm:pt-14">
         <Link
           to={backTo}
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-paper"
+          className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-paper"
         >
           <ArrowLeft size={16} />
           {backLabel}
@@ -59,7 +59,7 @@ export default function Article({ backTo, backLabel, kicker, date, title, byline
 
       {cover && (
         <figure className="mx-auto mt-10 max-w-5xl px-5 sm:px-8">
-          <img src={cover} alt="" decoding="async" className="w-full rounded-3xl object-cover" />
+          <img src={cover} alt="" decoding="async" className="w-full rounded-lg object-cover" />
         </figure>
       )}
 

@@ -1,6 +1,5 @@
 import { Notebook } from '@phosphor-icons/react'
 import Section, { PageHeader, EmptyState } from '../components/Section'
-import { Stagger, StaggerItem } from '../components/Reveal'
 import FieldReportCard from '../components/FieldReportCard'
 import LensMark from '../components/LensMark'
 import { useFieldReportsData } from '../lib/content'
@@ -17,16 +16,16 @@ export default function FieldReports() {
 
       <Section className="py-12 sm:py-16">
         {reports.length > 0 ? (
-          <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {reports.map((report) => (
-              <StaggerItem key={report.id}>
+              <div key={report.id}>
                 <FieldReportCard report={report} />
-              </StaggerItem>
+              </div>
             ))}
-          </Stagger>
+          </div>
         ) : loading ? (
           <div className="flex justify-center py-20">
-            <LensMark size={40} animated />
+            <LensMark size={40} />
           </div>
         ) : (
           <EmptyState icon={Notebook} title="No field reports published yet">

@@ -63,7 +63,7 @@ export default function NavSearch() {
         aria-label={open ? 'Close search' : 'Search'}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-10 w-10 items-center justify-center rounded-full text-paper transition-colors hover:text-scan"
+        className="flex h-10 w-10 items-center justify-center rounded-full text-paper hover:text-scan"
       >
         {open ? <X size={18} /> : <MagnifyingGlass size={18} />}
       </button>
@@ -72,7 +72,7 @@ export default function NavSearch() {
           <div
             role="dialog"
             aria-label="Search the site"
-            className="theme-light fade-in absolute right-0 top-full mt-2 w-[min(92vw,400px)] rounded-2xl border border-line bg-surface p-3 text-paper shadow-[0_18px_50px_rgba(23,20,15,0.18)]"
+            className="theme-light absolute right-0 top-full mt-2 w-[min(92vw,400px)] rounded-md border border-line bg-surface p-3 text-paper shadow-[0_18px_50px_rgba(23,20,15,0.18)]"
           >
             <div className="flex items-center gap-2 rounded-xl border border-line bg-abyss px-3 py-2.5">
               <MagnifyingGlass size={16} className="shrink-0 text-muted-2" />
@@ -100,7 +100,7 @@ export default function NavSearch() {
                         <Link
                           to={r.to}
                           onClick={close}
-                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-surface-2"
+                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-2"
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-paper">{r.title}</span>

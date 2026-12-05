@@ -2,7 +2,6 @@ import { Suspense, lazy, useEffect } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import NavBar from './components/NavBar'
 import Footer from './components/Footer'
-import PageTransition from './components/PageTransition'
 import LensMark from './components/LensMark'
 import { trackPageView, initLinkTracking } from './lib/analytics'
 
@@ -23,7 +22,7 @@ const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'))
 function RouteLoader() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
-      <LensMark size={40} animated />
+      <LensMark size={40} />
     </div>
   )
 }
@@ -38,8 +37,6 @@ function ScrollToTop({ pathname }) {
 export default function App() {
   const location = useLocation()
   const isAdmin = location.pathname.startsWith('/admin')
-  // The home page opens on a full-bleed photo, so the nav sits on top of it.
-  const overlayNav = location.pathname === '/'
 
   useEffect(() => {
     initLinkTracking()
@@ -54,15 +51,15 @@ export default function App() {
     <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:text-abyss"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-paper focus:px-4 focus:py-2 focus:text-sm focus:text-abyss"
       >
         Skip to content
       </a>
       <ScrollToTop pathname={location.pathname} />
-      <NavBar overlay={overlayNav} />
-      <div id="main" className={`flex-1 ${overlayNav ? '' : 'pt-16'}`}>
+      <NavBar />
+      <div id="main" className="flex-1 pt-16">
         <Suspense fallback={<RouteLoader />}>
-          <PageTransition key={location.pathname}>
+          <main>
             <Routes location={location}>
               <Route path="/" element={<Home />} />
               <Route path="/publications" element={<Publications />} />
@@ -77,7 +74,7 @@ export default function App() {
               <Route path="/admin/*" element={<AdminRoutes />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </PageTransition>
+          </main>
         </Suspense>
       </div>
       <Footer />

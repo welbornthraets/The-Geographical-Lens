@@ -10,7 +10,7 @@
       ]
     },
     {
-      "source": "/hero/(.*)",
+      "source": "/images/(.*)",
       "headers": [
         {
           "key": "Cache-Control",

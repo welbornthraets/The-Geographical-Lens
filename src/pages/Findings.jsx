@@ -1,6 +1,5 @@
 import { Suspense, lazy, useState } from 'react'
 import Section, { PageHeader } from '../components/Section'
-import { Stagger, StaggerItem } from '../components/Reveal'
 import FindingCard from '../components/FindingCard'
 import { useFindingsData } from '../lib/content'
 
@@ -22,19 +21,19 @@ export default function Findings() {
         <div className="grid gap-10 md:grid-cols-2 md:items-start">
           <div className="md:sticky md:top-24">
             <Suspense
-              fallback={<div className="aspect-square w-full animate-pulse rounded-2xl border border-line bg-surface" />}
+              fallback={<div className="aspect-square w-full rounded-md border border-line bg-surface" />}
             >
               <AfricaMap points={findings} activeId={currentActiveId} onSelect={setActiveId} />
             </Suspense>
           </div>
 
-          <Stagger className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5">
             {findings.map((f) => (
-              <StaggerItem key={f.id}>
+              <div key={f.id}>
                 <FindingCard finding={f} active={currentActiveId === f.id} onSelect={setActiveId} />
-              </StaggerItem>
+              </div>
             ))}
-          </Stagger>
+          </div>
         </div>
       </Section>
     </>

@@ -32,13 +32,13 @@ export default function Footer() {
   const activeSocials = SOCIAL_PLATFORMS.filter((p) => social[p.key])
 
   return (
-    <footer className="theme-dark bg-abyss text-paper">
+    <footer className="theme-dark topo-bg bg-abyss text-paper">
       <div className="mx-auto max-w-6xl px-5 pb-10 pt-16 sm:px-8 sm:pt-20">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-6">
             <div className="flex items-center gap-3">
               <LensMark size={36} />
-              <span className="font-display text-2xl text-paper">The Geographical Lens</span>
+              <span className="font-display text-2xl font-semibold text-paper">The Geographical Lens</span>
             </div>
             <p className="text-pretty mt-5 max-w-md text-base leading-relaxed text-muted">
               {copy.footerIntro || DEFAULT_FOOTER_INTRO}
@@ -83,7 +83,7 @@ export default function Footer() {
                       rel="noreferrer"
                       aria-label={label}
                       title={label}
-                      className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1.5 transition-transform hover:scale-110"
+                      className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-white p-1.5"
                     >
                       <img src={icon} alt="" width="24" height="24" loading="lazy" className="h-full w-full object-contain" />
                     </a>
@@ -106,7 +106,7 @@ export default function Footer() {
                   rel="noreferrer"
                   aria-label={partner.name}
                   title={partner.name}
-                  className="flex h-16 w-36 items-center justify-center overflow-hidden rounded-lg bg-white p-3 opacity-90 transition-opacity hover:opacity-100"
+                  className="flex h-16 w-36 items-center justify-center overflow-hidden rounded-lg bg-white p-3 opacity-90 hover:opacity-100"
                 >
                   <img src={partner.logoUrl} alt="" loading="lazy" className="h-full w-full object-contain" />
                 </a>
