@@ -10,16 +10,15 @@ const LINKS = [
   { to: '/findings', label: 'Findings' },
   { to: '/maps', label: 'Maps' },
   { to: '/field-reports', label: 'Field Reports' },
+  { to: '/training', label: 'Training' },
   { to: '/resources', label: 'Resources' },
   { to: '/about', label: 'About' },
 ]
 
-export default function NavBar({ overlay = false }) {
+export default function NavBar() {
   const [open, setOpen] = useState(false)
   const scrolled = useScrolled()
   const { pathname } = useLocation()
-  // Over the home photo the bar is transparent with white text until scrolled.
-  const transparent = overlay && !scrolled && !open
 
   useEffect(() => {
     setOpen(false)
@@ -34,28 +33,26 @@ export default function NavBar({ overlay = false }) {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 ${
-        transparent
-          ? 'theme-dark border-b border-transparent bg-transparent'
-          : 'border-b border-line bg-abyss/90 backdrop-blur-md'
-      } ${scrolled && !transparent ? 'shadow-[0_1px_12px_rgba(23,20,15,0.06)]' : ''}`}
+      className={`fixed inset-x-0 top-0 z-50 border-b border-line bg-abyss ${
+        scrolled ? 'shadow-[0_1px_12px_rgba(23,20,15,0.06)]' : ''
+      }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-        <NavLink to="/" className="flex shrink-0 items-center gap-2.5" aria-label="The Geographical Lens — home">
+        <NavLink to="/" className="flex shrink-0 items-center gap-2.5" aria-label="The Geographical Lens, home page">
           <LensMark size={30} />
-          <span className="font-display text-lg font-medium leading-none tracking-tight text-paper sm:text-xl">
+          <span className="font-display text-lg font-semibold leading-none tracking-tight text-paper sm:text-xl">
             The Geographical Lens
           </span>
         </NavLink>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 xl:gap-7 lg:flex">
           {LINKS.map(({ to, label }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `relative py-2 text-[0.94rem] font-medium transition-colors after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:origin-left after:bg-scan after:transition-transform after:duration-300 ${
-                  isActive ? 'text-paper after:scale-x-100' : 'text-muted hover:text-paper after:scale-x-0'
+                `relative py-2 text-[0.94rem] font-medium after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:origin-left after:bg-scan after: after: ${
+                  isActive ? 'text-paper after:block' : 'text-muted hover:text-paper after:hidden'
                 }`
               }
             >
@@ -68,9 +65,7 @@ export default function NavBar({ overlay = false }) {
           <NavSearch />
           <NavLink
             to="/contact"
-            className={`ml-2 hidden rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:inline-flex ${
-              transparent ? 'bg-white text-[#17140f] hover:bg-[#e9c46a]' : 'bg-paper text-abyss hover:bg-scan'
-            }`}
+            className="ml-2 hidden rounded-sm bg-paper px-4 py-2 text-sm font-semibold text-abyss hover:bg-scan sm:inline-flex"
           >
             Contact
           </NavLink>

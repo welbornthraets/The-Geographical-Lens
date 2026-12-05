@@ -209,12 +209,12 @@ export default function AnalyticsPanel() {
                       <td className="whitespace-nowrap px-4 py-2">{new Date(e.created_at).toLocaleString()}</td>
                       <td className="px-4 py-2 capitalize">{e.event_type.replace('_', ' ')}</td>
                       <td className="max-w-[220px] truncate px-4 py-2 text-paper" title={e.path || e.label || ''}>
-                        {e.path || e.label || '—'}
+                        {e.path || e.label || 'n/a'}
                       </td>
                       <td className="px-4 py-2">{e.browser}</td>
                       <td className="px-4 py-2">{e.os}</td>
                       <td className="px-4 py-2">{e.device_type}</td>
-                      <td className="px-4 py-2">{e.ip_address || '—'}</td>
+                      <td className="px-4 py-2">{e.ip_address || 'n/a'}</td>
                       <td className="max-w-[160px] truncate px-4 py-2" title={e.referrer || ''}>
                         {e.referrer || 'Direct'}
                       </td>

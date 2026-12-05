@@ -5,7 +5,6 @@ import { isSupabaseConfigured, isAllowedAdminEmail } from '../../lib/supabase'
 import { supabase } from '../../lib/supabaseClient'
 import { useAuth } from '../../lib/AuthContext'
 import Section, { Eyebrow } from '../../components/Section'
-import Reveal from '../../components/Reveal'
 import LensMark from '../../components/LensMark'
 
 export default function AdminLogin() {
@@ -59,7 +58,7 @@ export default function AdminLogin() {
 
   return (
     <Section className="flex min-h-[70vh] flex-col items-center justify-center py-28">
-      <Reveal className="w-full max-w-sm text-center">
+      <div className="w-full max-w-sm text-center">
         <div className="flex justify-center">
           <LensMark size={40} />
         </div>
@@ -109,7 +108,7 @@ export default function AdminLogin() {
             </button>
           </form>
         )}
-      </Reveal>
+      </div>
     </Section>
   )
 }

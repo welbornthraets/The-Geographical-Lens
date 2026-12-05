@@ -6,7 +6,7 @@ export default function ResourceCard({ resource }) {
       href={resource.link}
       target="_blank"
       rel="noreferrer"
-      className="group flex h-full flex-col gap-4 rounded-2xl border border-line bg-surface p-6 transition-[border-color,box-shadow] duration-300 hover:border-paper/25 hover:shadow-[0_14px_40px_rgba(23,20,15,0.08)]"
+      className="group flex h-full flex-col gap-4 rounded-md border border-line bg-surface p-6 hover:border-paper/25 hover:shadow-[0_14px_40px_rgba(23,20,15,0.08)]"
     >
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white">

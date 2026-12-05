@@ -1,12 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  /* Editorial type system: a high-contrast serif for headlines, a neutral
-     sans for reading, and tabular figures for data labels. Fonts are
-     self-hosted (see main.jsx) so nothing blocks first paint. */
-  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
-  --font-body: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Type system: Bitter, a sturdy slab serif with a printed-report feel, for
+     both headlines and reading text, with tabular figures for data labels.
+     Fonts are self-hosted (see fonts.css) so nothing blocks first paint. */
+  --font-display: "Bitter Variable", "Rockwell", Georgia, serif;
+  --font-body: "Bitter Variable", "Rockwell", Georgia, serif;
+  --font-mono: "Bitter Variable", "Rockwell", Georgia, serif;
 
   /* Token names are kept from the original dark theme so every component
      keeps working: "abyss" is the page background, "paper" the ink colour. */
@@ -67,6 +67,15 @@
   --color-line: #d6c294;
 }
 
+/* The Contact page and the admin area keep the previous type pairing:
+   Fraunces headlines with Inter text. */
+.font-classic {
+  --font-display: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body);
+}
+
 /* Dark scope for photo heroes, the satellite feature and the footer. */
 .theme-dark {
   color-scheme: dark;
@@ -90,7 +99,6 @@
 @layer base {
   html {
     color-scheme: light;
-    scroll-behavior: smooth;
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
   }
@@ -99,7 +107,6 @@
     background: var(--color-abyss);
     color: var(--color-paper);
     font-family: var(--font-body);
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -160,66 +167,53 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Motion: lightweight CSS replacements for the old animation library.
-   .reveal elements start hidden only once JS has confirmed it can show them
-   again (html.js-reveal), so content is never stuck invisible.
+   Cartographic textures (static, no animation anywhere on the site).
 --------------------------------------------------------------------------- */
-.js-reveal .reveal {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 0.7s var(--ease-lens),
-    transform 0.7s var(--ease-lens);
-  transition-delay: var(--reveal-delay, 0s);
+
+/* Topographic contour lines behind a section. Put on a positioned element;
+   the lines sit behind its content. */
+.topo-bg {
+  position: relative;
+  isolation: isolate;
 }
 
-.js-reveal .reveal.is-visible {
-  opacity: 1;
-  transform: none;
+.topo-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("./assets/contours.svg") center / cover no-repeat;
+  opacity: 0.28;
+  pointer-events: none;
 }
 
-.page-enter {
-  animation: page-enter 0.45s var(--ease-lens) both;
+.theme-dark.topo-bg::before,
+.theme-dark .topo-bg::before {
+  opacity: 0.12;
+  filter: invert(1);
 }
 
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Default course artwork when no background image is uploaded:
+   contour lines over a deep teal field. */
+.course-fallback {
+  background: linear-gradient(135deg, #0f6b74 0%, #17140f 90%);
 }
 
-.fade-in {
-  animation: fade-in 0.25s ease-out both;
+.course-fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./assets/contours.svg") center / cover no-repeat;
+  filter: invert(1);
+  opacity: 0.3;
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Slow Ken Burns drift for photo heroes */
-.ken-burns {
-  animation: ken-burns 18s ease-out both;
-}
-
-@keyframes ken-burns {
-  from {
-    transform: scale(1.08);
-  }
-  to {
-    transform: scale(1);
-  }
+/* Faint graticule, like gridded mapping paper */
+.graticule-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--color-line) 70%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-line) 70%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 /* Leaflet theming: light, editorial map chrome */
@@ -266,23 +260,13 @@
   background: var(--color-earth);
   border: 2px solid #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-  transition: background 0.2s, width 0.2s, height 0.2s;
 }
 
 .map-marker-dot--active {
   background: var(--color-scan);
   width: 14px;
   height: 14px;
-  animation: marker-pulse 1.2s ease-out infinite;
-}
-
-@keyframes marker-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(11, 106, 115, 0.45);
-  }
-  100% {
-    box-shadow: 0 0 0 12px rgba(11, 106, 115, 0);
-  }
+  box-shadow: 0 0 0 4px rgba(11, 106, 115, 0.25);
 }
 
 /* Rich text: shared by the TipTap editor and the read-only article render */

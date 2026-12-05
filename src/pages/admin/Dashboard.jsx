@@ -47,11 +47,15 @@ import {
   fetchResources,
   upsertResource,
   deleteResource,
+  fetchCourses,
+  upsertCourse,
+  deleteCourse,
   uploadAttachment,
 } from '../../lib/content'
 import { THEMES } from '../../data/publications'
 import { MAP_CATEGORIES } from '../../data/maps'
 import { RESOURCE_CATEGORIES } from '../../data/resources'
+import { COURSE_STATUSES, COURSE_ICON_OPTIONS, courseStatusLabel } from '../../data/training'
 import Section, { Eyebrow } from '../../components/Section'
 import { useAuth } from '../../lib/AuthContext'
 import RichTextEditor from '../../components/RichTextEditor'
@@ -81,6 +85,10 @@ const EMPTY_PARTNER = {
 const EMPTY_RESOURCE = {
   title: '', description: '', category: RESOURCE_CATEGORIES[0].id, link: '', sort_order: 0, icon_url: '',
 }
+const EMPTY_COURSE = {
+  title: '', code: '', icon: 'gis', level: '', audience: '', summary: '', modules: '', tools: '', outcome: '',
+  status: 'upcoming', schedule: '', apply_url: '', cover_image_url: '', sort_order: 0, slug: '',
+}
 const MAP_FILE_ACCEPT = '.pdf,.jpg,.jpeg,.png,.svg,.html,.htm,.zip'
 const SOCIAL_FIELDS = [
   { key: 'twitter_url', label: 'X (Twitter)', icon: xIcon },
@@ -97,29 +105,29 @@ const SITE_COPY_FIELDS = [
     label: 'Hero subtitle',
     textarea: true,
     placeholder:
-      "The Geographical Lens translates peer-reviewed remote sensing and geospatial research into stories any reader can follow — tracking how the continent's land, water, and cities are actually changing.",
+      "The Geographical Lens turns peer-reviewed remote sensing and geospatial research into clear, accurate stories about how Africa's land, water and cities are changing.",
   },
   {
     key: 'home_map_heading',
-    label: 'Home page — "Where the research happens" heading',
+    label: 'Home page: "Where the research happens" heading',
     placeholder: "An interactive map of the continent's changing ground truth",
   },
   {
     key: 'satellite_banner_heading',
     label: 'Satellite banner heading',
-    placeholder: "This isn't a rendering — it's Africa, photographed by satellite",
+    placeholder: "Africa, photographed from orbit",
   },
   {
     key: 'footer_intro_text',
     label: 'Footer intro paragraph',
     textarea: true,
     placeholder:
-      "Translating satellite imagery and remote sensing science into stories the public can read — tracking how Africa's land, water, and cities are changing.",
+      "We translate satellite imagery and remote sensing science into plain language, following how Africa's land, water and cities are changing.",
   },
   {
     key: 'footer_coordinates_text',
     label: 'Footer coordinates line',
-    placeholder: 'LAT 8.7832° N · LON 34.5085° E — GEOGRAPHIC CENTRE OF AFRICA',
+    placeholder: '8.7832° N, 34.5085° E, the geographic centre of Africa',
   },
   {
     key: 'footer_copyright_text',
@@ -169,6 +177,9 @@ export default function AdminDashboard() {
         <TabButton active={tab === 'field-reports'} onClick={() => setTab('field-reports')}>
           Field reports
         </TabButton>
+        <TabButton active={tab === 'training'} onClick={() => setTab('training')}>
+          Training
+        </TabButton>
         <TabButton active={tab === 'messages'} onClick={() => setTab('messages')}>
           Messages
         </TabButton>
@@ -197,6 +208,7 @@ export default function AdminDashboard() {
         {tab === 'findings' && <FindingsPanel />}
         {tab === 'maps' && <MapsPanel />}
         {tab === 'field-reports' && <FieldReportsPanel />}
+        {tab === 'training' && <CoursesPanel />}
         {tab === 'messages' && <MessagesPanel />}
         {tab === 'analytics' && <AnalyticsPanel />}
         {tab === 'team' && <TeamPanel />}
@@ -1288,7 +1300,7 @@ function HeroImagesPanel() {
     <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
-          Rotates behind the homepage hero, in order below. Add as many as you like — ten or
+          Rotates behind the homepage hero, in order below. Add as many as you like, ten or
           more works well.
         </p>
         {items.map((image) => (
@@ -1584,7 +1596,7 @@ function ResourcesPanel() {
     <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
-          Shown on the Resource Hub page, grouped by category — links to GIS tools, elevation
+          Shown on the Resource Hub page, grouped by category: links to GIS tools, elevation
           data (SRTM/DEM), boundary polygons, and other downloadable resources.
         </p>
         {items.map((resource) => (
@@ -1653,6 +1665,229 @@ function ResourcesPanel() {
         <div className="flex gap-3">
           <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-scan px-5 py-2.5 text-sm font-medium text-abyss disabled:opacity-60">
             {busy ? 'Saving…' : editingId ? 'Save changes' : 'Add resource'}
+            {!busy && <Plus size={16} weight="bold" />}
+          </button>
+          {editingId && (
+            <button type="button" onClick={resetForm} className="text-sm text-muted">
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  )
+}
+
+function CoursesPanel() {
+  const [items, setItems] = useState([])
+  const [form, setForm] = useState(EMPTY_COURSE)
+  const [editingId, setEditingId] = useState(null)
+  const [file, setFile] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function load() {
+    try {
+      setItems(await fetchCourses())
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  useEffect(() => {
+    load()
+  }, [])
+
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value })
+
+  function startEdit(course) {
+    setEditingId(course.id)
+    setForm({
+      title: course.title, code: course.code || '', icon: course.icon || 'map', level: course.level || '',
+      audience: course.audience || '', summary: course.summary || '', modules: course.modules || '',
+      tools: course.tools || '', outcome: course.outcome || '', status: course.status || 'upcoming',
+      schedule: course.schedule || '', apply_url: course.apply_url || '',
+      cover_image_url: course.cover_image_url || '', sort_order: course.sort_order ?? 0, slug: course.slug,
+    })
+    setFile(null)
+    window.scrollTo({ top: 0 })
+  }
+
+  function resetForm() {
+    setEditingId(null)
+    setForm(EMPTY_COURSE)
+    setFile(null)
+    setError('')
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      let cover_image_url = form.cover_image_url.trim()
+      if (file) {
+        cover_image_url = await uploadAttachment(file, 'courses')
+      }
+      await upsertCourse({
+        ...form,
+        apply_url: form.apply_url.trim() || null,
+        cover_image_url: cover_image_url || null,
+        sort_order: Number(form.sort_order) || 0,
+        id: editingId || undefined,
+      })
+      resetForm()
+      await load()
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!confirm('Remove this course?')) return
+    try {
+      await deleteCourse(id)
+      await load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  async function markCompleted(course) {
+    try {
+      await upsertCourse({ ...course, status: 'completed' })
+      await load()
+    } catch (err) {
+      setError(err.message)
+    }
+  }
+
+  const coverPreview = file ? null : form.cover_image_url.trim()
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
+      <div className="flex flex-col gap-3">
+        <p className="text-xs text-muted">
+          Courses appear on the Training page and the home page, in display order. Set the status to
+          Applications open and add an application link to show an Apply now button. Courses marked
+          Completed show a Completed badge and no longer take applications.
+        </p>
+        {items.map((course) => (
+          <div key={course.id} className="overflow-hidden rounded-xl border border-line bg-surface">
+            {course.cover_image_url && (
+              <img src={course.cover_image_url} alt="" className="h-24 w-full object-cover" loading="lazy" />
+            )}
+            <div className="flex items-start justify-between gap-3 p-4">
+              <div>
+                <p className="text-sm text-paper">{course.title}</p>
+                <p className="mt-1 text-xs text-muted-2">
+                  {[course.code, courseStatusLabel(course.status), course.schedule].filter(Boolean).join(', ')}
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                {course.status !== 'completed' && (
+                  <button type="button" onClick={() => markCompleted(course)} className="text-xs text-muted">
+                    Mark done
+                  </button>
+                )}
+                <button type="button" onClick={() => startEdit(course)} className="text-xs text-scan">
+                  Edit
+                </button>
+                <button type="button" aria-label="Delete course" onClick={() => handleDelete(course.id)} className="text-earth">
+                  <Trash size={16} />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+        {items.length === 0 && (
+          <p className="text-sm text-muted">
+            No courses saved yet, so the site shows the six default programmes. Add a course here (or run
+            supabase/courses.sql to load the defaults) to start managing them.
+          </p>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-2xl border border-line bg-surface p-6">
+        <h2 className="font-display text-lg text-paper">{editingId ? 'Edit course' : 'Add course'}</h2>
+        <Field label="Course title">
+          <input required className={inputClass} value={form.title} onChange={set('title')} placeholder="e.g. Remote Sensing and Earth Observation" />
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Course code">
+            <input className={inputClass} value={form.code} onChange={set('code')} placeholder="GL-T102" />
+          </Field>
+          <Field label="Icon">
+            <select className={inputClass} value={form.icon} onChange={set('icon')}>
+              {COURSE_ICON_OPTIONS.map((o) => (
+                <option key={o.id} value={o.id}>{o.label}</option>
+              ))}
+            </select>
+          </Field>
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Status">
+            <select className={inputClass} value={form.status} onChange={set('status')}>
+              {COURSE_STATUSES.map((o) => (
+                <option key={o.id} value={o.id}>{o.label}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Display order">
+            <input type="number" className={inputClass} value={form.sort_order} onChange={set('sort_order')} />
+          </Field>
+        </div>
+        <Field label="Dates or schedule (optional)">
+          <input className={inputClass} value={form.schedule} onChange={set('schedule')} placeholder="e.g. 3 to 28 March 2027, online" />
+        </Field>
+        <Field label="Application link (shown as Apply now while applications are open)">
+          <input type="url" placeholder="https://forms.example.org/apply" className={inputClass} value={form.apply_url} onChange={set('apply_url')} />
+        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Level">
+            <input className={inputClass} value={form.level} onChange={set('level')} placeholder="Intermediate" />
+          </Field>
+          <Field label="Suited to">
+            <input className={inputClass} value={form.audience} onChange={set('audience')} placeholder="Researchers and analysts" />
+          </Field>
+        </div>
+        <Field label="Description (shown over the background image)">
+          <textarea required rows={4} className={inputClass} value={form.summary} onChange={set('summary')} />
+        </Field>
+        <Field label="Modules (one per line)">
+          <textarea rows={5} className={inputClass} value={form.modules} onChange={set('modules')} />
+        </Field>
+        <Field label="Tools and data (separate with commas)">
+          <input className={inputClass} value={form.tools} onChange={set('tools')} placeholder="QGIS, Google Earth Engine, Sentinel-2" />
+        </Field>
+        <Field label="By the end, participants can">
+          <textarea rows={2} className={inputClass} value={form.outcome} onChange={set('outcome')} />
+        </Field>
+        <Field label="Background image (optional)">
+          <div className="flex items-center gap-3">
+            <input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-xs text-muted" />
+            <UploadSimple size={16} className="text-muted-2" />
+          </div>
+        </Field>
+        <Field label="Or paste an image URL">
+          <input
+            type="url"
+            placeholder="https://"
+            className={inputClass}
+            value={form.cover_image_url}
+            onChange={set('cover_image_url')}
+            disabled={Boolean(file)}
+          />
+        </Field>
+        {coverPreview && <img src={coverPreview} alt="" className="h-32 w-full rounded-lg object-cover" />}
+
+        {error && <p className="text-xs text-earth">{error}</p>}
+
+        <div className="flex gap-3">
+          <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-scan px-5 py-2.5 text-sm font-medium text-abyss disabled:opacity-60">
+            {busy ? 'Saving…' : editingId ? 'Save changes' : 'Add course'}
             {!busy && <Plus size={16} weight="bold" />}
           </button>
           {editingId && (

@@ -21,7 +21,7 @@ export default function RequireAuth({ children }) {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <LensMark size={40} animated />
+        <LensMark size={40} />
       </div>
     )
   }

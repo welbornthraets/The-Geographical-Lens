@@ -1,13 +1,25 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CheckCircle, PaperPlaneTilt, Warning } from '@phosphor-icons/react'
 import Section, { PageHeader } from '../components/Section'
 import { submitMessage } from '../lib/content'
 import { isSupabaseConfigured } from '../lib/supabase'
 
-const REASONS = ['Submit your research', 'Press inquiry', 'General question', 'Something else']
+const REASONS = ['Submit your research', 'Training enquiry', 'Press inquiry', 'General question', 'Something else']
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', reason: REASONS[0], message: '' })
+  // Links such as /contact?reason=Training enquiry&course=GL-T101 ... pre-fill the form.
+  const [params] = useSearchParams()
+  const [form, setForm] = useState(() => {
+    const reason = REASONS.includes(params.get('reason')) ? params.get('reason') : REASONS[0]
+    const course = params.get('course')
+    return {
+      name: '',
+      email: '',
+      reason,
+      message: course ? `I would like to register interest in ${course}.\n\n` : '',
+    }
+  })
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
 
@@ -49,7 +61,8 @@ export default function Contact() {
   }
 
   return (
-    <>
+    // Contact keeps the Fraunces + Inter pairing (see .font-classic in index.css)
+    <div className="font-classic">
       <PageHeader eyebrow="Contact" title="Get in touch">
         Researcher with a study we should cover? Journalist on deadline? Just curious about a finding? Send us a
         note.
@@ -59,12 +72,12 @@ export default function Contact() {
       <div className="grid gap-12 md:grid-cols-[1.3fr_0.7fr]">
       <div className="max-w-xl">
         {status === 'sent' ? (
-          <div className="flex items-start gap-4 rounded-2xl border border-scan/40 bg-scan/5 p-8">
+          <div className="flex items-start gap-4 rounded-md border border-scan/40 bg-scan/5 p-8">
             <CheckCircle size={28} weight="fill" className="mt-0.5 shrink-0 text-scan" />
             <div>
               <h2 className="font-display text-xl text-paper">Message received</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Thanks, {form.name.split(' ')[0] || 'friend'} — we read every message and reply
+                Thanks, {form.name.split(' ')[0] || 'friend'}. We read every message and reply
                 within a few days.
               </p>
             </div>
@@ -81,7 +94,7 @@ export default function Contact() {
                 autoComplete="name"
                 value={form.name}
                 onChange={(e) => update('name', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
                 aria-invalid={Boolean(errors.name)}
                 aria-describedby={errors.name ? 'name-error' : undefined}
               />
@@ -102,7 +115,7 @@ export default function Contact() {
                 autoComplete="email"
                 value={form.email}
                 onChange={(e) => update('email', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'email-error' : undefined}
               />
@@ -121,7 +134,7 @@ export default function Contact() {
                 id="reason"
                 value={form.reason}
                 onChange={(e) => update('reason', e.target.value)}
-                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
+                className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
               >
                 {REASONS.map((r) => (
                   <option key={r} value={r}>
@@ -140,7 +153,7 @@ export default function Contact() {
                 rows={5}
                 value={form.message}
                 onChange={(e) => update('message', e.target.value)}
-                className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none transition-shadow focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
+                className="mt-2 w-full resize-none rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-paper outline-none focus:border-scan focus:shadow-[0_0_0_3px_rgba(11,106,115,0.15)]"
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? 'message-error' : undefined}
               />
@@ -161,7 +174,7 @@ export default function Contact() {
             <button
               type="submit"
               disabled={status === 'sending'}
-              className="mt-2 inline-flex w-fit items-center justify-center gap-2 rounded-full bg-paper px-7 py-3.5 text-sm font-semibold text-abyss transition-colors hover:bg-scan disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 inline-flex w-fit items-center justify-center gap-2 rounded-sm bg-paper px-7 py-3.5 text-sm font-semibold text-abyss hover:bg-scan disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === 'sending' ? 'Sending…' : 'Send message'}
               {status !== 'sending' && <PaperPlaneTilt size={16} weight="bold" />}
@@ -194,6 +207,6 @@ export default function Contact() {
       </aside>
       </div>
       </Section>
-    </>
+    </div>
   )
 }

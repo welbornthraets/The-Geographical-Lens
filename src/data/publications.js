@@ -1,9 +1,29 @@
 export const THEMES = [
-  { id: 'land-cover', label: 'Land Cover & Forests' },
-  { id: 'water', label: 'Water & Hydrology' },
-  { id: 'climate', label: 'Climate & Drought' },
-  { id: 'urban', label: 'Urban Growth' },
-  { id: 'agriculture', label: 'Agriculture & Food Security' },
+  {
+    id: 'land-cover',
+    label: 'Land Cover & Forests',
+    description: 'Forest cover, deforestation and land-use change, mapped from optical and radar imagery.',
+  },
+  {
+    id: 'water',
+    label: 'Water & Hydrology',
+    description: 'Lakes, rivers and wetlands, tracked through surface-water mapping and satellite altimetry.',
+  },
+  {
+    id: 'climate',
+    label: 'Climate & Drought',
+    description: 'Drought, rainfall anomalies and vegetation response, measured across seasons and decades.',
+  },
+  {
+    id: 'urban',
+    label: 'Urban Growth',
+    description: 'City expansion, impervious surfaces and urban heat, measured from multispectral and thermal data.',
+  },
+  {
+    id: 'agriculture',
+    label: 'Agriculture & Food Security',
+    description: 'Cropland condition, soil salinity and food-security risk, monitored from orbit.',
+  },
 ]
 
 // Legend colors mirroring real land-classification cartography (forest
@@ -35,7 +55,7 @@ export const THEME_SWATCH_CLASSES = {
 export const PUBLICATIONS = [
   {
     id: 'congo-canopy-loss',
-    title: 'Canopy Loss Along the Congo Basin Frontier, 2015–2024',
+    title: 'Canopy Loss Along the Congo Basin Frontier, 2015-2024',
     authors: 'A. Mbeki-Louw, T. Nzeyimana, R. Okonkwo',
     theme: 'land-cover',
     date: '2024-11',
@@ -51,7 +71,7 @@ export const PUBLICATIONS = [
     theme: 'water',
     date: '2023-06',
     journal: 'Journal of Hydrology: Regional Studies',
-    satellite: 'Landsat MSS–OLI archive',
+    satellite: 'Landsat MSS and OLI archive',
     summary:
       'Reconstructing the lake surface from 1983 to present reveals a non-linear retreat pattern, with partial recovery since 2018 tied to rainfall anomalies rather than a stable long-term trend.',
   },
@@ -90,7 +110,7 @@ export const PUBLICATIONS = [
   },
   {
     id: 'rift-valley-lakes',
-    title: 'Rapid Lake-Level Rise Across the East African Rift, 2010–2023',
+    title: 'Rapid Lake-Level Rise Across the East African Rift, 2010-2023',
     authors: 'W. Kiptoo, A. Haile, D. Mwangi',
     theme: 'water',
     date: '2023-09',
@@ -101,7 +121,7 @@ export const PUBLICATIONS = [
   },
   {
     id: 'kalahari-drought-index',
-    title: 'A Composite Drought Index for the Kalahari–Namib Transition Zone',
+    title: 'A Composite Drought Index for the Kalahari-Namib Transition Zone',
     authors: 'T. Nkosi, C. Mbatha',
     theme: 'climate',
     date: '2024-04',
@@ -133,3 +153,13 @@ export const PUBLICATIONS = [
       'Episodic dust plumes measurably suppress short-term NDVI in downwind cropland, complicating yield forecasts that rely on vegetation indices alone.',
   },
 ]
+
+// Satellite mission "families" referenced in a publication's data-source
+// line, e.g. "Sentinel-2, Landsat 8/9" -> ["Sentinel", "Landsat"].
+export function missionFamilies(satellite = '') {
+  return satellite
+    .split(/[,;&]| and /)
+    .map((part) => part.trim().match(/^[A-Za-z]+/)?.[0])
+    .filter(Boolean)
+    .map((name) => (name === name.toUpperCase() ? name : name[0].toUpperCase() + name.slice(1)))
+}

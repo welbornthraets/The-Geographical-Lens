@@ -7,7 +7,7 @@ export const FINDINGS = [
     region: 'Central Africa',
     coords: [21.7587, -0.228],
     body:
-      'Cross-referencing SAR-detected road construction with optical canopy-loss maps shows clearing accelerates sharply once a road segment appears — a pattern that lets researchers flag high-risk frontier zones months in advance.',
+      'Cross-referencing SAR-detected road construction with optical canopy-loss maps shows clearing accelerates sharply once a road segment appears. Researchers can use this pattern to flag high-risk frontier zones months in advance.',
   },
   {
     id: 'chad',
@@ -17,13 +17,13 @@ export const FINDINGS = [
     region: 'Sahel',
     coords: [14.2, 13.15],
     body:
-      'Long-run Landsat reconstructions show the lake shrank dramatically through the 20th century, but the last six years show a rainfall-driven partial rebound — nuance often lost in the "vanishing lake" narrative.',
+      'Long-run Landsat reconstructions show the lake shrank dramatically through the 20th century, but the last six years show a partial rebound driven by rainfall. That detail is often missing from the "vanishing lake" story.',
   },
   {
     id: 'lagos',
     title: 'Lagos is paving over the wetlands that once absorbed its floods',
     stat: '+38%',
-    statLabel: 'impervious surface growth, 2016–2024',
+    statLabel: 'impervious surface growth, 2016-2024',
     region: 'West Africa',
     coords: [3.3792, 6.5244],
     body:
@@ -52,7 +52,7 @@ export const FINDINGS = [
   {
     id: 'kalahari',
     title: 'A new early-warning signal for drought in the Kalahari transition zone',
-    stat: '6–8 wks',
+    stat: '6 to 8 wks',
     statLabel: 'earlier drought detection than rainfall-only indices',
     region: 'Southern Africa',
     coords: [21.8, -23.0],
