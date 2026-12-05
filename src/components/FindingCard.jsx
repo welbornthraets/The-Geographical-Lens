@@ -13,7 +13,7 @@ export default function FindingCard({ finding, active = false, onSelect, as: Tag
     >
       <span className="kicker text-scan">{finding.region}</span>
       {finding.stat && (
-        <p className="mt-4 font-display text-5xl leading-none tracking-tight text-paper">{finding.stat}</p>
+        <p className="mt-4 font-display text-5xl font-bold leading-none tracking-tight text-brand">{finding.stat}</p>
       )}
       {finding.statLabel && <p className="mt-2 text-sm text-muted-2">{finding.statLabel}</p>}
       <h3 className="text-balance mt-5 border-t border-line pt-5 font-display text-xl leading-snug text-paper">

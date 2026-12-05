@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import Section, { PageHeader } from '../components/Section'
 import FindingCard from '../components/FindingCard'
 import { useFindingsData } from '../lib/content'
+import { PHOTOS } from '../data/photos'
 
 const AfricaMap = lazy(() => import('../components/AfricaMap'))
 
@@ -12,7 +13,7 @@ export default function Findings() {
 
   return (
     <>
-      <PageHeader eyebrow="Findings" title="What satellites are telling us about Africa right now">
+      <PageHeader photo={PHOTOS.globe} eyebrow="Findings" title="What satellites are telling us about Africa right now">
         Data stories drawn from the publications archive, each built around one measurement. Select a story to find
         it on the map.
       </PageHeader>

@@ -2,10 +2,10 @@ import { CheckCircle } from '@phosphor-icons/react'
 import { courseStatusLabel } from '../data/training'
 
 const STYLES = {
-  open: 'bg-scan text-white',
-  upcoming: 'bg-gold text-white',
-  'in-progress': 'bg-canopy text-white',
-  completed: 'bg-white text-[#17140f]',
+  open: 'bg-leaf text-white',
+  upcoming: 'bg-sun text-white',
+  'in-progress': 'bg-brand-bright text-white',
+  completed: 'bg-white text-[#131a2b] ring-1 ring-black/15',
 }
 
 export default function CourseStatus({ status, className = '' }) {

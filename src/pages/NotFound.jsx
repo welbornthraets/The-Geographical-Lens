@@ -14,13 +14,13 @@ export default function NotFound() {
       <div className="mt-10 flex flex-wrap justify-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-sm bg-paper px-6 py-3.5 text-sm font-semibold text-abyss hover:bg-scan"
+          className="inline-flex items-center gap-2 rounded-full bg-leaf px-6 py-3.5 text-sm font-semibold text-white hover:bg-leaf-dim"
         >
           Home page
         </Link>
         <Link
           to="/publications"
-          className="inline-flex items-center gap-2 rounded-sm border border-line px-6 py-3.5 text-sm font-semibold text-paper hover:border-paper"
+          className="inline-flex items-center gap-2 rounded-full border-2 border-brand px-6 py-3 text-sm font-semibold text-paper hover:border-paper"
         >
           Research archive
         </Link>

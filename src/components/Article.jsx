@@ -3,6 +3,7 @@ import { ArrowLeft } from '@phosphor-icons/react'
 import Section from './Section'
 import ShareButtons from './ShareButtons'
 import LensMark from './LensMark'
+import { formatMonth } from '../lib/format'
 
 export function ArticleLoading() {
   return (
@@ -43,7 +44,7 @@ export default function Article({ backTo, backLabel, kicker, date, title, byline
 
         <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2">
           {kicker}
-          {date && <span className="coordinate text-sm text-muted-2">{date}</span>}
+          {date && <span className="coordinate text-sm text-muted-2">{formatMonth(date)}</span>}
         </div>
 
         <h1 className="text-balance mt-5 font-display text-4xl leading-[1.08] text-paper sm:text-[3.4rem]">{title}</h1>

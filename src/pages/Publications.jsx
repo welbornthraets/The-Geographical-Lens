@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import Section, { PageHeader, Tag } from '../components/Section'
-import PublicationCitation from '../components/PublicationCitation'
+import PublicationCard from '../components/PublicationCard'
 import { THEMES } from '../data/publications'
 import { usePublicationsData } from '../lib/content'
+import { PHOTOS } from '../data/photos'
 
 export default function Publications() {
   const publications = usePublicationsData()
@@ -24,7 +25,7 @@ export default function Publications() {
 
   return (
     <>
-      <PageHeader eyebrow="Publications" title="The research archive">
+      <PageHeader photo={PHOTOS.victoria} eyebrow="Publications" title="The research archive">
         Summaries of peer-reviewed geospatial and remote sensing studies focused on Africa, rewritten for a general
         audience, with the original journal and satellite source always credited.
       </PageHeader>
@@ -45,19 +46,21 @@ export default function Publications() {
           ))}
         </div>
 
-        <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-paper pb-3">
-          <h2 className="font-display text-2xl font-semibold text-paper">{themeInfo ? themeInfo.label : 'References'}</h2>
+        <div className="mt-10 flex flex-wrap items-baseline justify-between gap-3 border-b border-line pb-4">
+          <h2 className="text-2xl font-bold text-paper">{themeInfo ? themeInfo.label : 'All publications'}</h2>
           <p className="text-sm text-muted-2" aria-live="polite">
             {filtered.length} {filtered.length === 1 ? 'study' : 'studies'}
           </p>
         </div>
         {themeInfo && <p className="mt-3 text-muted">{themeInfo.description}</p>}
 
-        <ol>
-          {filtered.map((pub, i) => (
-            <PublicationCitation key={pub.id} pub={pub} index={i + 1} />
+        <ul className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((pub) => (
+            <li key={pub.id}>
+              <PublicationCard pub={pub} />
+            </li>
           ))}
-        </ol>
+        </ul>
 
         {filtered.length === 0 && <p className="mt-10 text-muted">No publications in this research area yet.</p>}
       </Section>
