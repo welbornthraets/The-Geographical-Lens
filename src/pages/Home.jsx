@@ -8,6 +8,7 @@ import SatelliteBanner from '../components/SatelliteBanner'
 import { formatCoord } from '../lib/geo'
 import { THEMES, THEME_SWATCH_CLASSES } from '../data/publications'
 import { MISSION, PRINCIPLES } from '../data/principles'
+import { COURSES } from '../data/training'
 import { usePublicationsData, useFindingsData, useFieldReportsData } from '../lib/content'
 
 function TextLink({ to, children }) {
@@ -60,10 +61,10 @@ export default function Home() {
           <SectionHeading
             number="02"
             eyebrow="Research areas"
-            title="Five themes, one continent"
+            title="Our research areas"
             action={<TextLink to="/publications">Browse the archive</TextLink>}
           >
-            The research we summarise falls into five areas of Earth observation.
+            The studies we cover fall into five areas of Earth observation.
           </SectionHeading>
 
           <ol className="mt-12 grid gap-px overflow-hidden rounded-md border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
@@ -91,15 +92,51 @@ export default function Home() {
         </Section>
       </div>
 
-      {/* 03 Findings table */}
+      {/* 03 Training */}
       <Section className="py-16 sm:py-24">
         <SectionHeading
           number="03"
-          eyebrow="Selected findings"
-          title="What the data actually shows"
+          eyebrow="Training"
+          title="Courses in GIS, remote sensing and open data research"
+          action={<TextLink to="/training">See all programmes</TextLink>}
+        >
+          Practical training for students, researchers and organisations, taught with African case studies.
+        </SectionHeading>
+
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {COURSES.map((c) => {
+            const Icon = c.icon
+            return (
+              <li key={c.id}>
+                <Link
+                  to={`/training#${c.id}`}
+                  className="group flex h-full flex-col rounded-md border border-line bg-surface p-6 hover:border-paper"
+                >
+                  <span className="flex items-center justify-between">
+                    <Icon size={28} className="text-scan" />
+                    <span className="coordinate text-xs font-semibold text-muted-2">{c.code}</span>
+                  </span>
+                  <h3 className="text-balance mt-5 font-display text-xl font-semibold leading-snug text-paper group-hover:text-scan">
+                    {c.title}
+                  </h3>
+                  <p className="mt-2 flex-1 text-[0.95rem] leading-relaxed text-muted">{c.audience}</p>
+                  <p className="mt-5 border-t border-line pt-4 text-sm font-semibold text-paper/80">Level: {c.level}</p>
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
+      </Section>
+
+      {/* 04 Findings table */}
+      <Section className="py-16 sm:py-24">
+        <SectionHeading
+          number="04"
+          eyebrow="Findings"
+          title="Selected findings"
           action={<TextLink to="/findings">All findings on the map</TextLink>}
         >
-          Single, concrete measurements from the research, not broad claims. Site numbers match Fig. 1.
+          Key measurements from the studies in our archive. Site numbers match Fig. 1.
         </SectionHeading>
 
         <div className="mt-10 overflow-x-auto">
@@ -155,11 +192,11 @@ export default function Home() {
         </div>
       </Section>
 
-      {/* 04 Recent publications */}
+      {/* 05 Recent publications */}
       <div className="border-y border-line bg-surface">
         <Section className="py-16 sm:py-24">
           <SectionHeading
-            number="04"
+            number="05"
             eyebrow="Recent publications"
             title="From the research archive"
             action={<TextLink to="/publications">Full reference list</TextLink>}
@@ -175,9 +212,9 @@ export default function Home() {
         </Section>
       </div>
 
-      {/* 05 Earth observation */}
+      {/* 06 Earth observation */}
       <Section className="py-16 sm:py-24">
-        <SectionHeading number="05" eyebrow="Earth observation" title="The data behind the research" />
+        <SectionHeading number="06" eyebrow="Earth observation" title="The data behind the research" />
         <div className="mt-12">
           <SatelliteBanner publications={publications} />
         </div>
@@ -186,7 +223,7 @@ export default function Home() {
       {latestReports.length > 0 && (
         <Section className="pb-16 sm:pb-24">
           <SectionHeading
-            number="06"
+            number="07"
             eyebrow="Field reports"
             title="Dispatches from the field"
             action={<TextLink to="/field-reports">All field reports</TextLink>}
@@ -206,10 +243,10 @@ export default function Home() {
             <Link to="/maps" className="group flex flex-col bg-abyss p-8 hover:bg-surface sm:p-10">
               <MapTrifold size={30} className="text-scan" />
               <h2 className="text-balance mt-5 font-display text-3xl font-semibold leading-tight text-paper">
-                Every map behind the research, in one place
+                Map library
               </h2>
               <p className="mt-3 flex-1 leading-relaxed text-muted">
-                Interactive web maps, scanned map documents, and raw map imagery from the studies we cover.
+                Interactive web maps, scanned map documents and map imagery from the studies we cover.
               </p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-scan group-hover:underline">
                 Open the map library
@@ -219,11 +256,11 @@ export default function Home() {
             <Link to="/contact" className="group flex flex-col bg-abyss p-8 hover:bg-surface sm:p-10">
               <PaperPlaneTilt size={30} className="text-scan" />
               <h2 className="text-balance mt-5 font-display text-3xl font-semibold leading-tight text-paper">
-                Researching Africa from space? We want to feature your work.
+                Share your research with us
               </h2>
               <p className="mt-3 flex-1 leading-relaxed text-muted">
-                We translate peer-reviewed geospatial research into accessible public stories, with full attribution
-                and a link back to the original study.
+                If you work on remote sensing or geospatial research in Africa, we would like to hear from you. Every
+                summary we publish credits the authors and links to the original study.
               </p>
               <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-scan group-hover:underline">
                 Submit your research

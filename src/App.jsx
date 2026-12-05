@@ -15,6 +15,7 @@ const FieldReportDetail = lazy(() => import('./pages/FieldReportDetail'))
 const ResourceHub = lazy(() => import('./pages/ResourceHub'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
+const Training = lazy(() => import('./pages/Training'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 // Admin is a separate bundle (auth, editor, charts) that public visitors never download.
 const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'))
@@ -27,10 +28,24 @@ function RouteLoader() {
   )
 }
 
-function ScrollToTop({ pathname }) {
+// New page: start at the top, or at the #section named in the link. Pages
+// load lazily, so wait briefly for the target element to appear.
+function ScrollManager({ pathname, hash }) {
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    if (!hash) {
+      window.scrollTo(0, 0)
+      return
+    }
+    let tries = 0
+    let frame
+    const seek = () => {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)))
+      if (el) el.scrollIntoView()
+      else if (tries++ < 120) frame = requestAnimationFrame(seek)
+    }
+    seek()
+    return () => cancelAnimationFrame(frame)
+  }, [pathname, hash])
   return null
 }
 
@@ -55,7 +70,7 @@ export default function App() {
       >
         Skip to content
       </a>
-      <ScrollToTop pathname={location.pathname} />
+      <ScrollManager pathname={location.pathname} hash={location.hash} />
       <NavBar />
       <div id="main" className="flex-1 pt-16">
         <Suspense fallback={<RouteLoader />}>
@@ -69,6 +84,7 @@ export default function App() {
               <Route path="/field-reports" element={<FieldReports />} />
               <Route path="/field-reports/:slug" element={<FieldReportDetail />} />
               <Route path="/resources" element={<ResourceHub />} />
+              <Route path="/training" element={<Training />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/admin/*" element={<AdminRoutes />} />

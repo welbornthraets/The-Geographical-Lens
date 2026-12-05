@@ -2,7 +2,7 @@ import { ArrowSquareOut } from '@phosphor-icons/react'
 import { useSiteCopy } from '../lib/content'
 import { missionFamilies } from '../data/publications'
 
-const DEFAULT_SATELLITE_HEADING = "This isn't a rendering — it's Africa, photographed by satellite"
+const DEFAULT_SATELLITE_HEADING = "Africa, photographed from orbit"
 
 // One fixed true-colour satellite photograph of Africa from NASA's GIBS
 // imagery service (the open feed behind NASA Worldview). Static: no rotation.
@@ -53,8 +53,8 @@ export default function SatelliteBanner({ publications = [], figure = 'Fig. 2' }
           {copy.satelliteBannerHeading || DEFAULT_SATELLITE_HEADING}
         </h3>
         <p className="text-pretty mt-4 leading-relaxed text-muted">
-          Every study we summarise is built on open or commercial Earth-observation data. These are the satellite
-          missions behind the research in our archive.
+          Every study we summarise relies on open or commercial Earth observation data. The table lists the
+          satellite missions and datasets used across our archive.
         </p>
 
         {sources.length > 0 && (

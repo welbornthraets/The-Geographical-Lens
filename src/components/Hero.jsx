@@ -5,7 +5,7 @@ import { useFindingsData, usePublicationsData, useSiteCopy } from '../lib/conten
 import { missionFamilies } from '../data/publications'
 
 const DEFAULT_HERO_SUBTITLE =
-  "The Geographical Lens translates peer-reviewed remote sensing and geospatial research into stories any reader can follow — tracking how the continent's land, water, and cities are actually changing."
+  "The Geographical Lens turns peer-reviewed remote sensing and geospatial research into clear, accurate stories about how Africa's land, water and cities are changing."
 
 // Static research masthead: who we are on the left, a map of the study
 // sites on the right. No slideshows or motion.

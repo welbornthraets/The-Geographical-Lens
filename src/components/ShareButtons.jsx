@@ -74,7 +74,7 @@ export default function ShareButtons({ url, title }) {
         </button>
         {showInstagramNote && (
           <div className="coordinate absolute bottom-full left-1/2 z-10 mb-2 w-56 -translate-x-1/2 rounded-lg border border-line bg-surface p-3 text-[11px] leading-relaxed text-muted shadow-lg">
-            Instagram doesn't support direct web links — copy the link below and paste it into your
+            Instagram doesn't support direct web links. Copy the link below and paste it into your
             post or story.
           </div>
         )}

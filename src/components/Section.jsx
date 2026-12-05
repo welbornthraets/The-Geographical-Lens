@@ -56,14 +56,13 @@ export function EmptyState({ icon: Icon, title, children }) {
 }
 
 // Numbered section heading, like the sections of a research report:
-// "01 — Research areas".
+// "01  Research areas".
 export function SectionHeading({ number, eyebrow, title, children, action }) {
   return (
     <div className="grid gap-6 border-t-2 border-paper pt-6 md:grid-cols-[1fr_auto] md:items-end">
       <div className="max-w-3xl">
         <p className="kicker flex items-center gap-3 text-scan">
           {number && <span className="coordinate text-paper">{number}</span>}
-          {number && <span aria-hidden="true" className="h-px w-8 bg-paper/40" />}
           {eyebrow}
         </p>
         <h2 className="text-balance mt-4 font-display text-3xl font-semibold leading-[1.12] text-paper sm:text-[2.6rem]">

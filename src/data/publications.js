@@ -55,7 +55,7 @@ export const THEME_SWATCH_CLASSES = {
 export const PUBLICATIONS = [
   {
     id: 'congo-canopy-loss',
-    title: 'Canopy Loss Along the Congo Basin Frontier, 2015–2024',
+    title: 'Canopy Loss Along the Congo Basin Frontier, 2015-2024',
     authors: 'A. Mbeki-Louw, T. Nzeyimana, R. Okonkwo',
     theme: 'land-cover',
     date: '2024-11',
@@ -71,7 +71,7 @@ export const PUBLICATIONS = [
     theme: 'water',
     date: '2023-06',
     journal: 'Journal of Hydrology: Regional Studies',
-    satellite: 'Landsat MSS–OLI archive',
+    satellite: 'Landsat MSS and OLI archive',
     summary:
       'Reconstructing the lake surface from 1983 to present reveals a non-linear retreat pattern, with partial recovery since 2018 tied to rainfall anomalies rather than a stable long-term trend.',
   },
@@ -110,7 +110,7 @@ export const PUBLICATIONS = [
   },
   {
     id: 'rift-valley-lakes',
-    title: 'Rapid Lake-Level Rise Across the East African Rift, 2010–2023',
+    title: 'Rapid Lake-Level Rise Across the East African Rift, 2010-2023',
     authors: 'W. Kiptoo, A. Haile, D. Mwangi',
     theme: 'water',
     date: '2023-09',
@@ -121,7 +121,7 @@ export const PUBLICATIONS = [
   },
   {
     id: 'kalahari-drought-index',
-    title: 'A Composite Drought Index for the Kalahari–Namib Transition Zone',
+    title: 'A Composite Drought Index for the Kalahari-Namib Transition Zone',
     authors: 'T. Nkosi, C. Mbatha',
     theme: 'climate',
     date: '2024-04',

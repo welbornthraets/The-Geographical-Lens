@@ -18,8 +18,8 @@ export default function Maps() {
   return (
     <>
       <PageHeader eyebrow="Map library" title="Explore the source maps">
-        Interactive web maps, scanned map documents, and raw map images published alongside the research — browse
-        them directly, or open the full file for a closer look.
+        Interactive web maps, scanned map documents, and raw map images published alongside the research. Browse
+        them here, or open the full file for a closer look.
       </PageHeader>
 
       <Section className="py-12 sm:py-16">

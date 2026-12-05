@@ -1,13 +1,25 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { CheckCircle, PaperPlaneTilt, Warning } from '@phosphor-icons/react'
 import Section, { PageHeader } from '../components/Section'
 import { submitMessage } from '../lib/content'
 import { isSupabaseConfigured } from '../lib/supabase'
 
-const REASONS = ['Submit your research', 'Press inquiry', 'General question', 'Something else']
+const REASONS = ['Submit your research', 'Training enquiry', 'Press inquiry', 'General question', 'Something else']
 
 export default function Contact() {
-  const [form, setForm] = useState({ name: '', email: '', reason: REASONS[0], message: '' })
+  // Links such as /contact?reason=Training enquiry&course=GL-T101 ... pre-fill the form.
+  const [params] = useSearchParams()
+  const [form, setForm] = useState(() => {
+    const reason = REASONS.includes(params.get('reason')) ? params.get('reason') : REASONS[0]
+    const course = params.get('course')
+    return {
+      name: '',
+      email: '',
+      reason,
+      message: course ? `I would like to register interest in ${course}.\n\n` : '',
+    }
+  })
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('idle')
 
@@ -65,7 +77,7 @@ export default function Contact() {
             <div>
               <h2 className="font-display text-xl text-paper">Message received</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                Thanks, {form.name.split(' ')[0] || 'friend'} — we read every message and reply
+                Thanks, {form.name.split(' ')[0] || 'friend'}. We read every message and reply
                 within a few days.
               </p>
             </div>

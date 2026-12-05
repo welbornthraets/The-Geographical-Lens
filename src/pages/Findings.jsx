@@ -13,8 +13,8 @@ export default function Findings() {
   return (
     <>
       <PageHeader eyebrow="Findings" title="What satellites are telling us about Africa right now">
-        Data stories drawn from the publications archive — each one a single, concrete measurement rather than a
-        broad claim. Select a story to find it on the map.
+        Data stories drawn from the publications archive, each built around one measurement. Select a story to find
+        it on the map.
       </PageHeader>
 
       <Section className="py-12 sm:py-16">

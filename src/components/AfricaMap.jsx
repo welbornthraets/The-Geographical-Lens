@@ -178,7 +178,7 @@ export default function AfricaMap({ points = [], onSelect, activeId }) {
       </div>
 
       <p className="pointer-events-none absolute bottom-3 left-3 z-[1000] rounded bg-surface/85 px-2 py-0.5 text-[11px] text-muted">
-        {isSatellite ? `NASA VIIRS · ${satelliteDate.label}` : 'Drag to pan · pinch or use +/− to zoom'}
+        {isSatellite ? `NASA VIIRS, ${satelliteDate.label}` : 'Drag to pan. Pinch or use the + and - buttons to zoom.'}
       </p>
     </div>
   )

@@ -97,29 +97,29 @@ const SITE_COPY_FIELDS = [
     label: 'Hero subtitle',
     textarea: true,
     placeholder:
-      "The Geographical Lens translates peer-reviewed remote sensing and geospatial research into stories any reader can follow — tracking how the continent's land, water, and cities are actually changing.",
+      "The Geographical Lens turns peer-reviewed remote sensing and geospatial research into clear, accurate stories about how Africa's land, water and cities are changing.",
   },
   {
     key: 'home_map_heading',
-    label: 'Home page — "Where the research happens" heading',
+    label: 'Home page: "Where the research happens" heading',
     placeholder: "An interactive map of the continent's changing ground truth",
   },
   {
     key: 'satellite_banner_heading',
     label: 'Satellite banner heading',
-    placeholder: "This isn't a rendering — it's Africa, photographed by satellite",
+    placeholder: "Africa, photographed from orbit",
   },
   {
     key: 'footer_intro_text',
     label: 'Footer intro paragraph',
     textarea: true,
     placeholder:
-      "Translating satellite imagery and remote sensing science into stories the public can read — tracking how Africa's land, water, and cities are changing.",
+      "We translate satellite imagery and remote sensing science into plain language, following how Africa's land, water and cities are changing.",
   },
   {
     key: 'footer_coordinates_text',
     label: 'Footer coordinates line',
-    placeholder: 'LAT 8.7832° N · LON 34.5085° E — GEOGRAPHIC CENTRE OF AFRICA',
+    placeholder: '8.7832° N, 34.5085° E, the geographic centre of Africa',
   },
   {
     key: 'footer_copyright_text',
@@ -1288,7 +1288,7 @@ function HeroImagesPanel() {
     <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
-          Rotates behind the homepage hero, in order below. Add as many as you like — ten or
+          Rotates behind the homepage hero, in order below. Add as many as you like, ten or
           more works well.
         </p>
         {items.map((image) => (
@@ -1584,7 +1584,7 @@ function ResourcesPanel() {
     <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
-          Shown on the Resource Hub page, grouped by category — links to GIS tools, elevation
+          Shown on the Resource Hub page, grouped by category: links to GIS tools, elevation
           data (SRTM/DEM), boundary polygons, and other downloadable resources.
         </p>
         {items.map((resource) => (

@@ -10,8 +10,8 @@ export default function FieldReports() {
   return (
     <>
       <PageHeader eyebrow="Field reports" title="Dispatches from the field">
-        First-hand accounts from researchers visiting the sites behind the data — what satellite imagery can't show
-        you on its own.
+        First-hand accounts from researchers who visit the places behind the data, recording what satellite imagery
+        cannot show on its own.
       </PageHeader>
 
       <Section className="py-12 sm:py-16">

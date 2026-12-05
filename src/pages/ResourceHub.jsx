@@ -10,8 +10,8 @@ export default function ResourceHub() {
 
   return (
     <>
-      <PageHeader eyebrow="Resource hub" title="Tools for reading the Earth">
-        A curated list of external resources, GIS tools, and open data to support your learning and projects.
+      <PageHeader eyebrow="Resource hub" title="Resources">
+        A curated list of GIS software, open data portals and learning materials for students and researchers.
       </PageHeader>
 
       <Section className="py-12 sm:py-16">

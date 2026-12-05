@@ -13,7 +13,7 @@ export const PRINCIPLES = [
   {
     icon: BookOpenText,
     title: 'Write for a general reader',
-    body: 'We strip out jargon without stripping out nuance — if a finding is contested or partial, we say so.',
+    body: 'We cut the jargon but keep the nuance. If a finding is contested or only partial, we say so.',
   },
   {
     icon: Compass,

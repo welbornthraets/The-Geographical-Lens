@@ -10,6 +10,7 @@ const LINKS = [
   { to: '/findings', label: 'Findings' },
   { to: '/maps', label: 'Maps' },
   { to: '/field-reports', label: 'Field Reports' },
+  { to: '/training', label: 'Training' },
   { to: '/resources', label: 'Resources' },
   { to: '/about', label: 'About' },
 ]
@@ -37,14 +38,14 @@ export default function NavBar() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8">
-        <NavLink to="/" className="flex shrink-0 items-center gap-2.5" aria-label="The Geographical Lens — home">
+        <NavLink to="/" className="flex shrink-0 items-center gap-2.5" aria-label="The Geographical Lens, home page">
           <LensMark size={30} />
           <span className="font-display text-lg font-semibold leading-none tracking-tight text-paper sm:text-xl">
             The Geographical Lens
           </span>
         </NavLink>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 xl:gap-7 lg:flex">
           {LINKS.map(({ to, label }) => (
             <NavLink
               key={to}
