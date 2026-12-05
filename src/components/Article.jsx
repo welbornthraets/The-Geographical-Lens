@@ -28,7 +28,7 @@ export function ArticleNotFound({ title, backTo, backLabel }) {
 
 // Long-read layout: centred reading column, large serif headline, byline,
 // share row, then the body at a comfortable measure.
-export default function Article({ backTo, backLabel, kicker, date, title, byline, meta, cover, children, footer }) {
+export default function Article({ backTo, backLabel, kicker, date, title, byline, meta, cover, children, footer, wide = false }) {
   const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
 
   return (
@@ -64,7 +64,7 @@ export default function Article({ backTo, backLabel, kicker, date, title, byline
         </figure>
       )}
 
-      <div className="mx-auto mt-10 max-w-3xl px-5 sm:px-8">
+      <div className={`mx-auto mt-10 px-5 sm:px-8 ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
         {children}
         {footer}
       </div>

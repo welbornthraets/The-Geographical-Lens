@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
-import DOMPurify from 'dompurify'
 import Article, { ArticleLoading, ArticleNotFound } from '../components/Article'
+import RichContent from '../components/RichContent'
 import { useFieldReportBySlug } from '../lib/content'
 
 export default function FieldReportDetail() {
@@ -12,8 +12,6 @@ export default function FieldReportDetail() {
     return <ArticleNotFound title="Field report not found" backTo="/field-reports" backLabel="Back to field reports" />
   }
 
-  const cleanHtml = report.bodyHtml ? DOMPurify.sanitize(report.bodyHtml) : ''
-
   return (
     <Article
       backTo="/field-reports"
@@ -24,8 +22,8 @@ export default function FieldReportDetail() {
       byline={report.author && `By ${report.author}`}
       cover={report.coverImageUrl}
     >
-      {cleanHtml ? (
-        <div className="prose-content prose-article" dangerouslySetInnerHTML={{ __html: cleanHtml }} />
+      {report.bodyHtml ? (
+        <RichContent html={report.bodyHtml} />
       ) : (
         <div className="prose-content prose-article">
           <p>{report.summary}</p>

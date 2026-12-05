@@ -12,6 +12,7 @@ const RESEARCH_LINKS = [
   { to: '/findings', label: 'Findings', note: 'Key results, mapped across Africa' },
   { to: '/field-reports', label: 'Field reports', note: 'Notes and stories from the ground' },
   { to: '/maps', label: 'Map library', note: 'Web maps, map sheets and imagery' },
+  { to: '/data', label: 'Data visualisations', note: 'Interactive charts and maps to explore' },
 ]
 
 const LINKS = [

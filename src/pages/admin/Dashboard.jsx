@@ -60,6 +60,7 @@ import Section, { Eyebrow } from '../../components/Section'
 import { useAuth } from '../../lib/AuthContext'
 import RichTextEditor from '../../components/RichTextEditor'
 import AnalyticsPanel from './AnalyticsPanel'
+import VisualizationsPanel from './VisualizationsPanel'
 
 const EMPTY_PUB = {
   title: '', authors: '', theme: THEMES[0].id, date: '', journal: '', satellite: '', summary: '', body_html: '', attachment_url: '',
@@ -157,6 +158,9 @@ export default function AdminDashboard() {
         <TabButton active={tab === 'field-reports'} onClick={() => setTab('field-reports')}>
           Field reports
         </TabButton>
+        <TabButton active={tab === 'data'} onClick={() => setTab('data')}>
+          Data visualisations
+        </TabButton>
         <TabButton active={tab === 'training'} onClick={() => setTab('training')}>
           Training
         </TabButton>
@@ -188,6 +192,7 @@ export default function AdminDashboard() {
         {tab === 'findings' && <FindingsPanel />}
         {tab === 'maps' && <MapsPanel />}
         {tab === 'field-reports' && <FieldReportsPanel />}
+        {tab === 'data' && <VisualizationsPanel />}
         {tab === 'training' && <CoursesPanel />}
         {tab === 'messages' && <MessagesPanel />}
         {tab === 'analytics' && <AnalyticsPanel />}
