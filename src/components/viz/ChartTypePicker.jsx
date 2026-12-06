@@ -53,7 +53,7 @@ export default function ChartTypePicker({ value, onChange }) {
         <CaretDown size={14} className={`shrink-0 text-muted ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-40 mt-1 w-[min(22rem,90vw)] rounded-lg border border-line bg-white shadow-[0_18px_40px_rgba(6,39,95,0.18)]">
+        <div className="absolute left-0 top-full z-40 mt-1 w-[min(22rem,calc(100vw-2.5rem))] rounded-lg border border-line bg-white shadow-[0_18px_40px_rgba(6,39,95,0.18)]">
           <div className="p-2">
             <div className="flex items-center gap-2 rounded-md border-2 border-brand px-2.5 py-1.5">
               <MagnifyingGlass size={14} className="text-muted" />

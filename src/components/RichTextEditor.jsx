@@ -125,8 +125,8 @@ function Sep() {
 
 function Group({ label, children }) {
   return (
-    <div className="flex flex-col items-center border-r border-line px-2 last:border-r-0">
-      <div className="flex flex-wrap items-center gap-0.5">{children}</div>
+    <div className="flex shrink-0 flex-col items-center border-r border-line px-2 last:border-r-0">
+      <div className="flex flex-nowrap items-center gap-0.5 sm:flex-wrap">{children}</div>
       <span className="mt-0.5 hidden text-[10px] uppercase tracking-wider text-muted-2 lg:block">{label}</span>
     </div>
   )
@@ -134,19 +134,37 @@ function Group({ label, children }) {
 
 function Popover({ label, icon, children, swatch }) {
   const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState(null)
   const ref = useRef(null)
   useEffect(() => {
     if (!open) return
     const close = (e) => !ref.current?.contains(e.target) && setOpen(false)
+    // The panel is fixed to the screen, so it closes if the page moves.
+    const onScroll = (e) => !ref.current?.contains(e.target) && setOpen(false)
     document.addEventListener('mousedown', close)
-    return () => document.removeEventListener('mousedown', close)
+    document.addEventListener('touchstart', close)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('touchstart', close)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [open])
+  function toggle() {
+    const r = ref.current?.getBoundingClientRect()
+    // Fixed position keeps the panel on screen even when the ribbon is a
+    // sideways-scrolling strip on a phone.
+    if (r) setPos({ top: r.bottom + 4, left: Math.max(8, Math.min(r.left, window.innerWidth - 268)) })
+    setOpen((v) => !v)
+  }
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
         onMouseDown={(e) => e.preventDefault()}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         title={label}
         aria-label={label}
         aria-expanded={open}
@@ -159,7 +177,7 @@ function Popover({ label, icon, children, swatch }) {
         <CaretDown size={10} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 rounded-lg border border-line bg-white p-2 shadow-[0_12px_32px_rgba(6,39,95,0.18)]" onMouseDown={(e) => e.target.tagName !== 'INPUT' && e.preventDefault()}>
+        <div style={pos ? { position: 'fixed', top: pos.top, left: pos.left } : undefined} className="z-[75] max-w-[calc(100vw-16px)] rounded-lg border border-line bg-white p-2 shadow-[0_12px_32px_rgba(6,39,95,0.18)]" onMouseDown={(e) => e.target.tagName !== 'INPUT' && e.preventDefault()}>
           {typeof children === 'function' ? children(() => setOpen(false)) : children}
         </div>
       )}
@@ -370,7 +388,8 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
         </span>
       </div>
 
-      <div className="flex min-h-[3.25rem] flex-wrap items-stretch gap-y-1 px-1 py-1.5">
+      {/* Phones get one sideways-scrolling strip, like Word on Android. */}
+      <div className="ribbon-strip flex min-h-[3.25rem] flex-nowrap items-stretch gap-y-1 overflow-x-auto px-1 py-1.5 sm:flex-wrap sm:overflow-visible">
         {tab === 'home' && (
           <>
             <Group label="Font">

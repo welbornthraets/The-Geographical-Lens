@@ -543,3 +543,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Editor ribbon on phones: a thin scrollbar hint under the sideways strip */
+.ribbon-strip { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.ribbon-strip::-webkit-scrollbar { height: 3px; }
+.ribbon-strip::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 3px; }
+
+/* The editor must never widen the form around it (the phone ribbon strip is
+   wider than the screen and scrolls sideways inside the editor instead). */
+.rich-text-editor { contain: inline-size; width: 100%; min-width: 0; }

@@ -19,6 +19,28 @@ function safeResize(chart, el) {
   }
 }
 
+// Maps, networks and zoomable axes capture finger drags, which on a phone
+// traps the reader inside the chart. These helpers find such charts and
+// switch the capture off until the reader asks to zoom and move.
+function capturesTouch(option) {
+  const series = [].concat(option?.series || [])
+  const geos = [].concat(option?.geo || [])
+  const zooms = [].concat(option?.dataZoom || [])
+  return series.some((s) => s?.roam) || geos.some((g) => g?.roam) || zooms.some((d) => d?.type === 'inside')
+}
+
+function releaseTouch(option) {
+  const off = (x) => (x?.roam ? { ...x, roam: false } : x)
+  return {
+    ...option,
+    series: Array.isArray(option.series) ? option.series.map(off) : off(option.series),
+    ...(option.geo ? { geo: Array.isArray(option.geo) ? option.geo.map(off) : off(option.geo) } : {}),
+    ...(option.dataZoom ? { dataZoom: [].concat(option.dataZoom).map((d) => (d?.type === 'inside' ? { ...d, disabled: true } : d)) } : {}),
+  }
+}
+
+const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+
 // Renders one visualisation as an interactive chart. ECharts and any map
 // boundaries load only when a chart is on the page.
 export default function VizChart({ viz, onSelect, onReady, minHeight = 320 }) {
@@ -81,6 +103,14 @@ export default function VizChart({ viz, onSelect, onReady, minHeight = 320 }) {
     [viz, width, activeGeo],
   )
 
+  const [touch] = useState(isTouch)
+  const [exploring, setExploring] = useState(false)
+  const lockable = touch && figure?.kind === 'echarts' && capturesTouch(figure.option)
+  const option = useMemo(
+    () => (figure?.kind === 'echarts' ? (lockable && !exploring ? releaseTouch(figure.option) : figure.option) : null),
+    [figure, lockable, exploring],
+  )
+
   const height = figure?.height || Math.round(Math.min(520, Math.max(minHeight, width * 0.58)))
 
   useEffect(() => {
@@ -96,7 +126,7 @@ export default function VizChart({ viz, onSelect, onReady, minHeight = 320 }) {
       onReady?.(instance.current)
     }
     try {
-      instance.current.setOption(figure.option, { notMerge: true, lazyUpdate: false })
+      instance.current.setOption(option, { notMerge: true, lazyUpdate: false })
     } catch {
       // A bad combination of options must never take the page down.
       instance.current.dispose()
@@ -104,7 +134,7 @@ export default function VizChart({ viz, onSelect, onReady, minHeight = 320 }) {
       return
     }
     safeResize(instance.current, chartRef.current)
-  }, [echarts, figure, onReady])
+  }, [echarts, figure, option, onReady])
 
   useEffect(() => {
     const chart = instance.current
@@ -144,13 +174,25 @@ export default function VizChart({ viz, onSelect, onReady, minHeight = 320 }) {
           {geoError || figure.message}
         </div>
       )}
-      <div
-        ref={chartRef}
-        role="img"
-        aria-label={viz.title || 'Chart'}
-        style={{ height: showChart && !geoError ? height : 0, display: showChart && !geoError ? 'block' : 'none' }}
-        className="w-full"
-      />
+      <div className="relative">
+        <div
+          ref={chartRef}
+          role="img"
+          aria-label={viz.title || 'Chart'}
+          style={{ height: showChart && !geoError ? height : 0, display: showChart && !geoError ? 'block' : 'none' }}
+          className="w-full"
+        />
+        {showChart && !geoError && lockable && (
+          <button
+            type="button"
+            onClick={() => setExploring((v) => !v)}
+            aria-pressed={exploring}
+            className={`absolute right-1 top-1 z-10 rounded-full border px-3 py-1.5 text-xs font-semibold shadow-sm ${exploring ? 'border-brand bg-brand text-white' : 'border-line bg-white/95 text-brand'}`}
+          >
+            {exploring ? 'Done' : 'Zoom and move'}
+          </button>
+        )}
+      </div>
       {!figure && <div style={{ height: minHeight }} className="animate-none rounded-lg bg-surface-2" />}
       {showChart && figure.notes?.length > 0 && (
         <ul className="mt-2 space-y-1 text-xs text-muted-2">

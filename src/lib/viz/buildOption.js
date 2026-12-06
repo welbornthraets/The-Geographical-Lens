@@ -92,6 +92,12 @@ function categoryAxis(data, width, extra = {}) {
   }
 }
 
+// True when each of `count` marks gets at least `px` pixels across the plot,
+// so value labels can sit on them without colliding on phones.
+function roomFor(width, count, px) {
+  return (width - 70) / Math.max(1, count) >= px
+}
+
 function labelStyle(o, extra = {}) {
   return { show: Boolean(o.labels), color: INK.primary, fontSize: 12, formatter: (p) => fmt(o)(Array.isArray(p.value) ? p.value[p.value.length - 1] : p.value), ...extra }
 }
@@ -217,6 +223,8 @@ function simpleBars({ viz, rows, m, o, width }, horizontal) {
     notes: total > cats.length ? [`Showing the top ${cats.length} of ${total} categories.`] : [],
     option: {
       ...base(o, { width }),
+      // Room on the right for the value labels and the last axis number.
+      grid: { ...base(o, { width }).grid, right: horizontal ? (o.labels ? 52 : 28) : base(o, { width }).grid.right },
       tooltip: { ...base(o).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: fmt(o) },
       xAxis: horizontal ? val : cat,
       yAxis: horizontal ? cat : val,
@@ -227,7 +235,7 @@ function simpleBars({ viz, rows, m, o, width }, horizontal) {
           data,
           barMaxWidth: 40,
           barCategoryGap: '30%',
-          label: labelStyle({ ...o, labels: o.labels && cats.length <= 30 }, { position: horizontal ? 'right' : 'top' }),
+          label: labelStyle({ ...o, labels: o.labels && cats.length <= 30 && (horizontal || roomFor(width, cats.length, 38)) }, { position: horizontal ? 'right' : 'top', fontSize: width < 560 ? 11 : 12 }),
           emphasis: { focus: 'self' },
         },
       ],
@@ -269,7 +277,7 @@ function stackedBar({ viz, rows, m, o, width }) {
       borderRadius: o.stackMode === 'grouped' || si === seriesNames.length - 1 ? (horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]) : 0,
     },
     emphasis: { focus: 'series' },
-    label: labelStyle({ ...o, labels: o.labels && cats.length <= 15 }, {
+    label: labelStyle({ ...o, labels: o.labels && cats.length <= 15 && (horizontal || roomFor(width, cats.length * (o.stackMode === 'grouped' ? seriesNames.length : 1), o.stackMode === 'grouped' ? 34 : 44)) }, {
       position: o.stackMode === 'grouped' ? (horizontal ? 'right' : 'top') : 'inside',
       color: o.stackMode === 'grouped' ? INK.primary : '#fff',
       formatter: (p) => (p.value ? (percent ? `${Math.round(p.value)}%` : fmt(o)(p.value)) : ''),
@@ -315,6 +323,7 @@ function lollipop({ rows, m, o, width }) {
     notes: total > cats.length ? [`Showing the top ${cats.length} of ${total} categories.`] : [],
     option: {
       ...base(o, { width }),
+      grid: { ...base(o, { width }).grid, right: o.labels ? 52 : 28 },
       tooltip: { ...base(o).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: fmt(o) },
       xAxis: valueAxis(o),
       yAxis: categoryAxis(cats, width, { axisLabel: { color: INK.secondary, width: width < 560 ? 90 : 160, overflow: 'truncate' } }),
@@ -362,8 +371,9 @@ function pyramid({ rows, m, o, width }) {
   }
 }
 
-function waterfall({ rows, m, o, width }) {
+function waterfall({ rows, m, o: o0, width }) {
   const groups = groupBy(rows, [m.category], m.value, m.agg)
+  const o = { ...o0, labels: o0.labels && roomFor(width, groups.length + 1, 40) }
   const cats = groups.map((g) => g.keys[0])
   const invisible = []
   const up = []
@@ -504,7 +514,7 @@ function lines({ viz, rows, m, o, width }, variant) {
       areaStyle: variant === 'area' ? { color, opacity: stacked ? 0.85 : 0.18 } : undefined,
       emphasis: { focus: 'series' },
       endLabel: { show: few && names.length > 1 && width >= 560 && variant !== 'area', formatter: '{a}', color: INK.primary, fontSize: 12 },
-      label: labelStyle({ ...o, labels: o.labels && xs.length <= 16 && names.length <= 2 }, { position: 'top' }),
+      label: labelStyle({ ...o, labels: o.labels && xs.length <= 16 && names.length <= 2 && roomFor(width, xs.length, 44) }, { position: 'top', fontSize: width < 560 ? 11 : 12 }),
     }
   })
   const zoom = o.zoom || xs.length > 80
@@ -628,35 +638,72 @@ function calendar({ rows, m, o, width }) {
   if (!points.length) throw new Error('No dates could be read from the day column.')
   const years = [...new Set(points.map((p) => p.d.getUTCFullYear()))].sort().slice(-3)
   const values = points.map((p) => p.v).filter((v) => v !== null)
+  const series = years.map((y, i) => ({
+    type: 'heatmap',
+    coordinateSystem: 'calendar',
+    calendarIndex: i,
+    data: points
+      .filter((p) => p.d.getUTCFullYear() === y)
+      .map((p) => ({ value: [p.d.toISOString().slice(0, 10), p.v], _filter: filterFor(m, { category: p.k }) })),
+  }))
+  const common = {
+    itemStyle: { borderColor: '#fff', borderWidth: 2, color: '#f2f5fb' },
+    splitLine: { show: false },
+    yearLabel: { color: INK.secondary },
+    monthLabel: { color: INK.secondary },
+    dayLabel: { color: INK.secondary, firstDay: 1 },
+  }
+  const notes = years.length < new Set(points.map((p) => p.d.getUTCFullYear())).size ? ['Showing the three most recent years.'] : []
+  const tooltip = { ...base(o).tooltip, trigger: 'item', formatter: (p) => `<strong>${p.value[0]}</strong><br/>${fmt(o)(p.value[1])}` }
+
+  // A year laid out sideways needs about 54 columns; on a phone that makes
+  // cells too small to tap, so phones get the weeks running down the page.
+  if (width < 640) {
+    const colW = (width - 30) / years.length
+    const cellW = Math.max(12, Math.min(30, (colW - 46) / 7))
+    const cellH = Math.max(10, Math.min(14, cellW))
+    return {
+      kind: 'echarts',
+      height: 53 * cellH + 130,
+      notes,
+      option: {
+        ...base(o, { width }),
+        tooltip,
+        visualMap: visualMapFor(o, values, { orient: 'horizontal', left: 'center', bottom: 0, itemHeight: Math.min(200, width - 120) }),
+        calendar: years.map((y, i) => ({
+          ...common,
+          orient: 'vertical',
+          range: String(y),
+          top: 50,
+          left: 40 + i * colW,
+          cellSize: [cellW, cellH],
+          yearLabel: { color: INK.secondary, position: 'top', margin: 30 },
+          monthLabel: { color: INK.secondary, fontSize: 10, margin: 4 },
+          dayLabel: { color: INK.secondary, firstDay: 1, nameMap: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], fontSize: 10 },
+        })),
+        series,
+      },
+    }
+  }
+
   const cell = Math.max(10, Math.min(18, (width - 80) / 54))
   return {
     kind: 'echarts',
     height: years.length * (cell * 7 + 50) + 70,
-    notes: years.length < new Set(points.map((p) => p.d.getUTCFullYear())).size ? ['Showing the three most recent years.'] : [],
+    notes,
     option: {
       ...base(o, { width }),
-      tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => `<strong>${p.value[0]}</strong><br/>${fmt(o)(p.value[1])}` },
+      tooltip,
       visualMap: visualMapFor(o, values, { orient: 'horizontal', left: 'center', bottom: 0 }),
       calendar: years.map((y, i) => ({
+        ...common,
         range: String(y),
         top: 30 + i * (cell * 7 + 50),
         left: 50,
         right: 20,
         cellSize: ['auto', cell],
-        itemStyle: { borderColor: '#fff', borderWidth: 2, color: '#f2f5fb' },
-        splitLine: { show: false },
-        yearLabel: { color: INK.secondary },
-        monthLabel: { color: INK.secondary },
-        dayLabel: { color: INK.secondary, firstDay: 1 },
       })),
-      series: years.map((y, i) => ({
-        type: 'heatmap',
-        coordinateSystem: 'calendar',
-        calendarIndex: i,
-        data: points
-          .filter((p) => p.d.getUTCFullYear() === y)
-          .map((p) => ({ value: [p.d.toISOString().slice(0, 10), p.v], _filter: filterFor(m, { category: p.k }) })),
-      })),
+      series,
     },
   }
 }
@@ -744,14 +791,20 @@ function hierarchy({ rows, m, o, width }, variant) {
   if (variant === 'treemap') {
     return {
       kind: 'echarts',
-      notes: top > 8 ? [`${top - 7} smaller groups are combined as "Other". Click it to look inside.`] : [],
+      notes: [
+        ...(top > 8 ? [`${top - 7} smaller groups are combined as "Other". Click it to look inside.`] : []),
+        ...(width < 560 && levels.length > 1 ? ['Tap a box to look inside it.'] : []),
+      ],
       option: {
         ...base(o, { width }),
         tooltip: { ...base(o).tooltip, formatter },
         series: [
           {
             type: 'treemap',
+            name: 'All',
             data,
+            // Phones show one level at a time; tapping a box opens the next.
+            leafDepth: width < 560 && levels.length > 1 ? 1 : undefined,
             roam: false,
             nodeClick: 'zoomToNode',
             top: 8,
@@ -787,9 +840,15 @@ function hierarchy({ rows, m, o, width }, variant) {
           nodeClick: 'rootToNode',
           sort: null,
           itemStyle: { borderColor: '#fff', borderWidth: 2 },
-          label: { show: Boolean(o.labels), rotate: 'radial', color: '#fff', fontFamily: FONT, fontSize: 12, minAngle: 8 },
+          label: { show: Boolean(o.labels), rotate: 'radial', color: '#fff', fontFamily: FONT, fontSize: width < 560 ? 10 : 12, minAngle: width < 560 ? 14 : 8 },
           emphasis: { focus: 'ancestor' },
-          levels: [{}, { r0: '15%' }, { itemStyle: { opacity: 0.85 } }, { itemStyle: { opacity: 0.7 } }],
+          // On phones only the inner ring is labelled; tap for the rest.
+          levels: [
+            {},
+            { r0: '15%' },
+            { itemStyle: { opacity: 0.85 }, ...(width < 560 ? { label: { show: false } } : {}) },
+            { itemStyle: { opacity: 0.7 }, ...(width < 560 ? { label: { show: false } } : {}) },
+          ],
         },
       ],
     },
@@ -848,7 +907,14 @@ function histogram({ rows, m, o, width }) {
     option: {
       ...base(o, { width }),
       tooltip: { ...base(o).tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => `${v} rows` },
-      xAxis: categoryAxis(labels, width, { name: m.value, nameLocation: 'middle', nameGap: 32, nameTextStyle: { color: INK.secondary } }),
+      // Phones show only where each bin starts; the tooltip gives the full range.
+      xAxis: categoryAxis(labels, width, {
+        name: m.value,
+        nameLocation: 'middle',
+        nameGap: 32,
+        nameTextStyle: { color: INK.secondary },
+        ...(width < 640 ? { axisLabel: { color: INK.secondary, hideOverlap: true, rotate: 0, formatter: (v) => v.split(' to ')[0] } } : {}),
+      }),
       yAxis: valueAxis(o, { name: 'Rows', nameTextStyle: { color: INK.secondary } }),
       series: [
         {
@@ -860,7 +926,7 @@ function histogram({ rows, m, o, width }) {
             _range: [min + i * step, min + (i + 1) * step, m.value],
           })),
           itemStyle: { color: SINGLE.brand, borderRadius: [3, 3, 0, 0] },
-          label: labelStyle({ ...o, labels: o.labels && bins <= 20 }, { position: 'top', formatter: (p) => (p.value ? p.value : '') }),
+          label: labelStyle({ ...o, labels: o.labels && bins <= 20 && roomFor(width, bins, 24) }, { position: 'top', formatter: (p) => (p.value ? p.value : '') }),
         },
       ],
     },
@@ -934,6 +1000,8 @@ function scatter({ rows, m, o, width }, bubble) {
   const names = colorKeys.length > 3 ? [...kept, 'Other'] : kept
   const sizes = bubble ? rows.map((r) => toNumber(r[m.size])).filter((n) => n !== null) : []
   const maxSize = Math.max(1, ...sizes)
+  // Biggest bubble shrinks with screen width and with how many points share it.
+  const bubbleMax = Math.max(14, Math.min(width < 560 ? 34 : 56, Math.sqrt((width * width * 0.5) / Math.max(1, sizes.length)) * 0.9))
   const symbols = ['circle', 'rect', 'triangle', 'diamond']
   const allPoints = []
   const series = names.map((n, i) => {
@@ -962,7 +1030,7 @@ function scatter({ rows, m, o, width }, bubble) {
       name: n,
       data,
       symbol: symbols[i],
-      symbolSize: bubble ? (v) => 8 + Math.sqrt(Math.abs(v[2]) / maxSize) * (width < 560 ? 34 : 56) : 10,
+      symbolSize: bubble ? (v) => 6 + Math.sqrt(Math.abs(v[2]) / maxSize) * bubbleMax : width < 560 ? 8 : 10,
       itemStyle: { color, opacity: bubble ? 0.78 : 0.9, borderColor: '#fff', borderWidth: bubble ? 1.5 : 1 },
       emphasis: { focus: 'series', itemStyle: { opacity: 1 } },
       label: { show: Boolean(bubble && o.labels && m.label), formatter: (p) => p.name, position: 'top', color: INK.primary, fontSize: 11 },
@@ -1049,13 +1117,13 @@ function heatmap({ rows, m, o, width }) {
       tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => `<strong>${xs[p.value[0]]}, ${ys[p.value[1]]}</strong><br/>${fmt(o)(p.value[2])}` },
       xAxis: { ...categoryAxis(xs, width), splitArea: { show: false } },
       yAxis: { type: 'category', data: ys, axisTick: { show: false }, axisLine: { show: false }, axisLabel: { color: INK.secondary } },
-      visualMap: visualMapFor(o, cells.map((c) => c.value), { orient: 'horizontal', left: 'center', bottom: 0, itemHeight: 200 }),
+      visualMap: visualMapFor(o, cells.map((c) => c.value), { orient: 'horizontal', left: 'center', bottom: 0, itemHeight: Math.min(200, width - 120) }),
       series: [
         {
           type: 'heatmap',
           data,
           itemStyle: { borderColor: '#fff', borderWidth: 2, borderRadius: 3 },
-          label: { show: Boolean(o.labels) && xs.length * ys.length <= 150, formatter: (p) => fmt(o)(p.value[2]), fontSize: 11, color: INK.primary, textBorderColor: '#fff', textBorderWidth: 2 },
+          label: { show: Boolean(o.labels) && xs.length * ys.length <= 150 && roomFor(width - 30, xs.length, 40), formatter: (p) => fmt(o)(p.value[2]), fontSize: 11, color: INK.primary, textBorderColor: '#fff', textBorderWidth: 2 },
           emphasis: { itemStyle: { borderColor: INK.primary, borderWidth: 2 } },
         },
       ],
@@ -1167,7 +1235,12 @@ function network({ rows, m, o, width }) {
           circular: { rotateLabel: true },
           roam: true,
           draggable: true,
-          force: { repulsion: Math.max(60, 2400 / Math.sqrt(nodes.length)), edgeLength: [30, 120], gravity: 0.08 },
+          // Narrow screens get a gentler push so small networks stay in view.
+          force: {
+            repulsion: Math.max(40, (2400 / Math.sqrt(nodes.length)) * Math.min(1, width / 800)),
+            edgeLength: width < 560 ? [20, 70] : [30, 120],
+            gravity: nodes.length < 20 ? 0.25 : 0.08,
+          },
           emphasis: { focus: 'adjacency', lineStyle: { width: 3 } },
           label: { show: Boolean(o.labels), position: 'right', color: INK.primary, fontSize: 11 },
           labelLayout: { hideOverlap: true },
@@ -1234,11 +1307,16 @@ function choropleth({ rows, m, o, width, geo }) {
     option: {
       ...base(o, { width }),
       tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => `<strong>${p.name}</strong><br/>${p.value === undefined || Number.isNaN(p.value) ? 'No data' : `${measureLabel(m)}: ${fmt(o)(p.value)}`}` },
-      visualMap: visualMapFor(o, data.map((d) => d.value), { left: 8, bottom: 8 }),
+      // Phones get the colour key along the bottom, clear of the map.
+      visualMap: visualMapFor(
+        o,
+        data.map((d) => d.value),
+        width < 560 ? { orient: 'horizontal', left: 'center', bottom: 0, itemHeight: Math.min(220, width - 120) } : { left: 8, bottom: 8 },
+      ),
       series: [
         {
           type: 'map',
-          ...geoBase(o, geo),
+          ...geoBase(o, geo, width < 560 ? { top: 8, bottom: 56 } : {}),
           data,
           label: { show: Boolean(o.labels) && data.length <= 30, formatter: (p) => (p.value === undefined || Number.isNaN(p.value) ? '' : `${p.name}\n${fmt(o)(p.value)}`), fontSize: 10, color: INK.primary, textBorderColor: '#fff', textBorderWidth: 2 },
           labelLayout: { hideOverlap: true },

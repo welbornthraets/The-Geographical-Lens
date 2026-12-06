@@ -257,7 +257,8 @@ function VizEditor({ initial, onClose, onSaved }) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-line px-5 py-4">
+      {/* Stays at the bottom of the screen while scrolling a long form on a phone. */}
+      <div className="sticky bottom-0 z-20 flex flex-wrap items-center gap-3 rounded-b-2xl border-t border-line bg-surface px-5 py-3 shadow-[0_-6px_16px_rgba(6,39,95,0.06)] sm:py-4">
         {error && <p className="w-full text-sm text-earth">{error}</p>}
         <label className="mr-auto inline-flex items-center gap-2 text-sm text-paper">
           <input type="checkbox" checked={viz.published} onChange={(e) => update({ published: e.target.checked })} className="h-4 w-4 accent-[#0a3a8f]" />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   SignOut,
   Trash,
@@ -145,7 +145,8 @@ export default function AdminDashboard() {
         </button>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-3">
+      {/* Phones: one row to swipe sideways instead of five rows of tabs. */}
+      <div className="ribbon-strip -mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-2 sm:mx-0 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0">
         <TabButton active={tab === 'publications'} onClick={() => setTab('publications')}>
           Publications
         </TabButton>
@@ -208,11 +209,17 @@ export default function AdminDashboard() {
 }
 
 function TabButton({ active, children, onClick }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    // Keep the chosen tab in view in the sideways row on phones.
+    if (active) ref.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [active])
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
-      className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+      className={`shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ${
         active ? 'border-scan bg-scan/10 text-scan' : 'border-line text-muted hover:text-paper'
       }`}
     >
@@ -221,12 +228,15 @@ function TabButton({ active, children, onClick }) {
   )
 }
 
-function Field({ label, children }) {
+// `block` is for rich controls such as the editor: a <label> would send every
+// click inside it to the first button it contains.
+function Field({ label, children, block = false }) {
+  const Tag = block ? 'div' : 'label'
   return (
-    <label className="flex flex-col gap-1.5 text-sm">
+    <Tag className="flex flex-col gap-1.5 text-sm">
       <span className="text-paper">{label}</span>
       {children}
-    </label>
+    </Tag>
   )
 }
 
@@ -356,7 +366,7 @@ function PublicationsPanel() {
         <Field label="Summary">
           <textarea required rows={3} className={inputClass} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
         </Field>
-        <Field label="Full article">
+        <Field label="Full article" block>
           <RichTextEditor
             value={form.body_html}
             onChange={(html) => setForm({ ...form, body_html: html })}
@@ -512,7 +522,7 @@ function FindingsPanel() {
             <input required type="number" step="any" className={inputClass} value={form.lat} onChange={(e) => setForm({ ...form, lat: e.target.value })} />
           </Field>
         </div>
-        <Field label="Body">
+        <Field label="Body" block>
           <RichTextEditor
             value={form.body}
             onChange={(html) => setForm({ ...form, body: html })}
@@ -832,7 +842,7 @@ function FieldReportsPanel() {
         <Field label="Summary">
           <textarea required rows={3} className={inputClass} value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
         </Field>
-        <Field label="Full report">
+        <Field label="Full report" block>
           <RichTextEditor
             value={form.body_html}
             onChange={(html) => setForm({ ...form, body_html: html })}
