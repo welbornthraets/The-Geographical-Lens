@@ -4,6 +4,7 @@ import { Extension, Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer } from '@tiptap/react'
 import PanoramaNodeView from './PanoramaNodeView'
 import VizNodeView from './VizNodeView'
+import { parseMarkers } from '../../lib/panoramaMarkers'
 
 export const Video = Node.create({
   name: 'video',
@@ -29,7 +30,8 @@ export const Video = Node.create({
   },
 })
 
-const PANORAMA_ATTRS = ['src', 'srcMedium', 'preview', 'caption', 'partial', 'yaw', 'pitch', 'zoom', 'autorotate']
+const PANORAMA_ATTRS = ['src', 'srcMedium', 'preview', 'caption', 'partial', 'yaw', 'pitch', 'zoom', 'autorotate', 'markers']
+
 const dataName = (key) => `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
 
 // Saved as a plain <figure> with the preview image, so the article still
@@ -40,7 +42,7 @@ export const Panorama = Node.create({
   atom: true,
   draggable: true,
   addAttributes() {
-    const defaults = { caption: '', partial: false, yaw: 0, pitch: 0, zoom: 40, autorotate: false }
+    const defaults = { caption: '', partial: false, yaw: 0, pitch: 0, zoom: 40, autorotate: false, markers: [] }
     return Object.fromEntries(
       PANORAMA_ATTRS.map((key) => [
         key,
@@ -50,6 +52,7 @@ export const Panorama = Node.create({
             const v = el.getAttribute(dataName(key))
             if (['partial', 'autorotate'].includes(key)) return v === 'true'
             if (['yaw', 'pitch', 'zoom'].includes(key)) return v === null ? defaults[key] : Number(v)
+            if (key === 'markers') return parseMarkers(v)
             return v ?? defaults[key] ?? null
           },
           renderHTML: () => ({}),
@@ -62,12 +65,22 @@ export const Panorama = Node.create({
   },
   renderHTML({ node }) {
     const a = node.attrs
-    const data = Object.fromEntries(PANORAMA_ATTRS.map((key) => [dataName(key), String(a[key] ?? '')]))
+    const markers = parseMarkers(a.markers)
+    const data = Object.fromEntries(
+      PANORAMA_ATTRS.filter((key) => key !== 'markers').map((key) => [dataName(key), String(a[key] ?? '')]),
+    )
+    if (markers.length) data['data-markers'] = JSON.stringify(markers)
+    // The info points are also written out as a plain list, so they can be
+    // read anywhere the viewer does not run.
+    const list = markers.length
+      ? [['ol', { class: 'gl-panorama-points' }, ...markers.map((m, i) => ['li', {}, m.text ? `${m.title || `Point ${i + 1}`}: ${m.text}` : m.title || `Point ${i + 1}`])]]
+      : []
     return [
       'figure',
       { 'data-panorama': '', class: 'gl-panorama', ...data },
       ['img', { src: a.preview || a.srcMedium || a.src, alt: a.caption || '360 degree photo', loading: 'lazy' }],
       ['figcaption', {}, a.caption ? `360° view: ${a.caption}` : '360° view'],
+      ...list,
     ]
   },
   addNodeView() {

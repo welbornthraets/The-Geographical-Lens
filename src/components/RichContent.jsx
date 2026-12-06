@@ -3,6 +3,7 @@ import DOMPurify from 'dompurify'
 import PanoramaViewer from './PanoramaViewer'
 import VizEmbedView from './viz/VizEmbedView'
 import ErrorBoundary from './ErrorBoundary'
+import { parseMarkers } from '../lib/panoramaMarkers'
 
 const VIDEO_HOSTS = /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//
 
@@ -61,6 +62,7 @@ function splitContent(html) {
           pitch: Number(d.pitch) || 0,
           zoom: Number(d.zoom) || 40,
           autorotate: truthy(d.autorotate),
+          markers: parseMarkers(d.markers),
         },
       })
     } else if (figure?.dataset.viz) {
