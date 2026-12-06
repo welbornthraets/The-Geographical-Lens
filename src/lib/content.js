@@ -9,6 +9,7 @@ import { HERO_IMAGES as STATIC_HERO_IMAGES } from '../data/heroImages'
 import { PARTNERS as STATIC_PARTNERS } from '../data/partners'
 import { RESOURCES as STATIC_RESOURCES } from '../data/resources'
 import { COURSES as STATIC_COURSES } from '../data/training'
+import { VISUALIZATIONS as STATIC_VISUALIZATIONS } from '../data/visualizations'
 
 function slugify(text) {
   return text
@@ -303,6 +304,38 @@ export async function deleteCourse(id) {
   if (error) throw error
 }
 
+export async function fetchVisualizations() {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase
+    .from('visualizations')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return data
+}
+
+export async function fetchVisualizationBySlug(slug) {
+  const supabase = await getSupabase()
+  const { data, error } = await supabase.from('visualizations').select('*').eq('slug', slug).single()
+  if (error) throw error
+  return data
+}
+
+export async function upsertVisualization(viz) {
+  const supabase = await getSupabase()
+  const row = { ...viz, slug: viz.slug || slugify(viz.title), updated_at: new Date().toISOString() }
+  const { data, error } = await supabase.from('visualizations').upsert(row).select().single()
+  if (error) throw error
+  return data
+}
+
+export async function deleteVisualization(id) {
+  const supabase = await getSupabase()
+  const { error } = await supabase.from('visualizations').delete().eq('id', id)
+  if (error) throw error
+}
+
 export async function uploadAttachment(file, folder) {
   const supabase = await getSupabase()
   const cleanName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
@@ -424,6 +457,23 @@ function normalizeCourse(row) {
     schedule: row.schedule || '',
     applyUrl: row.apply_url || '',
     coverImageUrl: row.cover_image_url || '',
+  }
+}
+
+export function normalizeVisualization(row) {
+  return {
+    id: row.slug,
+    uuid: row.id,
+    title: row.title,
+    description: row.description || '',
+    notes: row.notes || '',
+    source: row.source || '',
+    chartType: row.chart_type,
+    data: row.data || { columns: [], rows: [] },
+    mapping: row.mapping || {},
+    options: row.options || {},
+    published: row.published !== false,
+    updatedAt: row.updated_at,
   }
 }
 
@@ -646,6 +696,48 @@ export function useCoursesData() {
   return useRemoteList('courses', fetchCourses, normalizeCourse, STATIC_COURSES, {
     keepFallbackWhenEmpty: true,
   })
+}
+
+export function useVisualizationsData() {
+  return useRemoteList('visualizations', fetchVisualizations, normalizeVisualization, STATIC_VISUALIZATIONS, {
+    keepFallbackWhenEmpty: true,
+  })
+}
+
+// One visualisation by slug, shared across every embed of it on a page.
+const vizBySlug = new Map()
+export function useVisualizationBySlug(slug) {
+  const fallback = STATIC_VISUALIZATIONS.find((v) => v.id === slug) || null
+  const [item, setItem] = useState(fallback)
+  const [loading, setLoading] = useState(isSupabaseConfigured && Boolean(slug))
+  const [notFound, setNotFound] = useState(false)
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !slug) return
+    let cancelled = false
+    if (!vizBySlug.has(slug)) {
+      const p = fetchVisualizationBySlug(slug)
+      p.catch(() => vizBySlug.delete(slug))
+      vizBySlug.set(slug, p)
+    }
+    vizBySlug
+      .get(slug)
+      .then((row) => {
+        if (!cancelled) setItem(normalizeVisualization(row))
+      })
+      .catch(() => {
+        if (!cancelled && !fallback) setNotFound(true)
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [slug])
+
+  return { item, loading, notFound: notFound && !item }
 }
 
 export function useHeroImagesData() {

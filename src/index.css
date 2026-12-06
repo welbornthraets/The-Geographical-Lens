@@ -289,7 +289,8 @@
   color: var(--color-muted);
 }
 
-.prose-article > p:first-of-type::first-letter {
+.prose-article > p:first-of-type::first-letter,
+.prose-article > .rich-html:first-child > p:first-of-type::first-letter {
   float: left;
   font-family: var(--font-display);
   font-size: 3.6em;
@@ -459,6 +460,81 @@
   pointer-events: none;
 }
 
+
+/* Word style editor and rich article content */
+.prose-content h4, .prose-editor h4 {
+  margin: 1.1em 0 0.4em;
+  font-size: 1.02em;
+  font-weight: 700;
+  color: var(--color-paper);
+}
+
+.prose-editor {
+  min-height: 320px;
+  color: var(--color-paper);
+  font-size: 1rem;
+}
+
+.editor-page .prose-editor { min-height: 640px; }
+
+.prose-content .table-scroll { overflow-x: auto; margin: 0 0 1em; }
+.prose-content .table-scroll table { margin: 0; min-width: 32rem; }
+
+.prose-content ul[data-type="taskList"], .prose-editor ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.2em;
+}
+.prose-content ul[data-type="taskList"] li, .prose-editor ul[data-type="taskList"] li {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+}
+.prose-content ul[data-type="taskList"] li > label, .prose-editor ul[data-type="taskList"] li > label {
+  margin-top: 0.3em;
+  flex-shrink: 0;
+}
+.prose-content ul[data-type="taskList"] li > div, .prose-editor ul[data-type="taskList"] li > div { flex: 1; }
+.prose-content ul[data-type="taskList"] p, .prose-editor ul[data-type="taskList"] p { margin: 0; }
+
+.prose-content div[data-youtube-video], .prose-editor div[data-youtube-video] {
+  margin: 1.5em 0;
+}
+.prose-content div[data-youtube-video] iframe, .prose-editor div[data-youtube-video] iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #000;
+}
+
+/* Saved 360 and chart blocks before they become interactive */
+.prose-content figure.gl-panorama img { margin: 1.5em 0 0.4em; }
+.prose-content figure.gl-panorama figcaption,
+.prose-content figure.gl-viz figcaption { font-size: 0.85rem; color: var(--color-muted-2); }
+
+.rich-html { display: contents; }
+.prose-content .panorama img, .prose-editor .panorama img { height: 100%; width: 100%; max-width: none; margin: 0; border-radius: 0; }
+.prose-content .rich-embed { margin: 2em 0; font-size: 1rem; }
+.prose-content .rich-embed img { margin: 0; border-radius: 0; }
+.prose-content .rich-embed p { margin: 0; }
+.prose-content .rich-embed h3 { margin: 0; font-family: inherit; }
+.prose-content .rich-embed table { table-layout: auto; margin: 0; }
+.prose-content .rich-embed th, .prose-content .rich-embed td { border: 0; border-bottom: 1px solid var(--color-line); }
+.prose-content .rich-embed ul { list-style: none; padding: 0; margin: 0; }
+
+/* Inside the editor the node views carry their own styling */
+.prose-editor .react-renderer img { margin: 0; border-radius: 0; }
+.prose-editor .react-renderer p { margin: 0; }
+.prose-editor .react-renderer h3 { margin: 0; font-family: inherit; }
+.prose-editor .react-renderer ul { list-style: none; padding: 0; margin: 0; }
+.prose-editor .react-renderer table { table-layout: auto; margin: 0; }
+.prose-editor .ProseMirror-selectednode img,
+.prose-editor img.ProseMirror-selectednode { outline: 3px solid var(--color-brand-bright); }
+
+.viz-figure:fullscreen { overflow: auto; padding: 2rem; }
+.panorama .psv-container { font-family: inherit; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
@@ -467,3 +543,12 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Editor ribbon on phones: a thin scrollbar hint under the sideways strip */
+.ribbon-strip { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.ribbon-strip::-webkit-scrollbar { height: 3px; }
+.ribbon-strip::-webkit-scrollbar-thumb { background: var(--color-line); border-radius: 3px; }
+
+/* The editor must never widen the form around it (the phone ribbon strip is
+   wider than the screen and scrolls sideways inside the editor instead). */
+.rich-text-editor { contain: inline-size; width: 100%; min-width: 0; }

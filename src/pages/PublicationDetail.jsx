@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom'
-import DOMPurify from 'dompurify'
 import { FilePdf } from '@phosphor-icons/react'
 import Article, { ArticleLoading, ArticleNotFound } from '../components/Article'
+import RichContent from '../components/RichContent'
 import ThemeLabel from '../components/ThemeLabel'
 import { usePublicationBySlug } from '../lib/content'
 
@@ -13,8 +13,6 @@ export default function PublicationDetail() {
   if (notFound || !pub) {
     return <ArticleNotFound title="Publication not found" backTo="/publications" backLabel="Back to the archive" />
   }
-
-  const cleanHtml = pub.bodyHtml ? DOMPurify.sanitize(pub.bodyHtml) : ''
 
   return (
     <Article
@@ -44,8 +42,8 @@ export default function PublicationDetail() {
         )
       }
     >
-      {cleanHtml ? (
-        <div className="prose-content prose-article" dangerouslySetInnerHTML={{ __html: cleanHtml }} />
+      {pub.bodyHtml ? (
+        <RichContent html={pub.bodyHtml} />
       ) : (
         <div className="prose-content prose-article">
           <p>{pub.summary}</p>

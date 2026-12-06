@@ -26,6 +26,7 @@ const COLUMNS = [
       { to: '/findings', label: 'Findings' },
       { to: '/field-reports', label: 'Field reports' },
       { to: '/maps', label: 'Map library' },
+      { to: '/data', label: 'Data visualisations' },
     ],
   },
   {

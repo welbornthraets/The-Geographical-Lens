@@ -12,6 +12,7 @@ export default class ErrorBoundary extends Component {
   }
 
   render() {
+    if (this.state.error && this.props.fallback !== undefined) return this.props.fallback
     if (this.state.error) {
       return (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-abyss px-6 text-center">

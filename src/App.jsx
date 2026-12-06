@@ -17,6 +17,8 @@ const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Training = lazy(() => import('./pages/Training'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const DataVisualizations = lazy(() => import('./pages/DataVisualizations'))
+const DataVisualizationDetail = lazy(() => import('./pages/DataVisualizationDetail'))
 // Admin is a separate bundle (auth, editor, charts) that public visitors never download.
 const AdminRoutes = lazy(() => import('./pages/admin/AdminRoutes'))
 
@@ -83,6 +85,8 @@ export default function App() {
               <Route path="/maps" element={<Maps />} />
               <Route path="/field-reports" element={<FieldReports />} />
               <Route path="/field-reports/:slug" element={<FieldReportDetail />} />
+              <Route path="/data" element={<DataVisualizations />} />
+              <Route path="/data/:slug" element={<DataVisualizationDetail />} />
               <Route path="/resources" element={<ResourceHub />} />
               <Route path="/training" element={<Training />} />
               <Route path="/about" element={<About />} />
