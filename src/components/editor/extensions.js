@@ -5,6 +5,7 @@ import { ReactNodeViewRenderer } from '@tiptap/react'
 import PanoramaNodeView from './PanoramaNodeView'
 import VizNodeView from './VizNodeView'
 import { parseMarkers } from '../../lib/panoramaMarkers'
+import { SAFE_FRAME } from '../../lib/videoLinks'
 
 export const Video = Node.create({
   name: 'video',
@@ -26,6 +27,40 @@ export const Video = Node.create({
         (options) =>
         ({ commands }) =>
           commands.insertContent({ type: this.name, attrs: options }),
+    }
+  },
+})
+
+// Google Drive and Vimeo videos. The address is checked against a short
+// list of video players, so nothing else can be framed in an article.
+export const EmbedFrame = Node.create({
+  name: 'embedFrame',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      src: { default: null, parseHTML: (el) => el.querySelector('iframe')?.getAttribute('src') || null },
+      provider: { default: '', parseHTML: (el) => el.getAttribute('data-embed') || '' },
+    }
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-embed]' }]
+  },
+  renderHTML({ node }) {
+    const src = SAFE_FRAME.test(node.attrs.src || '') ? node.attrs.src : ''
+    return [
+      'div',
+      { 'data-embed': node.attrs.provider || 'video', class: 'gl-embed' },
+      ['iframe', { src, allow: 'autoplay; fullscreen; picture-in-picture', allowfullscreen: 'true', frameborder: '0', loading: 'lazy', title: 'Video' }],
+    ]
+  },
+  addCommands() {
+    return {
+      setEmbedFrame:
+        (attrs) =>
+        ({ commands }) =>
+          SAFE_FRAME.test(attrs?.src || '') ? commands.insertContent({ type: this.name, attrs }) : false,
     }
   },
 })

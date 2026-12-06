@@ -4,8 +4,9 @@ import PanoramaViewer from './PanoramaViewer'
 import VizEmbedView from './viz/VizEmbedView'
 import ErrorBoundary from './ErrorBoundary'
 import { parseMarkers } from '../lib/panoramaMarkers'
+import { SAFE_FRAME } from '../lib/videoLinks'
 
-const VIDEO_HOSTS = /^https:\/\/(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)\//
+const VIDEO_HOSTS = SAFE_FRAME
 
 let hooked = false
 function sanitize(html) {
@@ -18,7 +19,7 @@ function sanitize(html) {
   }
   return DOMPurify.sanitize(html, {
     ADD_TAGS: ['iframe'],
-    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target'],
+    ADD_ATTR: ['allow', 'allowfullscreen', 'frameborder', 'target', 'loading'],
   })
 }
 
