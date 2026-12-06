@@ -20,12 +20,36 @@ function loadPsv() {
   return psvPromise
 }
 
-// Phones and tablets get the 4096 pixel copy: their graphics chips rarely
-// accept larger textures, and it is a fraction of the download.
-function pickSource(src, srcMedium) {
-  if (!srcMedium) return src
-  const small = Math.min(window.screen?.width || 0, window.innerWidth) < 1024 || (navigator.connection && navigator.connection.saveData)
-  return small ? srcMedium : src
+// The versions of a photo to show, smallest first. The small preview (already
+// on screen) opens the viewer at once; sharper versions load behind it and
+// replace it in place, so the reader can look around while they arrive and
+// still ends up with the full detail. Phones and tablets stop at the 4096
+// pixel copy: their graphics chips rarely accept larger textures.
+function tiers(src, srcMedium, preview) {
+  const small = Math.min(window.screen?.width || 0, window.innerWidth) < 1024 || Boolean(navigator.connection?.saveData)
+  const best = small && srcMedium ? srcMedium : src
+  const list = [preview, srcMedium && srcMedium !== best ? srcMedium : null, best].filter(Boolean)
+  return list.filter((u, i) => list.indexOf(u) === i)
+}
+
+// Starts downloading a photo into the browser cache so the viewer finds it
+// ready. Same CORS mode as the viewer, so the cached copy is reused.
+const warmed = new Map()
+function warm(url) {
+  if (!url) return Promise.reject(new Error('No image'))
+  if (!warmed.has(url)) {
+    const img = new Image()
+    img.crossOrigin = 'anonymous'
+    img.decoding = 'async'
+    const done = new Promise((resolve, reject) => {
+      img.onload = () => resolve()
+      img.onerror = () => reject(new Error('Image failed'))
+    })
+    done.catch(() => warmed.delete(url))
+    img.src = url
+    warmed.set(url, done)
+  }
+  return warmed.get(url)
 }
 
 const DEG = Math.PI / 180
@@ -86,9 +110,10 @@ export default function PanoramaViewer({
     loadPsv()
       .then(({ Viewer, AutorotatePlugin, MarkersPlugin }) => {
         if (cancelled || !containerRef.current) return
+        const steps = tiers(src, srcMedium, preview)
         const viewer = new Viewer({
           container: containerRef.current,
-          panorama: pickSource(src, srcMedium),
+          panorama: steps[0],
           panoData: partial ? (image) => describeCoverage(image.width, image.height).panoData : undefined,
           caption,
           description: caption || undefined,
@@ -125,6 +150,7 @@ export default function PanoramaViewer({
           'ready',
           () => {
             setReady(true)
+            sharpen(viewer, steps.slice(1), () => cancelled)
             if (pendingMarker.current) {
               openMarker(viewer, pendingMarker.current)
               pendingMarker.current = null
@@ -132,7 +158,9 @@ export default function PanoramaViewer({
           },
           { once: true },
         )
-        viewer.addEventListener('panorama-error', () => setError('This 360 photo could not be loaded.'))
+        viewer.addEventListener('panorama-error', () => {
+          if (!viewer.state.ready) setError('This 360 photo could not be loaded.')
+        })
         viewerRef.current = viewer
         onViewer?.(viewer)
       })
@@ -146,7 +174,32 @@ export default function PanoramaViewer({
     }
     // Rebuild only when the photo itself changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, src, srcMedium, partial])
+  }, [active, src, srcMedium, preview, partial])
+
+  // Get the viewer code and the first image ready while the reader scrolls
+  // towards the photo, so pressing Explore opens it straight away.
+  useEffect(() => {
+    if (active || !src) return
+    const el = containerRef.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return
+        io.disconnect()
+        loadPsv().catch(() => {})
+        warm(tiers(src, srcMedium, preview)[0]).catch(() => {})
+      },
+      { rootMargin: '600px 0px' },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [active, src, srcMedium, preview])
+
+  // A hover or touch on Explore is a strong hint: start the sharp version.
+  function prime() {
+    const steps = tiers(src, srcMedium, preview)
+    warm(steps[1] || steps[0]).catch(() => {})
+  }
 
   // Caption and starting view can change while editing without a reload.
   useEffect(() => {
@@ -161,6 +214,22 @@ export default function PanoramaViewer({
     appliedKey.current = markersKey
     viewerRef.current?.getPlugin('markers')?.setMarkers((markersRef.current || []).map(toPsvMarker))
   }, [ready, markersKey])
+
+  // Swaps in each sharper version as it downloads, keeping the reader's view.
+  async function sharpen(viewer, rest, isCancelled) {
+    for (const url of rest) {
+      try {
+        // Download first, so a failed or slow copy never covers the view
+        // already showing with a loader or an error.
+        await warm(url)
+        if (isCancelled()) return
+        const ok = await viewer.setPanorama(url, { transition: false, showLoader: false })
+        if (!ok) return
+      } catch {
+        return // keep the version already showing
+      }
+    }
+  }
 
   function openMarker(viewer, id) {
     const m = (markersRef.current || []).find((x) => x.id === id)
@@ -181,7 +250,7 @@ export default function PanoramaViewer({
     <div className={`panorama ${className}`}>
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0b1220] sm:aspect-[16/9]">
         {!active && (
-          <button type="button" onClick={() => setActive(true)} className="group absolute inset-0 z-10 block h-full w-full text-left" aria-label={`Explore this place in 360 degrees${caption ? `: ${caption}` : ''}`}>
+          <button type="button" onClick={() => setActive(true)} onPointerEnter={prime} onPointerDown={prime} onFocus={prime} className="group absolute inset-0 z-10 block h-full w-full text-left" aria-label={`Explore this place in 360 degrees${caption ? `: ${caption}` : ''}`}>
             {preview && <SmartImage src={preview} sizes="(min-width: 900px) 900px, 100vw" max={1920} className="absolute inset-0 h-full w-full object-cover" />}
             <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/20" />
             <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">
