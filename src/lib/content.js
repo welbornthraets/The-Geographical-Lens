@@ -51,12 +51,14 @@ export async function upsertPublication(pub) {
   const row = { ...pub, slug: pub.slug || slugify(pub.title) }
   const { error } = await supabase.from('publications').upsert(row)
   if (error) throw error
+  notifyChange('publications')
 }
 
 export async function deletePublication(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('publications').delete().eq('id', id)
   if (error) throw error
+  notifyChange('publications')
 }
 
 export async function upsertFinding(finding) {
@@ -64,12 +66,14 @@ export async function upsertFinding(finding) {
   const row = { ...finding, slug: finding.slug || slugify(finding.title) }
   const { error } = await supabase.from('findings').upsert(row)
   if (error) throw error
+  notifyChange('findings')
 }
 
 export async function deleteFinding(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('findings').delete().eq('id', id)
   if (error) throw error
+  notifyChange('findings')
 }
 
 export async function fetchMaps() {
@@ -87,12 +91,14 @@ export async function upsertMap(map) {
   const row = { ...map, slug: map.slug || slugify(map.title) }
   const { error } = await supabase.from('maps').upsert(row)
   if (error) throw error
+  notifyChange('maps')
 }
 
 export async function deleteMap(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('maps').delete().eq('id', id)
   if (error) throw error
+  notifyChange('maps')
 }
 
 export async function fetchFieldReports() {
@@ -117,12 +123,14 @@ export async function upsertFieldReport(report) {
   const row = { ...report, slug: report.slug || slugify(report.title) }
   const { error } = await supabase.from('field_reports').upsert(row)
   if (error) throw error
+  notifyChange('field_reports')
 }
 
 export async function deleteFieldReport(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('field_reports').delete().eq('id', id)
   if (error) throw error
+  notifyChange('field_reports')
 }
 
 export async function submitMessage({ name, email, reason, body }) {
@@ -151,6 +159,7 @@ export async function deleteMessage(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('messages').delete().eq('id', id)
   if (error) throw error
+  notifyChange('messages')
 }
 
 export async function fetchAnalyticsEvents({ since, limit = 1000 } = {}) {
@@ -184,12 +193,14 @@ export async function upsertTeamMember(member) {
   const row = { ...member, slug: member.slug || slugify(member.name) }
   const { error } = await supabase.from('team_members').upsert(row)
   if (error) throw error
+  notifyChange('team_members')
 }
 
 export async function deleteTeamMember(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('team_members').delete().eq('id', id)
   if (error) throw error
+  notifyChange('team_members')
 }
 
 export async function fetchPartners() {
@@ -208,12 +219,14 @@ export async function upsertPartner(partner) {
   const row = { ...partner, slug: partner.slug || slugify(partner.name) }
   const { error } = await supabase.from('partners').upsert(row)
   if (error) throw error
+  notifyChange('partners')
 }
 
 export async function deletePartner(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('partners').delete().eq('id', id)
   if (error) throw error
+  notifyChange('partners')
 }
 
 export async function fetchResources() {
@@ -232,12 +245,14 @@ export async function upsertResource(resource) {
   const row = { ...resource, slug: resource.slug || slugify(resource.title) }
   const { error } = await supabase.from('resources').upsert(row)
   if (error) throw error
+  notifyChange('resources')
 }
 
 export async function deleteResource(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('resources').delete().eq('id', id)
   if (error) throw error
+  notifyChange('resources')
 }
 
 export async function fetchSiteSettings() {
@@ -254,6 +269,7 @@ export async function updateSiteSettings(settings) {
     .update({ ...settings, updated_at: new Date().toISOString() })
     .eq('id', 1)
   if (error) throw error
+  notifyChange('site_settings')
 }
 
 export async function fetchHeroImages() {
@@ -272,12 +288,14 @@ export async function upsertHeroImage(image) {
   const row = { ...image, slug: image.slug || slugify(image.caption || `hero-${Date.now()}`) }
   const { error } = await supabase.from('hero_images').upsert(row)
   if (error) throw error
+  notifyChange('hero_images')
 }
 
 export async function deleteHeroImage(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('hero_images').delete().eq('id', id)
   if (error) throw error
+  notifyChange('hero_images')
 }
 
 export async function fetchCourses() {
@@ -296,12 +314,14 @@ export async function upsertCourse(course) {
   const row = { ...course, slug: course.slug || slugify(course.title) }
   const { error } = await supabase.from('courses').upsert(row)
   if (error) throw error
+  notifyChange('courses')
 }
 
 export async function deleteCourse(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('courses').delete().eq('id', id)
   if (error) throw error
+  notifyChange('courses')
 }
 
 export async function fetchVisualizations() {
@@ -327,6 +347,7 @@ export async function upsertVisualization(viz) {
   const row = { ...viz, slug: viz.slug || slugify(viz.title), updated_at: new Date().toISOString() }
   const { data, error } = await supabase.from('visualizations').upsert(row).select().single()
   if (error) throw error
+  notifyChange('visualizations')
   return data
 }
 
@@ -334,6 +355,7 @@ export async function deleteVisualization(id) {
   const supabase = await getSupabase()
   const { error } = await supabase.from('visualizations').delete().eq('id', id)
   if (error) throw error
+  notifyChange('visualizations')
 }
 
 export async function uploadAttachment(file, folder) {
@@ -539,16 +561,72 @@ function writeCache(key, value) {
   }
 }
 
+// Shares one request between components that ask at the same moment; once
+// it settles the next request goes to the database again, so new content
+// shows up without reloading the page.
 function sharedFetch(key, fetcher) {
   if (!inflight.has(key)) {
     const promise = fetcher().then((value) => {
       writeCache(key, value)
       return value
     })
-    promise.catch(() => inflight.delete(key))
     inflight.set(key, promise)
+    promise.finally(() => inflight.delete(key)).catch(() => {})
   }
   return inflight.get(key)
+}
+
+// Content changes made in the admin reach every open page straight away:
+// this tab through an event, other tabs through a broadcast channel.
+const CHANGE_EVENT = 'gl:content-changed'
+let channel = null
+function getChannel() {
+  if (channel === null) channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('gl-content') : false
+  return channel
+}
+
+export function notifyChange(table) {
+  if (typeof window === 'undefined') return
+  if (table === 'visualizations') vizBySlug.clear()
+  window.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { table } }))
+  try {
+    getChannel()?.postMessage({ table })
+  } catch {
+    // broadcasting is best-effort
+  }
+}
+
+// Calls `onChange` when the given table changes in this or another tab,
+// when the reader returns to the tab, and every two minutes while visible.
+function useContentRefresh(table, onChange) {
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined
+    let last = Date.now()
+    const run = () => {
+      last = Date.now()
+      onChange()
+    }
+    const onEvent = (e) => (!e.detail?.table || e.detail.table === table) && run()
+    const onMessage = (e) => {
+      if (e.data?.table === 'visualizations') vizBySlug.clear()
+      if (!e.data?.table || e.data.table === table) run()
+    }
+    const onVisible = () => document.visibilityState === 'visible' && Date.now() - last > 15000 && run()
+    const timer = setInterval(() => document.visibilityState === 'visible' && run(), 120000)
+    window.addEventListener(CHANGE_EVENT, onEvent)
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('focus', onVisible)
+    const ch = getChannel()
+    if (ch) ch.addEventListener('message', onMessage)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener(CHANGE_EVENT, onEvent)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('focus', onVisible)
+      if (ch) ch.removeEventListener('message', onMessage)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table])
 }
 
 // Generic list hook: starts from cached rows (or the static fallback), then
@@ -559,6 +637,7 @@ function useRemoteList(key, fetcher, normalize, fallback, { keepFallbackWhenEmpt
   const initial = cached && (!keepFallbackWhenEmpty || cached.length > 0) ? cached.map(normalize) : fallback
   const [items, setItems] = useState(initial)
   const [loading, setLoading] = useState(isSupabaseConfigured && cached === undefined)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -576,13 +655,16 @@ function useRemoteList(key, fetcher, normalize, fallback, { keepFallbackWhenEmpt
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, version])
+
+  useContentRefresh(key, () => setVersion((v) => v + 1))
 
   return { items, loading }
 }
 
 function useSiteSettingsRow() {
   const [row, setRow] = useState(() => (isSupabaseConfigured ? readCache('site_settings') : undefined))
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -595,7 +677,9 @@ function useSiteSettingsRow() {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [version])
+
+  useContentRefresh('site_settings', () => setVersion((v) => v + 1))
 
   return row
 }
@@ -613,6 +697,7 @@ export function usePublicationBySlug(slug) {
   const [item, setItem] = useState(fallback)
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [notFound, setNotFound] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -631,7 +716,9 @@ export function usePublicationBySlug(slug) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug])
+  }, [slug, version])
+
+  useContentRefresh('publications', () => setVersion((v) => v + 1))
 
   return { item, loading, notFound: notFound && !item }
 }
@@ -655,6 +742,7 @@ export function useFieldReportBySlug(slug) {
   const [item, setItem] = useState(fallback)
   const [loading, setLoading] = useState(isSupabaseConfigured)
   const [notFound, setNotFound] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!isSupabaseConfigured) return
@@ -673,7 +761,9 @@ export function useFieldReportBySlug(slug) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug])
+  }, [slug, version])
+
+  useContentRefresh('field_reports', () => setVersion((v) => v + 1))
 
   return { item, loading, notFound: notFound && !item }
 }
@@ -711,6 +801,7 @@ export function useVisualizationBySlug(slug) {
   const [item, setItem] = useState(fallback)
   const [loading, setLoading] = useState(isSupabaseConfigured && Boolean(slug))
   const [notFound, setNotFound] = useState(false)
+  const [version, setVersion] = useState(0)
 
   useEffect(() => {
     if (!isSupabaseConfigured || !slug) return
@@ -735,7 +826,9 @@ export function useVisualizationBySlug(slug) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slug])
+  }, [slug, version])
+
+  useContentRefresh('visualizations', () => setVersion((v) => v + 1))
 
   return { item, loading, notFound: notFound && !item }
 }
