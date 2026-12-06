@@ -58,6 +58,7 @@ import {
   VideoCamera,
   YoutubeLogo,
 } from '@phosphor-icons/react'
+import { ProgressBar } from './UploadProgress'
 import { uploadAttachment } from '../lib/content'
 import { Video, EmbedFrame, Panorama, VizEmbed, Indent } from './editor/extensions'
 import { EmbedVideoDialog, LinkDialog, PanoramaDialog, VizDialog } from './editor/InsertDialogs'
@@ -213,6 +214,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
   const videoInputRef = useRef(null)
   const [tab, setTab] = useState('home')
   const [notice, setNotice] = useState('')
+  const [upload, setUpload] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [pageView, setPageView] = useState(true)
   const [fullscreen, setFullscreen] = useState(false)
@@ -338,13 +340,16 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
     if (!file) return
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) return setNotice('Images must be JPEG, PNG, WebP, GIF or SVG.')
     if (file.size > MAX_IMAGE_BYTES) return setNotice('Image must be smaller than 200 MB.')
-    setNotice('Uploading image…')
+    setNotice('')
+    setUpload({ label: 'Uploading image', phase: 'preparing' })
     try {
-      const url = await uploadAttachment(file, 'editor-images')
+      const url = await uploadAttachment(file, 'editor-images', { quiet: true, onProgress: (p) => setUpload({ label: 'Uploading image', ...p }) })
+      setUpload(null)
       const alt = window.prompt('Describe the image for screen readers (alt text)', '') || ''
       chain().setImage({ src: url, alt }).run()
       setNotice('')
     } catch (err) {
+      setUpload(null)
       setNotice(err.message || 'Upload failed.')
     }
   }
@@ -360,12 +365,15 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
       const mb = Math.round(file.size / 1024 / 1024)
       return setNotice(`This video is ${mb} MB; uploads here are limited to ${MAX_VIDEO_MB} MB. Upload it to YouTube or Google Drive, then add it with “YouTube or Drive”.`)
     }
-    setNotice('Uploading video… keep this page open.')
+    setNotice('')
+    setUpload({ label: 'Uploading video (keep this page open)', phase: 'preparing' })
     try {
-      const url = await uploadAttachment(file, 'editor-videos')
+      const url = await uploadAttachment(file, 'editor-videos', { quiet: true, onProgress: (p) => setUpload({ label: 'Uploading video (keep this page open)', ...p }) })
+      setUpload(null)
       insertBlock({ type: 'video', attrs: { src: url } })
       setNotice('')
     } catch (err) {
+      setUpload(null)
       setNotice(
         /exceeded|too large|maximum|413/i.test(err.message || '')
           ? 'The video is too large for the website storage. Upload it to YouTube or Google Drive, then add it with “YouTube or Drive”.'
@@ -653,6 +661,11 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
 
       <input ref={imageInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={handleImageFile} className="hidden" />
       <input ref={videoInputRef} type="file" accept={ACCEPTED_VIDEO_TYPES.join(',')} onChange={handleVideoFile} className="hidden" />
+      {upload && (
+        <div className="border-b border-line bg-brand/5 px-4 py-2.5">
+          <ProgressBar label={upload.label} loaded={upload.loaded} total={upload.total} preparing={upload.phase === 'preparing'} />
+        </div>
+      )}
       {notice && (
         <p role="status" className="border-b border-line bg-brand/5 px-4 py-2 text-sm text-brand">
           {notice}

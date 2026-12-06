@@ -64,6 +64,7 @@ import { useAuth } from '../../lib/AuthContext'
 import RichTextEditor from '../../components/RichTextEditor'
 import AnalyticsPanel from './AnalyticsPanel'
 import VisualizationsPanel from './VisualizationsPanel'
+import UploadToast from '../../components/UploadProgress'
 
 const EMPTY_PUB = {
   title: '', authors: '', theme: THEMES[0].id, date: '', journal: '', satellite: '', summary: '', body_html: '', attachment_url: '',
@@ -207,6 +208,7 @@ export default function AdminDashboard() {
         {tab === 'settings' && <SettingsPanel />}
       </div>
     </Section>
+    <UploadToast />
     </div>
   )
 }

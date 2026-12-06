@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChartBar, Globe, Plus, X } from '@phosphor-icons/react'
 import { processPanorama } from '../../lib/panorama'
+import { ProgressBar } from '../UploadProgress'
 import { fetchVisualizations } from '../../lib/content'
 import { CHART_TYPE_MAP, EMPTY_VISUALIZATION } from '../../lib/viz/catalog'
 import { parseVideoLink } from '../../lib/videoLinks'
@@ -40,6 +41,7 @@ export function Dialog({ title, onClose, children, wide = false, full = false })
 export function PanoramaDialog({ onInsert, onClose }) {
   const fileRef = useRef(null)
   const [status, setStatus] = useState('')
+  const [bytes, setBytes] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -50,7 +52,11 @@ export function PanoramaDialog({ onInsert, onClose }) {
     setBusy(true)
     setError('')
     try {
-      const result = await processPanorama(file, setStatus)
+      setBytes(null)
+      const result = await processPanorama(file, (text, progress) => {
+        setStatus(text)
+        setBytes(progress || null)
+      })
       if (result.warning && !confirm(`${result.warning}\n\nInsert it anyway?`)) {
         setBusy(false)
         setStatus('')
@@ -84,7 +90,11 @@ export function PanoramaDialog({ onInsert, onClose }) {
         <Globe size={16} /> {busy ? 'Working…' : 'Choose 360 photo'}
       </button>
       <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={onFile} />
-      {status && busy && <p className="mt-3 text-sm text-muted">{status}</p>}
+      {status && busy && (
+        <div className="mt-4">
+          {bytes ? <ProgressBar label="Uploading the 360 photo" loaded={bytes.loaded} total={bytes.total} /> : <ProgressBar label={status} preparing />}
+        </div>
+      )}
       {error && <p className="mt-3 text-sm text-earth">{error}</p>}
     </Dialog>
   )

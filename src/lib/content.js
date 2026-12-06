@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getSupabase, isSupabaseConfigured, ATTACHMENTS_BUCKET } from './supabase'
+import { getSupabase, isSupabaseConfigured } from './supabase'
 import { PUBLICATIONS as STATIC_PUBLICATIONS } from '../data/publications'
 import { FINDINGS as STATIC_FINDINGS } from '../data/findings'
 import { MAPS as STATIC_MAPS } from '../data/maps'
@@ -358,14 +358,11 @@ export async function deleteVisualization(id) {
   notifyChange('visualizations')
 }
 
-export async function uploadAttachment(file, folder) {
-  const supabase = await getSupabase()
-  const cleanName = file.name.replace(/[^a-zA-Z0-9.\-_]/g, '_')
-  const path = `${folder}/${Date.now()}-${cleanName}`
-  const { error } = await supabase.storage.from(ATTACHMENTS_BUCKET).upload(path, file)
-  if (error) throw error
-  const { data } = supabase.storage.from(ATTACHMENTS_BUCKET).getPublicUrl(path)
-  return data.publicUrl
+// Uploads a file (photos are shrunk first) and returns its public address.
+// See lib/upload.js for progress reporting.
+export async function uploadAttachment(file, folder, options) {
+  const { uploadFile } = await import('./upload')
+  return uploadFile(file, folder, options)
 }
 
 function normalizePublication(row) {
