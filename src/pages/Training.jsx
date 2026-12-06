@@ -6,6 +6,7 @@ import CourseStatus from '../components/CourseStatus'
 import { TRAINING_FORMATS, courseStatusLabel } from '../data/training'
 import { useCoursesData } from '../lib/content'
 import { PHOTOS } from '../data/photos'
+import SmartImage from '../components/SmartImage'
 
 function enquiryLink(course) {
   const params = new URLSearchParams({ reason: 'Training enquiry' })
@@ -45,11 +46,10 @@ function CourseBanner({ course }) {
   return (
     <div className="relative isolate overflow-hidden rounded-lg bg-brand-deep text-white">
       {course.coverImageUrl ? (
-        <img
+        <SmartImage
           src={course.coverImageUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          max={1920}
           className={`absolute inset-0 -z-10 h-full w-full object-cover ${done ? 'grayscale' : ''}`}
         />
       ) : (

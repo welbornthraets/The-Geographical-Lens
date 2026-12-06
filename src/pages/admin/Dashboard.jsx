@@ -1,4 +1,4 @@
-import { Children, useEffect, useRef, useState } from 'react'
+import { Children, startTransition, useDeferredValue, useEffect, useRef, useState } from 'react'
 import {
   SignOut,
   Trash,
@@ -129,6 +129,9 @@ const SITE_COPY_FIELDS = [
 export default function AdminDashboard() {
   const { user } = useAuth()
   const [tab, setTab] = useState('publications')
+  // The tab highlights at once; the panel (with its editors) builds just
+  // after, so the click never feels stuck.
+  const shownTab = useDeferredValue(tab)
 
   return (
     <div className="theme-light admin-cream bg-abyss">
@@ -192,20 +195,20 @@ export default function AdminDashboard() {
         </TabButton>
       </div>
 
-      <div className="mt-8">
-        {tab === 'publications' && <PublicationsPanel />}
-        {tab === 'findings' && <FindingsPanel />}
-        {tab === 'maps' && <MapsPanel />}
-        {tab === 'field-reports' && <FieldReportsPanel />}
-        {tab === 'data' && <VisualizationsPanel />}
-        {tab === 'training' && <CoursesPanel />}
-        {tab === 'messages' && <MessagesPanel />}
-        {tab === 'analytics' && <AnalyticsPanel />}
-        {tab === 'team' && <TeamPanel />}
-        {tab === 'hero' && <HeroImagesPanel />}
-        {tab === 'partners' && <PartnersPanel />}
-        {tab === 'resources' && <ResourcesPanel />}
-        {tab === 'settings' && <SettingsPanel />}
+      <div className={`mt-8 ${shownTab !== tab ? 'opacity-60' : ''}`} aria-busy={shownTab !== tab}>
+        {shownTab === 'publications' && <PublicationsPanel />}
+        {shownTab === 'findings' && <FindingsPanel />}
+        {shownTab === 'maps' && <MapsPanel />}
+        {shownTab === 'field-reports' && <FieldReportsPanel />}
+        {shownTab === 'data' && <VisualizationsPanel />}
+        {shownTab === 'training' && <CoursesPanel />}
+        {shownTab === 'messages' && <MessagesPanel />}
+        {shownTab === 'analytics' && <AnalyticsPanel />}
+        {shownTab === 'team' && <TeamPanel />}
+        {shownTab === 'hero' && <HeroImagesPanel />}
+        {shownTab === 'partners' && <PartnersPanel />}
+        {shownTab === 'resources' && <ResourcesPanel />}
+        {shownTab === 'settings' && <SettingsPanel />}
       </div>
     </Section>
     <UploadToast />
@@ -390,7 +393,7 @@ function PublicationsPanel() {
                 <p className="mt-1 text-xs text-muted-2">{pub.date} · {pub.theme}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => startEdit(pub)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(pub))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" onClick={() => handleDelete(pub.id)} className="text-earth">
@@ -555,7 +558,7 @@ function FindingsPanel() {
                 <p className="mt-1 text-xs text-muted-2">{f.region} · {f.stat}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => startEdit(f)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(f))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" onClick={() => handleDelete(f.id)} className="text-earth">
@@ -718,7 +721,7 @@ function MapsPanel() {
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => startEdit(map)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(map))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" onClick={() => handleDelete(map.id)} className="text-earth">
@@ -870,7 +873,7 @@ function FieldReportsPanel() {
                 <p className="mt-1 text-xs text-muted-2">{report.date} · {report.region}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => startEdit(report)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(report))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" onClick={() => handleDelete(report.id)} className="text-earth">
@@ -1120,7 +1123,7 @@ function TeamPanel() {
                 </div>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => startEdit(member)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(member))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" onClick={() => handleDelete(member.id)} className="text-earth">
@@ -1376,7 +1379,7 @@ function HeroImagesPanel() {
               <p className="text-xs text-muted-2">Order {image.sort_order}</p>
             </div>
             <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={() => startEdit(image)} className="text-xs text-scan">
+              <button type="button" onClick={() => startTransition(() => startEdit(image))} className="text-xs text-scan">
                 Edit
               </button>
               <button type="button" onClick={() => handleDelete(image.id)} className="text-earth">
@@ -1525,7 +1528,7 @@ function PartnersPanel() {
               <p className="truncate text-xs text-muted-2">{partner.link}</p>
             </div>
             <div className="flex shrink-0 gap-2">
-              <button type="button" onClick={() => startEdit(partner)} className="text-xs text-scan">
+              <button type="button" onClick={() => startTransition(() => startEdit(partner))} className="text-xs text-scan">
                 Edit
               </button>
               <button type="button" onClick={() => handleDelete(partner.id)} className="text-earth">
@@ -1672,7 +1675,7 @@ function ResourcesPanel() {
                 <p className="mt-1 text-xs text-muted-2">{resourceCategoryLabel(resource.category)}</p>
               </div>
               <div className="flex shrink-0 gap-2">
-                <button type="button" onClick={() => startEdit(resource)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(resource))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" onClick={() => handleDelete(resource.id)} className="text-earth">
@@ -1857,7 +1860,7 @@ function CoursesPanel() {
                     Mark done
                   </button>
                 )}
-                <button type="button" onClick={() => startEdit(course)} className="text-xs text-scan">
+                <button type="button" onClick={() => startTransition(() => startEdit(course))} className="text-xs text-scan">
                   Edit
                 </button>
                 <button type="button" aria-label="Delete course" onClick={() => handleDelete(course.id)} className="text-earth">

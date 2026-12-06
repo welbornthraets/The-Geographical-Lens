@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import SmartImage from './SmartImage'
 
 export default function FieldReportCard({ report }) {
   return (
@@ -8,11 +9,10 @@ export default function FieldReportCard({ report }) {
     >
       {report.coverImageUrl ? (
         <div className="aspect-[16/10] overflow-hidden bg-surface-2">
-          <img
+          <SmartImage
             src={report.coverImageUrl}
-            alt=""
-            loading="lazy"
-            decoding="async"
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            max={1280}
             className="h-full w-full object-cover"
           />
         </div>

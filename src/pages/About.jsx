@@ -20,6 +20,7 @@ import {
 import Section, { PageHeader, SectionHeading } from '../components/Section'
 import { PHOTOS } from '../data/photos'
 import { useTeamMembersData } from '../lib/content'
+import SmartImage from '../components/SmartImage'
 
 const JOURNEY = [
   {
@@ -257,7 +258,7 @@ export default function About() {
             <div key={member.id} className="overflow-hidden rounded-lg bg-white text-center shadow-[0_10px_34px_rgba(6,39,95,0.12)]">
               {member.photoUrl ? (
                 <div className="aspect-square w-full bg-surface-2">
-                  <img src={member.photoUrl} alt={member.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <SmartImage src={member.photoUrl} alt={member.name} sizes="320px" max={640} className="h-full w-full object-cover" />
                 </div>
               ) : (
                 <div className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-brand-bright to-brand-deep">

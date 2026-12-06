@@ -4,6 +4,7 @@ import Section from './Section'
 import ShareButtons from './ShareButtons'
 import LensMark from './LensMark'
 import { formatMonth } from '../lib/format'
+import SmartImage from './SmartImage'
 
 export function ArticleLoading() {
   return (
@@ -60,7 +61,7 @@ export default function Article({ backTo, backLabel, kicker, date, title, byline
 
       {cover && (
         <figure className="mx-auto mt-10 max-w-5xl px-5 sm:px-8">
-          <img src={cover} alt="" decoding="async" className="w-full rounded-lg object-cover" />
+          <SmartImage src={cover} priority sizes="(min-width: 1100px) 1100px, 100vw" className="w-full rounded-lg object-cover" />
         </figure>
       )}
 
