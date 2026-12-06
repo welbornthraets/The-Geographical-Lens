@@ -10,6 +10,7 @@ export const CHART_GROUPS = [
   { id: 'distribution', label: 'Distribution and correlation' },
   { id: 'flow', label: 'Flows and networks' },
   { id: 'map', label: 'Maps' },
+  { id: 'geo', label: 'Climate and terrain' },
   { id: 'single', label: 'Single figures' },
 ]
 
@@ -199,6 +200,18 @@ export const CHART_TYPES = [
     options: ['mapBase', 'palette', 'labels', 'fullNumbers'],
   },
   {
+    id: 'categorymap', group: 'map', label: 'Category map: a class for each country',
+    description: 'Each country or region coloured by a class, such as main land cover or climate zone.',
+    slots: [{ key: 'region', label: 'Country or region column', type: 'any', required: true }, { key: 'series', label: 'Class', type: 'any', required: true }],
+    options: ['mapBase', 'labels'],
+  },
+  {
+    id: 'symbolmap', group: 'map', label: 'Proportional circles by country', measure: true,
+    description: 'A circle on each country sized by its value. No coordinates needed.',
+    slots: [{ key: 'region', label: 'Country or region column', type: 'any', required: true }],
+    options: ['mapBase', 'labels', 'fullNumbers'],
+  },
+  {
     id: 'pointmap', group: 'map', label: 'Point and bubble map',
     description: 'Places from latitude and longitude, sized by an optional value.',
     slots: [
@@ -231,7 +244,70 @@ export const CHART_TYPES = [
       { key: 'lon', label: 'Longitude', type: 'number', required: true },
       { key: 'size', label: 'Weight (optional)', type: 'number' },
     ],
-    options: ['mapBase'],
+    options: ['mapBase', 'palette'],
+    defaults: { palette: 'heat' },
+  },
+
+  {
+    id: 'dumbbell', group: 'compare', label: 'Dumbbell: change between two times', measure: true,
+    description: 'Two dots per item joined by a line, such as forest cover in 2015 and 2024.',
+    slots: [{ ...CATEGORY, label: 'Item (for example district)' }, { ...SERIES_REQ, label: 'Two times or groups' }],
+    options: ['labels', 'fullNumbers', 'sort', 'topN'],
+  },
+  {
+    id: 'slope', group: 'trend', label: 'Slope chart: before and after', measure: true,
+    description: 'One line per item between two times, showing who rose and who fell.',
+    slots: [{ ...CATEGORY, label: 'Item' }, { ...SERIES_REQ, label: 'Two times (for example 2015 and 2024)' }],
+    options: ['labels', 'fullNumbers'],
+  },
+  {
+    id: 'bump', group: 'trend', label: 'Bump chart: rank over time', measure: true,
+    description: 'How the ranking of items changes from one period to the next.',
+    slots: [DATE, { ...SERIES_REQ, label: 'Item being ranked' }],
+    options: ['labels'],
+  },
+
+  // Climate and terrain
+  {
+    id: 'climate', group: 'geo', label: 'Climate graph: rainfall and temperature',
+    description: 'Monthly rainfall bars with the temperature line beneath, the classic climograph.',
+    slots: [
+      { key: 'category', label: 'Month', type: 'any', required: true },
+      { key: 'rain', label: 'Rainfall (mm)', type: 'number', required: true },
+      { key: 'temp', label: 'Temperature (°C)', type: 'number', required: true },
+    ],
+    options: ['labels'],
+  },
+  {
+    id: 'windrose', group: 'geo', label: 'Wind rose', measure: true,
+    description: 'How often the wind blows from each direction, split by speed.',
+    slots: [
+      { key: 'category', label: 'Direction (N, NE, ... or degrees)', type: 'any', required: true },
+      { key: 'series', label: 'Speed band (optional)', type: 'any' },
+    ],
+    options: ['palette', 'reverse', 'fullNumbers'],
+    defaults: { palette: 'ylgnbu' },
+  },
+  {
+    id: 'profile', group: 'geo', label: 'Elevation profile',
+    description: 'Height along a route or transect, with named places marked.',
+    slots: [
+      { key: 'x', label: 'Distance along the route', type: 'number', required: true },
+      { key: 'y', label: 'Elevation', type: 'number', required: true },
+      { key: 'label', label: 'Place name (optional)', type: 'any' },
+    ],
+    options: ['fullNumbers', 'zoom'],
+  },
+  {
+    id: 'rangeband', group: 'geo', label: 'Range band: lowest to highest',
+    description: 'A shaded band between low and high values over time, such as daily minimum and maximum temperature.',
+    slots: [
+      DATE,
+      { key: 'low', label: 'Lowest value', type: 'number', required: true },
+      { key: 'high', label: 'Highest value', type: 'number', required: true },
+      { key: 'mid', label: 'Middle line (optional, such as the average)', type: 'number' },
+    ],
+    options: ['smooth', 'fullNumbers', 'zoom'],
   },
 
   // Single
@@ -246,6 +322,14 @@ export const CHART_TYPES = [
     slots: [], options: ['fullNumbers', 'unit'],
   },
 ]
+
+// Every chart that uses the colour scale can reverse it, and every chart
+// with categorical colours can switch colour set.
+const NO_SCHEME = new Set(['choropleth', 'heatmap', 'calendar', 'densitymap', 'windrose', 'stat'])
+for (const t of CHART_TYPES) {
+  if (t.options.includes('palette') && !t.options.includes('reverse')) t.options.splice(t.options.indexOf('palette') + 1, 0, 'reverse')
+  if (!NO_SCHEME.has(t.id)) t.options.push('scheme')
+}
 
 export const CHART_TYPE_MAP = Object.fromEntries(CHART_TYPES.map((t) => [t.id, t]))
 
@@ -279,13 +363,15 @@ export const OPTION_DEFS = {
     label: 'Base map', kind: 'select', default: 'africa',
     choices: [['africa', 'Africa'], ['world', 'World'], ['custom', 'My own boundaries (GeoJSON)']],
   },
-  palette: {
-    label: 'Colour scale', kind: 'select', default: 'blue',
-    choices: [['blue', 'Blue (light to dark)'], ['green', 'Green (light to dark)'], ['orange', 'Orange (light to dark)'], ['diverging', 'Diverging (blue, grey, red)']],
-  },
+  palette: { label: 'Colour scale', kind: 'ramp', default: 'blue' },
+  reverse: { label: 'Reverse the colour scale', kind: 'bool', default: false },
+  scheme: { label: 'Colour set', kind: 'scheme', default: 'default' },
   palette1: {
     label: 'Bar colour', kind: 'select', default: 'brand',
-    choices: [['brand', 'Association blue'], ['green', 'Green'], ['orange', 'Orange'], ['category', 'One colour per bar']],
+    choices: [
+      ['brand', 'First colour of the colour set'], ['category', 'One colour per bar'], ['green', 'Green'], ['orange', 'Orange'],
+      ['red', 'Red'], ['purple', 'Purple'], ['teal', 'Teal'], ['gold', 'Gold'], ['brown', 'Brown'], ['grey', 'Grey'],
+    ],
   },
   gaugeMax: { label: 'Maximum (0 for automatic)', kind: 'number', default: 0, min: 0 },
   unit: { label: 'Unit after the number (optional)', kind: 'text', default: '' },
@@ -294,7 +380,7 @@ export const OPTION_DEFS = {
 export function defaultOptions(typeId) {
   const type = CHART_TYPE_MAP[typeId]
   const out = {}
-  for (const key of type?.options || []) out[key] = OPTION_DEFS[key].default
+  for (const key of type?.options || []) out[key] = type.defaults?.[key] ?? OPTION_DEFS[key].default
   return out
 }
 
@@ -316,7 +402,11 @@ export function guessMapping(typeId, columns) {
   const mapping = {}
   for (const slot of type.slots) {
     let pick = ''
-    if (slot.key === 'lat' || slot.key === 'lat2') pick = find(/lat/i, nums.filter((n) => !used.has(n)))
+    const hint = { rain: /rain|precip/i, temp: /temp/i, low: /min|low/i, high: /max|high/i, mid: /mean|avg|average|mid/i }[slot.key]
+    if (hint) pick = find(hint, nums.filter((n) => !used.has(n))) || (slot.required ? nums.find((n) => !used.has(n)) : '')
+    else if (typeId === 'profile' && slot.key === 'x') pick = find(/dist|km|chainage|x/i, nums) || nums[0]
+    else if (typeId === 'profile' && slot.key === 'y') pick = find(/elev|alt|height|z/i, nums.filter((n) => !used.has(n))) || nums.find((n) => !used.has(n))
+    else if (slot.key === 'lat' || slot.key === 'lat2') pick = find(/lat/i, nums.filter((n) => !used.has(n)))
     else if (slot.key === 'lon' || slot.key === 'lon2') pick = find(/lon|lng/i, nums.filter((n) => !used.has(n)))
     else if (slot.key === 'region') pick = find(/country|iso|nation|region|district|name/i, texts) || texts[0]
     else if (slot.key === 'date') pick = dates[0] || find(/date|year|start/i, columns.map((c) => c.name))
@@ -326,7 +416,7 @@ export function guessMapping(typeId, columns) {
       continue
     } else if (slot.type === 'number') pick = nums.find((n) => !used.has(n))
     else if (slot.required) {
-      pick = ['line', 'area', 'step', 'streamgraph', 'calendar'].includes(typeId)
+      pick = ['line', 'area', 'step', 'streamgraph', 'calendar', 'bump', 'rangeband', 'climate'].includes(typeId)
         ? dates[0] || texts.find((n) => !used.has(n))
         : texts.find((n) => !used.has(n)) || dates[0]
     }

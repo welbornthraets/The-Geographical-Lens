@@ -73,3 +73,35 @@ export function propertyNames(geojson) {
   for (const f of (geojson.features || []).slice(0, 50)) Object.keys(f.properties || {}).forEach((k) => keys.add(k))
   return [...keys]
 }
+
+// A point inside each feature for placing circles: the centre of mass of
+// its largest polygon.
+export function featureCentroids(geojson, nameField = 'name') {
+  const out = new Map()
+  const ringCentroid = (ring) => {
+    let a = 0
+    let x = 0
+    let y = 0
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const f = ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1]
+      a += f
+      x += (ring[j][0] + ring[i][0]) * f
+      y += (ring[j][1] + ring[i][1]) * f
+    }
+    return a ? { area: Math.abs(a / 2), c: [x / (3 * a), y / (3 * a)] } : { area: 0, c: ring[0] }
+  }
+  for (const f of geojson.features || []) {
+    const g = f.geometry
+    if (!g) continue
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []
+    let best = null
+    for (const poly of polys) {
+      if (!poly?.[0]?.length) continue
+      const r = ringCentroid(poly[0])
+      if (!best || r.area > best.area) best = r
+    }
+    const name = (f.properties || {})[nameField] ?? f.properties?.name
+    if (best && name !== undefined && name !== null) out.set(String(name), best.c)
+  }
+  return out
+}
