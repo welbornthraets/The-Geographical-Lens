@@ -34,8 +34,7 @@ export default function DataVisualizations() {
   return (
     <>
       <PageHeader photo={PHOTOS.terraces} eyebrow="Research" title="Data visualisations">
-        Interactive charts and maps from our research and fieldwork. Hover or tap for exact values, click to see the rows
-        behind a mark, and download the data to use in your own work.
+        Interactive charts and maps from our research and fieldwork. Hover or tap any mark for its exact value.
       </PageHeader>
 
       <Section className="py-12 sm:py-16">
@@ -68,9 +67,9 @@ export default function DataVisualizations() {
                 <LazyChart viz={viz} />
               </div>
               <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3">
-                <span className="text-xs text-muted-2">{viz.source ? `Source: ${viz.source}` : `${viz.data.rows.length} rows`}</span>
+                <span className="text-xs text-muted-2">{viz.source ? `Source: ${viz.source}` : ''}</span>
                 <Link to={`/data/${viz.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
-                  Explore the data <ArrowRight size={14} weight="bold" />
+                  Open the chart <ArrowRight size={14} weight="bold" />
                 </Link>
               </div>
             </li>

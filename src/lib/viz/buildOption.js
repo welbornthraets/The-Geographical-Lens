@@ -2,9 +2,9 @@
 // ECharts option. Pure function: the Chart component handles loading
 // ECharts, map boundaries, resizing and clicks.
 import { CHART_TYPE_MAP, OPTION_DEFS } from './catalog'
-import { CATEGORICAL, OTHER, RAMPS, INK, SINGLE, colorAssigner } from './palette'
+import { OTHER, INK, SINGLE, DIVERGING, cat, colorAssigner, ramp, setScheme } from './palette'
 import { aggregate, formatNumber, groupBy, keyOf, quantiles, toDate, toNumber } from './data'
-import { nameResolver } from './geo'
+import { featureCentroids, nameResolver } from './geo'
 
 const FONT = '"Outfit Variable", Outfit, system-ui, sans-serif'
 
@@ -17,7 +17,7 @@ function opts(viz) {
   const out = {}
   for (const key of type?.options || []) {
     const v = viz.options?.[key]
-    out[key] = v === undefined ? OPTION_DEFS[key].default : v
+    out[key] = v === undefined ? (type.defaults?.[key] ?? OPTION_DEFS[key].default) : v
   }
   return out
 }
@@ -150,6 +150,7 @@ export function buildFigure(viz, { width = 800, geo } = {}) {
   }
   if (type.measure && m.agg !== 'count' && !m.value) return empty('Choose a column to measure, or count rows.')
   const o = opts(viz)
+  setScheme(viz.options?.scheme)
   try {
     const builder = BUILDERS[type.id]
     const fig = builder({ viz, rows, m, o, width, geo })
@@ -160,6 +161,8 @@ export function buildFigure(viz, { width = 800, geo } = {}) {
     return fig
   } catch (err) {
     return empty(err.message || 'This chart could not be drawn with these columns.')
+  } finally {
+    setScheme('default')
   }
 }
 
@@ -195,6 +198,15 @@ const BUILDERS = {
   pointmap,
   flowmap,
   densitymap,
+  categorymap,
+  symbolmap,
+  dumbbell,
+  slope,
+  bump,
+  climate,
+  windrose,
+  profile,
+  rangeband,
   gauge,
   stat,
 }
@@ -208,7 +220,7 @@ function simpleBars({ viz, rows, m, o, width }, horizontal) {
   groups = groups.slice(0, o.topN || 20)
   if (horizontal) groups = groups.reverse()
   const cats = groups.map((g) => g.keys[0])
-  const colorOf = o.palette1 === 'category' ? colorAssigner(firstSeen(rows, m.category)) : () => SINGLE[o.palette1] || SINGLE.brand
+  const colorOf = o.palette1 === 'category' ? colorAssigner(firstSeen(rows, m.category)) : () => (o.palette1 && o.palette1 !== 'brand' && SINGLE[o.palette1]) || cat(0)
   const radius = horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]
   const data = groups.map((g) => ({
     value: g.value,
@@ -328,13 +340,13 @@ function lollipop({ rows, m, o, width }) {
       xAxis: valueAxis(o),
       yAxis: categoryAxis(cats, width, { axisLabel: { color: INK.secondary, width: width < 560 ? 90 : 160, overflow: 'truncate' } }),
       series: [
-        { type: 'bar', data: values, barWidth: 2, itemStyle: { color: SINGLE.brand }, tooltip: { show: false }, silent: true },
+        { type: 'bar', data: values, barWidth: 2, itemStyle: { color: cat(0) }, tooltip: { show: false }, silent: true },
         {
           type: 'scatter',
           name: measureLabel(m),
           data: values,
           symbolSize: 14,
-          itemStyle: { color: SINGLE.brand, borderColor: '#fff', borderWidth: 2 },
+          itemStyle: { color: cat(0), borderColor: '#fff', borderWidth: 2 },
           label: labelStyle(o, { position: 'right', distance: 8 }),
         },
       ],
@@ -353,7 +365,7 @@ function pyramid({ rows, m, o, width }) {
     name: s,
     stack: 'p',
     barCategoryGap: '12%',
-    itemStyle: { color: CATEGORICAL[i], borderRadius: i === 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] },
+    itemStyle: { color: cat(i), borderRadius: i === 0 ? [4, 0, 0, 4] : [0, 4, 4, 0] },
     label: labelStyle(o, { position: i === 0 ? 'left' : 'right', formatter: (p) => fmt(o)(Math.abs(p.value)) }),
     emphasis: { focus: 'series' },
     data: cats.map((c) => ({ value: i === 0 ? -get(c, s) : get(c, s), _filter: filterFor(m, { category: c, series: s }) })),
@@ -413,8 +425,8 @@ function waterfall({ rows, m, o: o0, width }) {
       yAxis: valueAxis(o),
       series: [
         { type: 'bar', stack: 'w', data: invisible, itemStyle: { color: 'transparent' }, emphasis: { disabled: true }, tooltip: { show: false }, silent: true },
-        { type: 'bar', stack: 'w', name: 'Increase', data: up, itemStyle: { color: CATEGORICAL[0], borderRadius: 2 }, label: labelStyle(o, { position: 'top' }) },
-        { type: 'bar', stack: 'w', name: 'Decrease', data: down, itemStyle: { color: CATEGORICAL[7], borderRadius: 2 }, label: labelStyle(o, { position: 'bottom', formatter: (p) => `-${fmt(o)(p.value)}` }) },
+        { type: 'bar', stack: 'w', name: 'Increase', data: up, itemStyle: { color: cat(0), borderRadius: 2 }, label: labelStyle(o, { position: 'top' }) },
+        { type: 'bar', stack: 'w', name: 'Decrease', data: down, itemStyle: { color: cat(7), borderRadius: 2 }, label: labelStyle(o, { position: 'bottom', formatter: (p) => `-${fmt(o)(p.value)}` }) },
         { type: 'bar', stack: 'w', name: 'Total', data: totals, itemStyle: { color: INK.primary, borderRadius: 2 }, label: labelStyle(o, { position: 'top' }) },
       ],
     },
@@ -583,7 +595,7 @@ function timeline({ rows, m, o, width }) {
   const showLabels = o.labels && events.length <= 40
   const data = events.map((e, i) => ({
     value: [perEvent ? i : lanes.indexOf(e.lane), e.start.getTime(), (e.end || e.start).getTime(), e.label],
-    itemStyle: { color: perEvent ? SINGLE.brand : colorOf(e.lane) },
+    itemStyle: { color: perEvent ? cat(0) : colorOf(e.lane) },
     _filter: { [m.label]: e.raw[m.label], [m.date]: e.raw[m.date] },
   }))
   const fmtDate = (t) => new Date(t).toISOString().slice(0, 10)
@@ -785,7 +797,7 @@ function hierarchy({ rows, m, o, width }, variant) {
     data = [...data.slice(0, 7), { name: 'Other', value: rest.reduce((a, d) => a + d.value, 0), children: rest }]
   }
   data.forEach((d, i) => {
-    d.itemStyle = { color: d.name === 'Other' && i === 7 ? OTHER : CATEGORICAL[i] }
+    d.itemStyle = { color: d.name === 'Other' && i === 7 ? OTHER : cat(i) }
   })
   const formatter = (p) => `<strong>${(p.treePathInfo || []).slice(1).map((t) => t.name).join(' / ') || p.name}</strong><br/>${fmt(o)(p.value)}`
   if (variant === 'treemap') {
@@ -857,7 +869,7 @@ function hierarchy({ rows, m, o, width }, variant) {
 
 function funnel({ rows, m, o, width }) {
   const groups = sortGroups(groupBy(rows, [m.category], m.value, m.agg), 'desc')
-  const ramp = RAMPS.blue.slice(2).reverse()
+  const steps = ramp('blue').slice(2).reverse()
   const max = groups[0]?.value || 1
   return {
     kind: 'echarts',
@@ -880,7 +892,7 @@ function funnel({ rows, m, o, width }) {
           data: groups.map((g, i) => ({
             name: g.keys[0],
             value: g.value,
-            itemStyle: { color: ramp[Math.min(i, ramp.length - 1)] },
+            itemStyle: { color: steps[Math.min(i, steps.length - 1)] },
             _filter: filterFor(m, { category: g.keys[0] }),
           })),
         },
@@ -925,7 +937,7 @@ function histogram({ rows, m, o, width }) {
             value: c,
             _range: [min + i * step, min + (i + 1) * step, m.value],
           })),
-          itemStyle: { color: SINGLE.brand, borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: cat(0), borderRadius: [3, 3, 0, 0] },
           label: labelStyle({ ...o, labels: o.labels && bins <= 20 && roomFor(width, bins, 24) }, { position: 'top', formatter: (p) => (p.value ? p.value : '') }),
         },
       ],
@@ -969,8 +981,8 @@ function boxplot({ rows, m, o, width }) {
       xAxis: categoryAxis(groups, width),
       yAxis: valueAxis(o, { scale: true }),
       series: [
-        { type: 'boxplot', name: m.value, data: boxes, itemStyle: { color: '#cce3fd', borderColor: SINGLE.brand, borderWidth: 2 }, boxWidth: [12, 48] },
-        { type: 'scatter', name: 'Outliers', data: outliers, symbolSize: 8, itemStyle: { color: CATEGORICAL[1], borderColor: '#fff', borderWidth: 1 } },
+        { type: 'boxplot', name: m.value, data: boxes, itemStyle: { color: '#cce3fd', borderColor: cat(0), borderWidth: 2 }, boxWidth: [12, 48] },
+        { type: 'scatter', name: 'Outliers', data: outliers, symbolSize: 8, itemStyle: { color: cat(1), borderColor: '#fff', borderWidth: 1 } },
       ],
     },
   }
@@ -1024,7 +1036,7 @@ function scatter({ rows, m, o, width }, bubble) {
         }
       })
       .filter(Boolean)
-    const color = n === 'Other' ? OTHER : CATEGORICAL[i]
+    const color = n === 'Other' ? OTHER : cat(i)
     return {
       type: 'scatter',
       name: n,
@@ -1084,7 +1096,7 @@ function visualMapFor(o, values, extra = {}) {
     min = 0
     max = 1
   }
-  if (o.palette === 'diverging') {
+  if (DIVERGING.has(o.palette)) {
     const abs = Math.max(Math.abs(min), Math.abs(max))
     min = -abs
     max = abs
@@ -1094,7 +1106,7 @@ function visualMapFor(o, values, extra = {}) {
     min,
     max: max === min ? min + 1 : max,
     calculable: true,
-    inRange: { color: RAMPS[o.palette] || RAMPS.blue },
+    inRange: { color: ramp(o.palette, o.reverse) },
     itemWidth: 12,
     itemHeight: 140,
     textStyle: { color: INK.secondary },
@@ -1146,7 +1158,7 @@ function parallel({ rows, m, o, width }) {
       series: names.map((n, i) => ({
         type: 'parallel',
         name: n,
-        lineStyle: { color: n === 'Other' ? OTHER : CATEGORICAL[i], width: 1.5, opacity: 0.55 },
+        lineStyle: { color: n === 'Other' ? OTHER : cat(i), width: 1.5, opacity: 0.55 },
         emphasis: { lineStyle: { width: 3, opacity: 1 } },
         data: rows
           .filter((r) => !m.color || (n === 'Other' ? !kept.includes(keyOf(r[m.color])) : keyOf(r[m.color]) === n))
@@ -1249,7 +1261,7 @@ function network({ rows, m, o, width }) {
             name,
             degree: d,
             symbolSize: 8 + Math.sqrt(d / maxDeg) * 26,
-            itemStyle: { color: d >= maxDeg * 0.5 ? CATEGORICAL[1] : SINGLE.brand, borderColor: '#fff', borderWidth: 1.5 },
+            itemStyle: { color: d >= maxDeg * 0.5 ? cat(1) : cat(0), borderColor: '#fff', borderWidth: 1.5 },
             label: { show: Boolean(o.labels) && d >= labelCut },
             _filter: { [m.source]: name },
           })),
@@ -1339,7 +1351,7 @@ function pointmap({ rows, m, o, width, geo }) {
     coordinateSystem: 'geo',
     name: n,
     symbolSize: m.size ? (v) => 6 + Math.sqrt(Math.abs(v[2]) / maxSize) * 34 : 10,
-    itemStyle: { color: n === 'Other' ? OTHER : CATEGORICAL[i], borderColor: '#fff', borderWidth: 1.5, opacity: m.size ? 0.8 : 0.95 },
+    itemStyle: { color: n === 'Other' ? OTHER : cat(i), borderColor: '#fff', borderWidth: 1.5, opacity: m.size ? 0.8 : 0.95 },
     emphasis: { focus: 'series', scale: 1.3 },
     label: { show: Boolean(o.labels && m.label), position: 'right', formatter: (p) => p.name, fontSize: 11, color: INK.primary, textBorderColor: '#fff', textBorderWidth: 2 },
     labelLayout: { hideOverlap: true },
@@ -1395,7 +1407,7 @@ function flowmap({ rows, m, o, width, geo }) {
       tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => (p.seriesType === 'lines' ? `${p.name ? `<strong>${p.name}</strong><br/>` : ''}${m.size ? fmt(o)(p.value) : ''}` : '') },
       geo: geoBase(o, geo, { top: 10, bottom: 10 }),
       series: [
-        { type: 'lines', coordinateSystem: 'geo', data, lineStyle: { color: SINGLE.brand, opacity: 0.6, curveness: 0.25 }, emphasis: { lineStyle: { opacity: 1, color: CATEGORICAL[1] } }, symbol: ['none', 'arrow'], symbolSize: 8 },
+        { type: 'lines', coordinateSystem: 'geo', data, lineStyle: { color: cat(0), opacity: 0.6, curveness: 0.25 }, emphasis: { lineStyle: { opacity: 1, color: cat(1) } }, symbol: ['none', 'arrow'], symbolSize: 8 },
         { type: 'scatter', coordinateSystem: 'geo', data: ends, symbolSize: 6, itemStyle: { color: INK.primary }, silent: true, tooltip: { show: false } },
       ],
     },
@@ -1420,8 +1432,603 @@ function densitymap({ rows, m, o, width, geo }) {
       ...base(o, { width }),
       tooltip: { show: false },
       geo: geoBase(o, geo, { top: 10, bottom: 10 }),
-      visualMap: { ...visualMapFor({ ...o, palette: 'orange' }, values, { left: 8, bottom: 8 }), show: false },
+      visualMap: { ...visualMapFor(o, values, { left: 8, bottom: 8 }), show: false },
       series: [{ type: 'heatmap', coordinateSystem: 'geo', data, pointSize: 10, blurSize: 18 }],
+    },
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Change between two times, and ranks
+
+// The two values of `field` to compare: the earliest and the latest.
+function twoKeys(viz, rows, field) {
+  let keys = firstSeen(rows, field)
+  if (isDateColumn(viz, field)) keys = keys.filter((k) => toDate(k)).sort((a, b) => toDate(a) - toDate(b))
+  else if (keys.every((k) => /^-?\d+(\.\d+)?$/.test(k))) keys.sort((a, b) => Number(a) - Number(b))
+  if (keys.length < 2) throw new Error(`"${field}" needs at least two different values, such as two years.`)
+  const notes = keys.length > 2 ? [`Comparing ${keys[0]} with ${keys[keys.length - 1]}; the ${keys.length - 2} values in between are left out.`] : []
+  return { a: keys[0], b: keys[keys.length - 1], notes }
+}
+
+function pairs(rows, m, a, b) {
+  const items = new Map()
+  for (const c of groupBy(rows, [m.category, m.series], m.value, m.agg)) {
+    if (c.keys[1] !== a && c.keys[1] !== b) continue
+    const it = items.get(c.keys[0]) || { name: c.keys[0], a: null, b: null }
+    it[c.keys[1] === a ? 'a' : 'b'] = c.value
+    items.set(c.keys[0], it)
+  }
+  return [...items.values()].filter((it) => it.a !== null && it.a !== undefined && it.b !== null && it.b !== undefined)
+}
+
+function dumbbell({ viz, rows, m, o, width }) {
+  const { a, b, notes } = twoKeys(viz, rows, m.series)
+  let list = pairs(rows, m, a, b)
+  if (o.sort === 'desc') list.sort((x, y) => y.b - x.b)
+  else if (o.sort === 'asc') list.sort((x, y) => x.b - y.b)
+  else if (o.sort === 'alpha') list.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }))
+  const total = list.length
+  list = list.slice(0, o.topN || 20).reverse()
+  const cats = list.map((it) => it.name)
+  const byName = new Map(list.map((it) => [it.name, it]))
+  const narrow = width < 560
+  const point = (key, color, extra = {}) => ({
+    type: 'scatter',
+    name: key === 'a' ? a : b,
+    data: list.map((it, i) => ({
+      value: [it[key], i],
+      label: { position: (key === 'b') === it.b >= it.a ? 'right' : 'left' },
+      _filter: filterFor(m, { category: it.name, series: key === 'a' ? a : b }),
+    })),
+    symbolSize: 14,
+    itemStyle: { color, borderColor: '#fff', borderWidth: 2 },
+    z: 3,
+    ...extra,
+  })
+  return {
+    kind: 'echarts',
+    height: Math.max(260, cats.length * 32 + 90),
+    notes: [...notes, ...(total > cats.length ? [`Showing ${cats.length} of ${total} items.`] : [])],
+    option: {
+      ...base(o, { legend: true, width }),
+      grid: { ...base(o, { legend: true, width }).grid, left: o.labels ? 20 : 8, right: o.labels ? 56 : 28 },
+      legend: { ...base(o, { legend: true, width }).legend, data: [a, b] },
+      tooltip: {
+        ...base(o).tooltip,
+        trigger: 'item',
+        formatter: (p) => {
+          const it = byName.get(cats[p.value[1]])
+          if (!it) return ''
+          const diff = it.b - it.a
+          return `<strong>${it.name}</strong><br/>${a}: ${fmt(o)(it.a)}<br/>${b}: ${fmt(o)(it.b)}<br/>Change: ${diff >= 0 ? '+' : ''}${fmt(o)(diff)}${it.a ? ` (${diff >= 0 ? '+' : ''}${((diff / Math.abs(it.a)) * 100).toFixed(1)}%)` : ''}`
+        },
+      },
+      xAxis: valueAxis(o, { scale: true }),
+      yAxis: categoryAxis(cats, width, { axisLabel: { color: INK.secondary, width: narrow ? 90 : 160, overflow: 'truncate' } }),
+      series: [
+        {
+          type: 'custom',
+          name: 'Change',
+          silent: true,
+          tooltip: { show: false },
+          z: 1,
+          encode: { x: [0, 1], y: 2 },
+          data: list.map((it, i) => [it.a, it.b, i]),
+          renderItem: (params, api) => {
+            const p1 = api.coord([api.value(0), api.value(2)])
+            const p2 = api.coord([api.value(1), api.value(2)])
+            return { type: 'line', shape: { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1] }, style: { stroke: INK.axis, lineWidth: 3 } }
+          },
+        },
+        point('a', cat(0), { label: labelStyle(o, { distance: 8, color: INK.secondary, formatter: (p) => fmt(o)(p.value[0]) }) }),
+        point('b', cat(1), { label: labelStyle(o, { distance: 8, formatter: (p) => fmt(o)(p.value[0]) }) }),
+      ],
+    },
+  }
+}
+
+function slope({ viz, rows, m, o, width }) {
+  const { a, b, notes } = twoKeys(viz, rows, m.series)
+  let list = pairs(rows, m, a, b).sort((x, y) => y.b - x.b)
+  const total = list.length
+  list = list.slice(0, 12)
+  const colorOf = colorAssigner(list.map((it) => it.name))
+  const narrow = width < 560
+  const series = list.map((it) => {
+    const color = colorOf(it.name)
+    return {
+      type: 'line',
+      name: it.name,
+      data: [
+        { value: it.a, label: { position: 'left', formatter: () => (narrow ? fmt(o)(it.a) : `${it.name}  ${fmt(o)(it.a)}`) }, _filter: filterFor(m, { category: it.name, series: a }) },
+        { value: it.b, label: { position: 'right', formatter: () => (narrow ? fmt(o)(it.b) : `${fmt(o)(it.b)}  ${it.name}`) }, _filter: filterFor(m, { category: it.name, series: b }) },
+      ],
+      symbol: 'circle',
+      symbolSize: 9,
+      lineStyle: { width: 2.5, color },
+      itemStyle: { color, borderColor: '#fff', borderWidth: 2 },
+      label: { show: Boolean(o.labels), color: INK.primary, fontSize: 12 },
+      labelLayout: { hideOverlap: true },
+      emphasis: { focus: 'series' },
+    }
+  })
+  const side = narrow ? 56 : 150
+  return {
+    kind: 'echarts',
+    height: Math.max(340, list.length * 26 + 120),
+    notes: [...notes, ...(total > list.length ? [`Showing the ${list.length} largest of ${total} items.`] : [])],
+    option: {
+      ...base(o, { legend: narrow, width }),
+      grid: { left: side, right: side, top: 30, bottom: narrow ? 56 : 24, containLabel: false },
+      tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => `<strong>${p.seriesName}</strong><br/>${p.name}: ${fmt(o)(p.value)}` },
+      xAxis: { type: 'category', data: [a, b], boundaryGap: false, position: 'top', axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: INK.primary, fontWeight: 600, fontSize: 13 }, splitLine: { show: true, lineStyle: { color: INK.axis } } },
+      yAxis: { type: 'value', scale: true, show: false },
+      series,
+    },
+  }
+}
+
+function bump({ viz, rows, m, o, width }) {
+  const dateAxis = isDateColumn(viz, m.category)
+  let xs = firstSeen(rows, m.category)
+  if (dateAxis) xs = xs.filter((x) => toDate(x)).sort((p, q) => toDate(p) - toDate(q))
+  else if (xs.every((k) => /^-?\d+(\.\d+)?$/.test(k))) xs.sort((p, q) => Number(p) - Number(q))
+  const byX = new Map(xs.map((x) => [x, []]))
+  for (const c of groupBy(rows, [m.category, m.series], m.value, m.agg)) byX.get(c.keys[0])?.push(c)
+  const rank = new Map()
+  let n = 1
+  for (const x of xs) {
+    const list = byX.get(x).sort((p, q) => (q.value ?? -Infinity) - (p.value ?? -Infinity))
+    list.forEach((c, i) => {
+      if (!rank.has(c.keys[1])) rank.set(c.keys[1], new Map())
+      rank.get(c.keys[1]).set(x, { r: i + 1, v: c.value })
+      n = Math.max(n, i + 1)
+    })
+  }
+  const last = xs[xs.length - 1]
+  const items = [...rank.keys()]
+  const shown = items.sort((p, q) => (rank.get(p).get(last)?.r ?? 1e9) - (rank.get(q).get(last)?.r ?? 1e9)).slice(0, 8)
+  const colorOf = colorAssigner(shown)
+  const narrow = width < 560
+  return {
+    kind: 'echarts',
+    height: Math.max(320, Math.min(n, 12) * 34 + 90),
+    notes: items.length > shown.length ? [`Showing the ${shown.length} items ranked highest in ${last}.`] : [],
+    option: {
+      ...base(o, { legend: narrow, width }),
+      grid: { left: 8, right: narrow ? 16 : 120, top: 20, bottom: narrow ? 56 : 16, containLabel: true },
+      tooltip: {
+        ...base(o).tooltip,
+        trigger: 'item',
+        formatter: (p) => `<strong>${p.seriesName}</strong><br/>${xs[p.dataIndex]}: rank ${p.value}<br/>${measureLabel(m)}: ${fmt(o)(p.data.raw)}`,
+      },
+      xAxis: { ...categoryAxis(xs, width), boundaryGap: false },
+      yAxis: { type: 'value', inverse: true, min: 1, max: n, interval: 1, axisLabel: { color: INK.secondary, formatter: (v) => `#${v}` }, splitLine: { show: false }, axisLine: { show: false }, axisTick: { show: false } },
+      series: shown.map((name) => {
+        const color = colorOf(name)
+        return {
+          type: 'line',
+          name,
+          smooth: 0.3,
+          connectNulls: false,
+          data: xs.map((x) => {
+            const d = rank.get(name).get(x)
+            return d ? { value: d.r, raw: d.v, _filter: filterFor(m, { category: x, series: name }) } : { value: null }
+          }),
+          symbol: 'circle',
+          symbolSize: 12,
+          lineStyle: { width: 3, color },
+          itemStyle: { color, borderColor: '#fff', borderWidth: 2 },
+          label: { show: Boolean(o.labels) && roomFor(width, xs.length, 34), formatter: (p) => p.value, color: '#fff', fontSize: 9, position: 'inside' },
+          endLabel: { show: !narrow, formatter: '{a}', color: INK.primary, fontSize: 12, distance: 8 },
+          emphasis: { focus: 'series' },
+        }
+      }),
+    },
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Climate and terrain
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function monthIndex(v) {
+  const s = String(v ?? '').trim().toLowerCase()
+  if (/^\d{1,2}$/.test(s)) {
+    const n = Number(s)
+    return n >= 1 && n <= 12 ? n - 1 : -1
+  }
+  const i = MONTHS.indexOf(s.slice(0, 3))
+  if (i >= 0 && /^[a-z]/.test(s)) return i
+  return -1
+}
+
+const RAIN = '#2f7fd8'
+const TEMP = '#d1343a'
+
+function climate({ rows, m, o, width }) {
+  const rain = new Map(groupBy(rows, [m.category], m.rain, 'mean').map((g) => [g.keys[0], g.value]))
+  const temp = new Map(groupBy(rows, [m.category], m.temp, 'mean').map((g) => [g.keys[0], g.value]))
+  let xs = [...new Set([...rain.keys(), ...temp.keys()])]
+  const months = xs.length > 0 && xs.every((x) => monthIndex(x) >= 0)
+  if (months) xs.sort((p, q) => monthIndex(p) - monthIndex(q))
+  const labels = months ? xs.map((x) => MONTH_LABELS[monthIndex(x)]) : xs
+  const rainVals = xs.map((x) => rain.get(x) ?? null)
+  const tempVals = xs.map((x) => temp.get(x) ?? null)
+  const known = (list) => list.filter((v) => v !== null && v !== undefined)
+  const totalRain = known(rainVals).reduce((p, v) => p + v, 0)
+  const temps = known(tempVals)
+  const meanTemp = temps.length ? temps.reduce((p, v) => p + v, 0) / temps.length : null
+  const narrow = width < 560
+  const showLabels = Boolean(o.labels) && roomFor(width, xs.length, 34)
+  const axisName = (name) => ({ name, nameLocation: 'end', nameGap: 10, nameTextStyle: { color: INK.secondary, align: 'left', fontSize: 12 } })
+  return {
+    kind: 'echarts',
+    height: narrow ? 460 : 520,
+    notes: months && xs.length === 12 && meanTemp !== null ? [`Year total: ${fmt(o)(totalRain)} mm of rain. Average temperature: ${meanTemp.toFixed(1)} °C.`] : [],
+    option: {
+      ...base(o, { width }),
+      axisPointer: { link: [{ xAxisIndex: 'all' }] },
+      tooltip: {
+        ...base(o).tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: (params) => {
+          const i = params[0]?.dataIndex
+          if (i === undefined) return ''
+          const r = rainVals[i]
+          const t = tempVals[i]
+          return `<strong>${labels[i]}</strong><br/>Rainfall: ${r === null ? 'no data' : `${fmt(o)(r)} mm`}<br/>Temperature: ${t === null ? 'no data' : `${t.toFixed(1)} °C`}`
+        },
+      },
+      grid: [
+        { left: 8, right: narrow ? 12 : 24, top: 34, height: '46%', containLabel: true },
+        { left: 8, right: narrow ? 12 : 24, top: '66%', bottom: 12, containLabel: true },
+      ],
+      xAxis: [
+        { ...categoryAxis(labels, width), gridIndex: 0, axisLabel: { show: false } },
+        { ...categoryAxis(labels, width), gridIndex: 1 },
+      ],
+      yAxis: [
+        valueAxis(o, { gridIndex: 0, ...axisName('Rainfall (mm)') }),
+        valueAxis({ ...o, fullNumbers: true }, { gridIndex: 1, scale: true, ...axisName('Temperature (°C)'), axisLabel: { color: INK.secondary, formatter: (v) => `${v}°` } }),
+      ],
+      series: [
+        {
+          type: 'bar',
+          name: 'Rainfall',
+          xAxisIndex: 0,
+          yAxisIndex: 0,
+          data: rainVals,
+          barMaxWidth: 34,
+          itemStyle: { color: RAIN, borderRadius: [4, 4, 0, 0] },
+          label: { show: showLabels, position: 'top', color: INK.primary, fontSize: 11, formatter: (p) => fmt(o)(p.value) },
+        },
+        {
+          type: 'line',
+          name: 'Temperature',
+          xAxisIndex: 1,
+          yAxisIndex: 1,
+          data: tempVals,
+          smooth: true,
+          symbol: 'circle',
+          symbolSize: 8,
+          lineStyle: { width: 2.5, color: TEMP },
+          itemStyle: { color: TEMP, borderColor: '#fff', borderWidth: 2 },
+          label: { show: showLabels, position: 'top', color: INK.primary, fontSize: 11, formatter: (p) => (p.value === null ? '' : `${Number(p.value).toFixed(1)}°`) },
+        },
+      ],
+    },
+  }
+}
+
+const DIRS16 = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW']
+
+function dirIndex(v) {
+  const n = toNumber(v)
+  if (n !== null) return Math.round((((n % 360) + 360) % 360) / 22.5) % 16
+  const s = String(v ?? '')
+    .toUpperCase()
+    .replace(/NORTH/g, 'N')
+    .replace(/SOUTH/g, 'S')
+    .replace(/EAST/g, 'E')
+    .replace(/WEST/g, 'W')
+    .replace(/[^NSEW]/g, '')
+  return DIRS16.indexOf(s)
+}
+
+function leadingNumber(s) {
+  const match = String(s).match(/-?\d+(\.\d+)?/)
+  return match ? Number(match[0]) : null
+}
+
+function windrose({ rows, m, o, width }) {
+  let skipped = 0
+  const prepared = []
+  for (const r of rows) {
+    const d = dirIndex(r[m.category])
+    if (d < 0) {
+      skipped += 1
+      continue
+    }
+    prepared.push({ ...r, __dir: d })
+  }
+  if (!prepared.length) throw new Error('No directions recognised. Use N, NE, E ... or degrees from 0 to 360.')
+  const eight = prepared.every((r) => r.__dir % 2 === 0)
+  const sectors = eight ? DIRS16.filter((_, i) => i % 2 === 0) : DIRS16
+  const toSector = (d) => (eight ? d / 2 : d)
+  let bands = m.series ? firstSeen(prepared, m.series) : ['All']
+  if (bands.every((b) => leadingNumber(b) !== null)) bands = [...bands].sort((p, q) => leadingNumber(p) - leadingNumber(q))
+  const cells = groupBy(prepared, m.series ? ['__dir', m.series] : ['__dir'], m.value, m.agg)
+  const grid = new Map(bands.map((b) => [b, new Array(sectors.length).fill(0)]))
+  let total = 0
+  for (const c of cells) {
+    const b = m.series ? c.keys[1] : 'All'
+    grid.get(b)[toSector(Number(c.keys[0]))] += c.value || 0
+    total += c.value || 0
+  }
+  const steps = ramp(o.palette, o.reverse)
+  const pick = (i) => (bands.length === 1 ? steps[4] : steps[Math.round(1 + (i * (steps.length - 2)) / Math.max(1, bands.length - 1))])
+  const narrow = width < 560
+  const legend = bands.length > 1
+  return {
+    kind: 'echarts',
+    height: narrow ? 400 : 500,
+    notes: skipped ? [`${skipped} row${skipped > 1 ? 's have' : ' has'} a direction that was not recognised.`] : [],
+    option: {
+      ...base(o, { legend, width }),
+      tooltip: {
+        ...base(o).tooltip,
+        trigger: 'item',
+        formatter: (p) => `<strong>From ${sectors[p.dataIndex]}</strong>${legend ? `<br/>${p.seriesName}` : ''}<br/>${fmt(o)(p.value)}${total ? ` (${((p.value / total) * 100).toFixed(1)}% of all)` : ''}`,
+      },
+      polar: { radius: ['5%', narrow ? '66%' : '72%'], center: ['50%', legend ? '46%' : '50%'] },
+      angleAxis: {
+        type: 'category',
+        data: sectors,
+        startAngle: 90 + 180 / sectors.length,
+        axisLine: { lineStyle: { color: INK.axis } },
+        axisTick: { show: false },
+        axisLabel: { color: INK.primary, fontWeight: 600, fontSize: narrow ? 10 : 12 },
+        splitLine: { show: true, lineStyle: { color: INK.grid } },
+      },
+      radiusAxis: { type: 'value', axisLabel: { color: INK.secondary, formatter: fmt(o), fontSize: 10 }, axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: INK.grid, type: 'dashed' } } },
+      series: bands.map((b, i) => ({
+        type: 'bar',
+        coordinateSystem: 'polar',
+        stack: 'wind',
+        name: b,
+        data: grid.get(b),
+        itemStyle: { color: pick(i), borderColor: '#fff', borderWidth: 1 },
+        emphasis: { focus: 'series' },
+      })),
+    },
+  }
+}
+
+const EARTH_LINE = '#6b4f2a'
+
+function profile({ rows, m, o, width }) {
+  const pts = rows
+    .map((r) => ({ x: toNumber(r[m.x]), y: toNumber(r[m.y]), name: m.label ? String(r[m.label] ?? '').trim() : '' }))
+    .filter((p) => p.x !== null && p.y !== null)
+    .sort((p, q) => p.x - q.x)
+  if (!pts.length) throw new Error('No rows have both a distance and an elevation.')
+  const ys = pts.map((p) => p.y)
+  const lo = Math.min(...ys)
+  const hi = Math.max(...ys)
+  const pad = (hi - lo || Math.abs(hi) || 1) * 0.12
+  const named = pts.filter((p) => p.name)
+  const zoom = o.zoom
+  const highest = pts.reduce((p, q) => (q.y > p.y ? q : p))
+  return {
+    kind: 'echarts',
+    height: width < 560 ? 320 : 400,
+    notes: [`Highest point: ${fmt(o)(highest.y)} at ${fmt(o)(highest.x)}. Lowest: ${fmt(o)(lo)}. Climb from start to end: ${fmt(o)(pts[pts.length - 1].y - pts[0].y)}.`],
+    option: {
+      ...base(o, { width }),
+      grid: { ...base(o, { width }).grid, top: 36, bottom: zoom ? 70 : 36 },
+      tooltip: {
+        ...base(o).tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'line', lineStyle: { color: INK.secondary, type: 'dashed' } },
+        formatter: (params) => {
+          const p = params[0]
+          if (!p) return ''
+          const [x, y] = p.value
+          const place = pts.find((q) => q.x === x && q.name)
+          return `${place ? `<strong>${place.name}</strong><br/>` : ''}${m.x}: ${fmt(o)(x)}<br/>${m.y}: ${fmt(o)(y)}`
+        },
+      },
+      xAxis: { type: 'value', min: 'dataMin', max: 'dataMax', name: m.x, nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: INK.secondary }, axisLabel: { color: INK.secondary, formatter: fmt(o) }, axisLine: { lineStyle: { color: INK.axis } }, splitLine: { show: false } },
+      yAxis: valueAxis(o, { min: Math.floor(lo - pad), max: Math.ceil(hi + pad), name: m.y, nameTextStyle: { color: INK.secondary, align: 'left' } }),
+      dataZoom: zoom ? [{ type: 'inside' }, { type: 'slider', height: 22, bottom: 6, borderColor: INK.grid }] : undefined,
+      series: [
+        {
+          type: 'line',
+          name: m.y,
+          data: pts.map((p) => [p.x, p.y]),
+          showSymbol: false,
+          lineStyle: { width: 2, color: EARTH_LINE },
+          areaStyle: {
+            color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(169,120,74,0.55)' }, { offset: 1, color: 'rgba(156,197,107,0.18)' }] },
+          },
+        },
+        {
+          type: 'scatter',
+          name: 'Places',
+          data: named.map((p) => ({ value: [p.x, p.y], name: p.name })),
+          symbolSize: 9,
+          itemStyle: { color: '#fff', borderColor: EARTH_LINE, borderWidth: 2 },
+          label: { show: true, position: 'top', distance: 8, formatter: (p) => p.name, color: INK.primary, fontSize: 11, textBorderColor: '#fff', textBorderWidth: 2 },
+          labelLayout: { hideOverlap: true },
+          tooltip: { show: false },
+          z: 3,
+        },
+      ],
+    },
+  }
+}
+
+function rangeband({ viz, rows, m, o, width }) {
+  const dateAxis = isDateColumn(viz, m.category)
+  const avg = (field) => new Map(groupBy(rows, [m.category], field, 'mean').map((g) => [g.keys[0], g.value]))
+  const L = avg(m.low)
+  const H = avg(m.high)
+  const M = m.mid ? avg(m.mid) : null
+  let xs = firstSeen(rows, m.category)
+  if (dateAxis) xs = xs.filter((x) => toDate(x)).sort((p, q) => toDate(p) - toDate(q))
+  xs = xs.filter((x) => L.get(x) !== null && L.get(x) !== undefined && H.get(x) !== null && H.get(x) !== undefined)
+  if (!xs.length) throw new Error('No rows have both a lowest and a highest value.')
+  const pt = (x, v) => (dateAxis ? [toDate(x).getTime(), v] : v)
+  const band = cat(0)
+  const zoom = o.zoom || xs.length > 120
+  const helper = { symbol: 'none', smooth: Boolean(o.smooth), lineStyle: { opacity: 0 }, stack: 'band', stackStrategy: 'all', silent: true, tooltip: { show: false } }
+  const edge = (name, map, opacity) => ({ type: 'line', name, data: xs.map((x) => pt(x, map.get(x))), symbol: 'none', smooth: Boolean(o.smooth), lineStyle: { width: 1.5, color: band, opacity }, itemStyle: { color: band } })
+  const names = [m.high, m.low, ...(m.mid ? [m.mid] : [])]
+  return {
+    kind: 'echarts',
+    option: {
+      ...base(o, { legend: true, width }),
+      legend: { ...base(o, { legend: true, width }).legend, data: names },
+      grid: { ...base(o, { legend: true, width }).grid, bottom: 44 + (zoom ? 40 : 0) },
+      tooltip: {
+        ...base(o).tooltip,
+        trigger: 'axis',
+        axisPointer: { type: 'line', lineStyle: { color: INK.secondary, type: 'dashed' } },
+        formatter: (params) => {
+          const i = params[0]?.dataIndex
+          if (i === undefined) return ''
+          const x = xs[i]
+          return `<strong>${dateAxis ? toDate(x).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : x}</strong><br/>${m.high}: ${fmt(o)(H.get(x))}${M ? `<br/>${m.mid}: ${fmt(o)(M.get(x))}` : ''}<br/>${m.low}: ${fmt(o)(L.get(x))}`
+        },
+      },
+      xAxis: dateAxis
+        ? { type: 'time', axisLabel: { color: INK.secondary, hideOverlap: true }, axisLine: { lineStyle: { color: INK.axis } }, splitLine: { show: false } }
+        : { ...categoryAxis(xs, width), boundaryGap: false },
+      yAxis: valueAxis(o, { scale: true }),
+      dataZoom: zoom ? [{ type: 'inside' }, { type: 'slider', height: 22, bottom: 36, borderColor: INK.grid }] : undefined,
+      series: [
+        { ...helper, type: 'line', id: '_base', data: xs.map((x) => pt(x, L.get(x))) },
+        { ...helper, type: 'line', id: '_range', data: xs.map((x) => pt(x, H.get(x) - L.get(x))), areaStyle: { color: band, opacity: 0.22 } },
+        edge(m.high, H, 1),
+        edge(m.low, L, 0.7),
+        ...(M
+          ? [{ type: 'line', name: m.mid, data: xs.map((x) => pt(x, M.get(x))), symbol: 'none', smooth: Boolean(o.smooth), lineStyle: { width: 2.5, color: cat(1) }, itemStyle: { color: cat(1) } }]
+          : []),
+      ],
+    },
+  }
+}
+
+// ---------------------------------------------------------------------------
+// More maps
+
+function geoNameField(o) {
+  return o.mapBase === 'custom' ? o.geoNameField || 'name' : 'name'
+}
+
+function categorymap({ rows, m, o, width, geo }) {
+  requireGeo(geo)
+  const resolve = nameResolver(geo.json, geoNameField(o))
+  const classes = firstSeen(rows, m.series)
+  const kept = classes.slice(0, classes.length > 8 ? 7 : 8)
+  const counts = new Map()
+  const unmatched = new Set()
+  for (const r of rows) {
+    const name = resolve(r[m.region])
+    if (!name) {
+      unmatched.add(keyOf(r[m.region]))
+      continue
+    }
+    let c = keyOf(r[m.series])
+    if (!kept.includes(c)) c = 'Other'
+    if (!counts.has(name)) counts.set(name, new Map())
+    const mp = counts.get(name)
+    mp.set(c, (mp.get(c) || 0) + 1)
+  }
+  const data = [...counts.entries()].map(([name, mp]) => {
+    const [cls] = [...mp.entries()].sort((p, q) => q[1] - p[1])[0]
+    return { name, value: cls === 'Other' ? kept.length : kept.indexOf(cls), cls }
+  })
+  const pieces = kept.map((c, i) => ({ value: i, label: c, color: cat(i) }))
+  if (data.some((d) => d.cls === 'Other')) pieces.push({ value: kept.length, label: 'Other', color: OTHER })
+  const narrow = width < 560
+  const miss = [...unmatched]
+  return {
+    kind: 'echarts',
+    height: narrow ? 460 : 560,
+    notes: miss.length ? [`${miss.length} name${miss.length > 1 ? 's' : ''} not recognised on this map: ${miss.slice(0, 6).join(', ')}${miss.length > 6 ? ', …' : ''}.`] : [],
+    option: {
+      ...base(o, { width }),
+      tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => `<strong>${p.name}</strong><br/>${p.data?.cls ? `${m.series}: ${p.data.cls}` : 'No data'}` },
+      visualMap: {
+        type: 'piecewise',
+        pieces,
+        orient: 'vertical',
+        left: 8,
+        bottom: 8,
+        itemWidth: 14,
+        itemHeight: 14,
+        itemGap: narrow ? 8 : 10,
+        textStyle: { color: INK.primary, fontSize: 12 },
+      },
+      series: [
+        {
+          type: 'map',
+          ...geoBase(o, geo, narrow ? { top: 8, bottom: 16 + pieces.length * 20 } : {}),
+          data,
+          label: { show: Boolean(o.labels) && data.length <= 30, formatter: (p) => (p.data?.cls ? p.name : ''), fontSize: 10, color: INK.primary, textBorderColor: '#fff', textBorderWidth: 2 },
+          labelLayout: { hideOverlap: true },
+        },
+      ],
+    },
+  }
+}
+
+function symbolmap({ rows, m, o, width, geo }) {
+  requireGeo(geo)
+  const field = geoNameField(o)
+  const resolve = nameResolver(geo.json, field)
+  const centres = featureCentroids(geo.json, field)
+  const merged = new Map()
+  const unmatched = []
+  for (const g of groupBy(rows, [m.region], m.value, m.agg)) {
+    const name = resolve(g.keys[0])
+    if (!name || !centres.has(name)) {
+      unmatched.push(g.keys[0])
+      continue
+    }
+    merged.set(name, (merged.get(name) || 0) + (g.value || 0))
+  }
+  const data = [...merged.entries()]
+    .map(([name, v]) => ({ name, value: [...centres.get(name), v] }))
+    .sort((p, q) => Math.abs(q.value[2]) - Math.abs(p.value[2]))
+  const max = Math.max(1, ...data.map((d) => Math.abs(d.value[2])))
+  const narrow = width < 560
+  return {
+    kind: 'echarts',
+    height: narrow ? 420 : 560,
+    notes: unmatched.length ? [`${unmatched.length} value${unmatched.length > 1 ? 's' : ''} not recognised on this map: ${unmatched.slice(0, 6).join(', ')}${unmatched.length > 6 ? ', …' : ''}.`] : [],
+    option: {
+      ...base(o, { width }),
+      tooltip: { ...base(o).tooltip, trigger: 'item', formatter: (p) => (p.seriesType === 'scatter' ? `<strong>${p.name}</strong><br/>${measureLabel(m)}: ${fmt(o)(p.value[2])}` : p.name) },
+      geo: geoBase(o, geo, { top: 10, bottom: 10 }),
+      series: [
+        {
+          type: 'scatter',
+          coordinateSystem: 'geo',
+          data,
+          symbolSize: (v) => 6 + Math.sqrt(Math.abs(v[2]) / max) * (narrow ? 32 : 48),
+          itemStyle: { color: (p) => (p.value[2] < 0 ? cat(1) : cat(0)), opacity: 0.78, borderColor: '#fff', borderWidth: 1.5 },
+          emphasis: { scale: 1.15, itemStyle: { opacity: 1 } },
+          label: { show: Boolean(o.labels) && data.length <= 25, position: 'right', formatter: (p) => `${p.name} ${fmt(o)(p.value[2])}`, fontSize: 10, color: INK.primary, textBorderColor: '#fff', textBorderWidth: 2 },
+          labelLayout: { hideOverlap: true },
+        },
+      ],
     },
   }
 }
@@ -1454,7 +2061,7 @@ function gauge({ rows, m, o, width }) {
           max,
           startAngle: 210,
           endAngle: -30,
-          progress: { show: true, width: 18, roundCap: true, itemStyle: { color: SINGLE.brand } },
+          progress: { show: true, width: 18, roundCap: true, itemStyle: { color: cat(0) } },
           axisLine: { lineStyle: { width: 18, color: [[1, '#e6ebf3']] }, roundCap: true },
           pointer: { show: false },
           axisTick: { show: false },

@@ -10,10 +10,12 @@ import {
   Table as TableIcon,
   Trash,
   X,
+  CaretDown,
 } from '@phosphor-icons/react'
 import ChartTypePicker from '../../components/viz/ChartTypePicker'
 import VizChart from '../../components/viz/VizChart'
 import { CHART_TYPE_MAP, EMPTY_VISUALIZATION, OPTION_DEFS, defaultOptions, guessMapping } from '../../lib/viz/catalog'
+import { RAMPS, RAMP_GROUPS, SCHEMES } from '../../lib/viz/palette'
 import { AGGREGATES, fromGrid, parseAny, toNumber } from '../../lib/viz/data'
 import { propertyNames } from '../../lib/viz/geo'
 import {
@@ -646,9 +648,7 @@ function ChartTab({ viz, type, update, setChartType, goToData }) {
             <VizChart viz={preview} />
           </div>
           {viz.notes && <p className="mt-3 text-sm text-muted">{viz.notes}</p>}
-          <p className="mt-3 border-t border-line pt-2 text-xs text-muted-2">
-            {viz.data.rows.length} rows{viz.source ? `. Source: ${viz.source}` : ''}
-          </p>
+          {viz.source && <p className="mt-3 border-t border-line pt-2 text-xs text-muted-2">Source: {viz.source}</p>}
         </div>
 
         <aside className="rounded-xl border border-line bg-surface-2 p-4">
@@ -673,7 +673,7 @@ function ChartTab({ viz, type, update, setChartType, goToData }) {
               <p className="mt-6 border-b border-line pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-2">Refine</p>
               <div className="mt-3 space-y-3">
                 {type.options.map((key) => (
-                  <OptionControl key={key} id={key} def={OPTION_DEFS[key]} value={viz.options[key] ?? OPTION_DEFS[key].default} onChange={(v) => setOption(key, v)} />
+                  <OptionControl key={key} id={key} def={OPTION_DEFS[key]} value={viz.options[key] ?? type.defaults?.[key] ?? OPTION_DEFS[key].default} onChange={(v) => setOption(key, v)} />
                 ))}
                 {type.options.includes('mapBase') && (viz.options.mapBase || 'africa') === 'custom' && (
                   <CustomBoundaries options={viz.options} update={(patch) => update({ options: { ...viz.options, ...patch } })} />
@@ -688,6 +688,14 @@ function ChartTab({ viz, type, update, setChartType, goToData }) {
 }
 
 function OptionControl({ id, def, value, onChange }) {
+  if (def.kind === 'ramp') {
+    const groups = RAMP_GROUPS.map((g) => ({ label: g.label, items: g.items.map(([v, label]) => ({ value: v, label, colors: RAMPS[v], gradient: true })) }))
+    return <SwatchPicker label={def.label} value={value} onChange={onChange} groups={groups} />
+  }
+  if (def.kind === 'scheme') {
+    const groups = [{ label: '', items: Object.entries(SCHEMES).map(([v, s]) => ({ value: v, label: s.label, colors: s.colors })) }]
+    return <SwatchPicker label={def.label} value={value} onChange={onChange} groups={groups} />
+  }
   if (def.kind === 'bool') {
     return (
       <label className="flex items-start gap-2 text-sm text-paper">
@@ -739,6 +747,69 @@ function OptionControl({ id, def, value, onChange }) {
       <span className="text-sm text-paper">{def.label}</span>
       <input value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} mt-1`} />
     </label>
+  )
+}
+
+function Swatch({ colors, gradient }) {
+  return gradient ? (
+    <span className="block h-4 w-full rounded" style={{ background: `linear-gradient(90deg, ${colors.join(', ')})` }} />
+  ) : (
+    <span className="flex h-4 w-full overflow-hidden rounded">
+      {colors.map((c) => (
+        <span key={c} className="h-full flex-1" style={{ background: c }} />
+      ))}
+    </span>
+  )
+}
+
+// A dropdown of colour scales or colour sets, each shown as a strip.
+function SwatchPicker({ label, value, onChange, groups }) {
+  const [open, setOpen] = useState(false)
+  const all = groups.flatMap((g) => g.items)
+  const current = all.find((i) => i.value === value) || all[0]
+  return (
+    <div>
+      <span className="text-sm text-paper">{label}</span>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="mt-1 flex w-full items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-left text-sm text-paper hover:border-brand"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block truncate">{current.label}</span>
+          <span className="mt-1 block">
+            <Swatch colors={current.colors} gradient={current.gradient} />
+          </span>
+        </span>
+        <CaretDown size={14} className={`shrink-0 text-muted ${open ? 'rotate-180' : ''}`} />
+      </button>
+      {open && (
+        <div className="mt-1 max-h-80 overflow-y-auto rounded-lg border border-line bg-white p-2 shadow-[0_12px_32px_rgba(6,39,95,0.12)]" role="listbox" aria-label={label}>
+          {groups.map((g) => (
+            <div key={g.label || 'all'} className="mb-2 last:mb-0">
+              {g.label && <p className="px-1 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wider text-muted-2">{g.label}</p>}
+              {g.items.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  role="option"
+                  aria-selected={item.value === current.value}
+                  onClick={() => {
+                    onChange(item.value)
+                    setOpen(false)
+                  }}
+                  className={`block w-full rounded-md px-2 py-1.5 text-left text-xs text-paper hover:bg-surface-2 ${item.value === current.value ? 'bg-brand/10 ring-1 ring-brand/40' : ''}`}
+                >
+                  <span className="block pb-1">{item.label}</span>
+                  <Swatch colors={item.colors} gradient={item.gradient} />
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
