@@ -4,6 +4,7 @@ import LensMark from './LensMark'
 import SocialLinks from './SocialLinks'
 import { usePartnersData, useSiteCopy } from '../lib/content'
 import { CONTACT_EMAIL, LOCATION } from '../data/site'
+import SmartImage from './SmartImage'
 
 const DEFAULT_FOOTER_INTRO =
   'A youth led association of geography and geospatial science students at Makerere University, using maps, satellite data and field research to understand a changing Africa.'
@@ -121,7 +122,7 @@ export default function Footer() {
                   title={partner.name}
                   className="flex h-16 w-36 items-center justify-center overflow-hidden rounded-md bg-white p-3"
                 >
-                  <img src={partner.logoUrl} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  <SmartImage src={partner.logoUrl} sizes="160px" max={320} className="h-full w-full object-contain" />
                 </a>
               ))}
             </div>

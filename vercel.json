@@ -34,8 +34,32 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/).*)",
+      "source": "/((?!assets/|_vercel/).*)",
       "destination": "/index.html"
     }
-  ]
+  ],
+  "images": {
+    "sizes": [
+      320,
+      640,
+      960,
+      1280,
+      1920,
+      2560
+    ],
+    "qualities": [
+      75
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "bpilmoiyyylztftekuzm.supabase.co",
+        "pathname": "^/storage/v1/object/public/.*$"
+      }
+    ]
+  }
 }

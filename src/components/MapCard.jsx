@@ -1,5 +1,6 @@
 import { ArrowSquareOut, DownloadSimple, FileArchive, FilePdf, Image as ImageIcon, MapTrifold } from '@phosphor-icons/react'
 import { MAP_CATEGORIES } from '../data/maps'
+import SmartImage from './SmartImage'
 
 function categoryLabel(id) {
   return MAP_CATEGORIES.find((c) => c.id === id)?.label ?? id
@@ -47,10 +48,11 @@ function MapPreview({ map }) {
   if (map.category === 'image') {
     return (
       <a href={map.fileUrl} target="_blank" rel="noreferrer" className="block aspect-[4/3] overflow-hidden bg-surface-2">
-        <img
+        <SmartImage
           src={map.fileUrl}
           alt={map.title}
-          loading="lazy"
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          max={1280}
           className="h-full w-full object-cover"
         />
       </a>

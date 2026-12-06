@@ -1,4 +1,5 @@
 import { ArrowSquareOut, Link as LinkIcon } from '@phosphor-icons/react'
+import SmartImage from './SmartImage'
 
 export default function ResourceCard({ resource }) {
   return (
@@ -11,7 +12,7 @@ export default function ResourceCard({ resource }) {
       <div className="flex items-center gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white">
           {resource.iconUrl ? (
-            <img src={resource.iconUrl} alt="" loading="lazy" className="h-full w-full object-contain p-1" />
+            <SmartImage src={resource.iconUrl} sizes="96px" max={320} className="h-full w-full object-contain p-1" />
           ) : (
             <LinkIcon size={18} weight="bold" className="text-abyss" />
           )}

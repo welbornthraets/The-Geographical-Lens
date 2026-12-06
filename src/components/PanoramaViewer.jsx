@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowsOutCardinal, Globe } from '@phosphor-icons/react'
 import { describeCoverage } from '../lib/panorama'
+import SmartImage from './SmartImage'
 
 let psvPromise
 function loadPsv() {
@@ -181,7 +182,7 @@ export default function PanoramaViewer({
       <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#0b1220] sm:aspect-[16/9]">
         {!active && (
           <button type="button" onClick={() => setActive(true)} className="group absolute inset-0 z-10 block h-full w-full text-left" aria-label={`Explore this place in 360 degrees${caption ? `: ${caption}` : ''}`}>
-            {preview && <img src={preview} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
+            {preview && <SmartImage src={preview} sizes="(min-width: 900px) 900px, 100vw" max={1920} className="absolute inset-0 h-full w-full object-cover" />}
             <span className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-black/20" />
             <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white">
               <Globe size={14} weight="bold" /> 360°

@@ -16,6 +16,7 @@ import { THEMES } from '../data/publications'
 import { PHOTOS, THEME_PHOTOS } from '../data/photos'
 import { formatMonth } from '../lib/format'
 import { usePublicationsData, useFindingsData, useFieldReportsData, useCoursesData } from '../lib/content'
+import SmartImage from '../components/SmartImage'
 
 function PillLink({ to, children, variant = 'blue' }) {
   const styles = {
@@ -205,10 +206,10 @@ export default function Home() {
             >
               <div className="relative isolate flex aspect-[16/9] items-start p-4">
                 {featuredCourse.coverImageUrl ? (
-                  <img
+                  <SmartImage
                     src={featuredCourse.coverImageUrl}
-                    alt=""
-                    loading="lazy"
+                    sizes="(min-width: 1024px) 55vw, 100vw"
+                    max={1920}
                     className="absolute inset-0 -z-10 h-full w-full object-cover"
                   />
                 ) : (
@@ -331,7 +332,7 @@ export default function Home() {
                   {n.image.srcSet ? (
                     <Photo photo={n.image} sizes="(min-width: 768px) 33vw, 100vw" className="h-full w-full object-cover" />
                   ) : (
-                    <img src={n.image.src} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <SmartImage src={n.image.src} sizes="(min-width: 768px) 33vw, 100vw" max={1280} className="h-full w-full object-cover" />
                   )}
                 </Link>
                 <div className="flex flex-1 flex-col p-6 sm:p-7">

@@ -1,10 +1,11 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import DOMPurify from 'dompurify'
 import PanoramaViewer from './PanoramaViewer'
 import VizEmbedView from './viz/VizEmbedView'
 import ErrorBoundary from './ErrorBoundary'
 import { parseMarkers } from '../lib/panoramaMarkers'
 import { SAFE_FRAME } from '../lib/videoLinks'
+import { canOptimize, optimizedUrl, fallBack } from '../lib/imageCdn'
 
 const VIDEO_HOSTS = SAFE_FRAME
 
@@ -39,6 +40,17 @@ function splitContent(html) {
     wrap.className = 'table-scroll'
     table.replaceWith(wrap)
     wrap.appendChild(table)
+  })
+  // Pictures load lazily, at the size the screen needs.
+  tpl.content.querySelectorAll('img').forEach((img) => {
+    const src = img.getAttribute('src') || ''
+    img.setAttribute('loading', 'lazy')
+    img.setAttribute('decoding', 'async')
+    if (!canOptimize(src)) return
+    img.setAttribute('data-orig', src)
+    img.setAttribute('srcset', [640, 960, 1280, 1920].map((w) => `${optimizedUrl(src, w)} ${w}w`).join(', '))
+    img.setAttribute('sizes', '(min-width: 1024px) 900px, 100vw')
+    img.setAttribute('src', optimizedUrl(src, 1280))
   })
   const parts = []
   let buffer = ''
@@ -83,8 +95,20 @@ function splitContent(html) {
 // interactive blocks.
 export default function RichContent({ html, className = 'prose-content prose-article' }) {
   const parts = useMemo(() => splitContent(sanitize(html || '')), [html])
+  const ref = useRef(null)
+
+  // Error events do not bubble, so listen while capturing.
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return undefined
+    const onError = (e) => e.target?.dataset?.orig && fallBack(e.target, e.target.dataset.orig)
+    el.addEventListener('error', onError, true)
+    el.querySelectorAll('img[data-orig]').forEach((img) => img.complete && img.naturalWidth === 0 && fallBack(img, img.dataset.orig))
+    return () => el.removeEventListener('error', onError, true)
+  }, [parts])
+
   return (
-    <div className={className}>
+    <div ref={ref} className={className}>
       {parts.map((part, i) =>
         part.type === 'html' ? (
           <div key={i} className="rich-html" dangerouslySetInnerHTML={{ __html: part.html }} />

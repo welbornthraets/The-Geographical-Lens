@@ -5,6 +5,37 @@ import Footer from './components/Footer'
 import LensMark from './components/LensMark'
 import { trackPageView, initLinkTracking } from './lib/analytics'
 
+// Each page is its own download. Once the first page is shown and the
+// browser is idle, the main pages are fetched in the background so the next
+// click opens instantly (skipped when the reader asks to save data).
+const PAGES = {
+  home: () => import('./pages/Home'),
+  publications: () => import('./pages/Publications'),
+  fieldReports: () => import('./pages/FieldReports'),
+  about: () => import('./pages/About'),
+  training: () => import('./pages/Training'),
+  resources: () => import('./pages/ResourceHub'),
+  maps: () => import('./pages/Maps'),
+  findings: () => import('./pages/Findings'),
+  contact: () => import('./pages/Contact'),
+  data: () => import('./pages/DataVisualizations'),
+  publicationDetail: () => import('./pages/PublicationDetail'),
+  fieldReportDetail: () => import('./pages/FieldReportDetail'),
+}
+
+function prefetchPages() {
+  if (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || '')) return
+  const queue = Object.values(PAGES)
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200))
+  const next = () => {
+    const load = queue.shift()
+    if (!load) return
+    load().catch(() => {})
+    idle(next)
+  }
+  idle(next)
+}
+
 const Home = lazy(() => import('./pages/Home'))
 const Publications = lazy(() => import('./pages/Publications'))
 const PublicationDetail = lazy(() => import('./pages/PublicationDetail'))
@@ -57,6 +88,12 @@ export default function App() {
 
   useEffect(() => {
     initLinkTracking()
+    if (isAdmin) return undefined
+    const start = () => setTimeout(prefetchPages, 1500)
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    return () => window.removeEventListener('load', start)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
