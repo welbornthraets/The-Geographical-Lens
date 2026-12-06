@@ -84,12 +84,36 @@ export async function processPanorama(file, onProgress = () => {}) {
   source.close?.()
 
   const base = file.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 40) || 'panorama'
-  onProgress('Uploading the full resolution photo…')
-  const src = await uploadAttachment(new File([full], `${base}-full.jpg`, { type: 'image/jpeg' }), 'panoramas')
-  onProgress('Uploading the mobile version…')
-  const srcMedium = medium === full ? src : await uploadAttachment(new File([medium], `${base}-4096.jpg`, { type: 'image/jpeg' }), 'panoramas')
-  onProgress('Uploading the preview…')
-  const previewUrl = await uploadAttachment(new File([preview], `${base}-preview.jpg`, { type: 'image/jpeg' }), 'panoramas')
+  // The three versions upload side by side; progress covers all of them.
+  const files = [
+    new File([full], `${base}-full.jpg`, { type: 'image/jpeg' }),
+    medium === full ? null : new File([medium], `${base}-4096.jpg`, { type: 'image/jpeg' }),
+    new File([preview], `${base}-preview.jpg`, { type: 'image/jpeg' }),
+  ]
+  const total = files.reduce((sum, f) => sum + (f ? f.size : 0), 0)
+  const sent = files.map(() => 0)
+  const tick = () => {
+    const loaded = sent.reduce((a, b) => a + b, 0)
+    onProgress(`Uploading the 360 photo… ${Math.round((loaded / total) * 100)}%`, { loaded, total })
+  }
+  tick()
+  const urls = await Promise.all(
+    files.map((f, i) =>
+      f
+        ? uploadAttachment(f, 'panoramas', {
+            quiet: true,
+            onProgress: (p) => {
+              if (p.phase === 'uploading') {
+                sent[i] = p.loaded
+                tick()
+              }
+            },
+          })
+        : null,
+    ),
+  )
+  const [src, mediumUrl, previewUrl] = urls
+  const srcMedium = mediumUrl || src
 
   return {
     src,
