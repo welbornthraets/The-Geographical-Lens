@@ -13,7 +13,7 @@ import {
 } from '@phosphor-icons/react'
 import ChartTypePicker from '../../components/viz/ChartTypePicker'
 import VizChart from '../../components/viz/VizChart'
-import { CHART_TYPE_MAP, OPTION_DEFS, defaultOptions, guessMapping } from '../../lib/viz/catalog'
+import { CHART_TYPE_MAP, EMPTY_VISUALIZATION, OPTION_DEFS, defaultOptions, guessMapping } from '../../lib/viz/catalog'
 import { AGGREGATES, fromGrid, parseAny, toNumber } from '../../lib/viz/data'
 import { propertyNames } from '../../lib/viz/geo'
 import {
@@ -27,19 +27,6 @@ import {
 const inputClass =
   'w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-paper outline-none focus:border-brand'
 
-const EMPTY = {
-  uuid: null,
-  slug: '',
-  title: '',
-  description: '',
-  notes: '',
-  source: '',
-  chartType: 'column',
-  data: { columns: [], rows: [] },
-  mapping: {},
-  options: defaultOptions('column'),
-  published: true,
-}
 
 export default function VisualizationsPanel() {
   const [items, setItems] = useState([])
@@ -98,7 +85,7 @@ export default function VisualizationsPanel() {
         </div>
         <button
           type="button"
-          onClick={() => setEditing({ ...EMPTY })}
+          onClick={() => setEditing({ ...EMPTY_VISUALIZATION })}
           className="inline-flex items-center gap-2 rounded-full bg-scan px-5 py-2.5 text-sm font-medium text-abyss"
         >
           <Plus size={16} weight="bold" /> New visualisation
@@ -150,8 +137,8 @@ export default function VisualizationsPanel() {
 
 // ---------------------------------------------------------------------------
 
-function VizEditor({ initial, onClose, onSaved }) {
-  const [viz, setViz] = useState(() => ({ ...EMPTY, ...initial, options: { ...defaultOptions(initial.chartType), ...initial.options } }))
+export function VizEditor({ initial, onClose, onSaved }) {
+  const [viz, setViz] = useState(() => ({ ...EMPTY_VISUALIZATION, ...initial, options: { ...defaultOptions(initial.chartType), ...initial.options } }))
   const [tab, setTab] = useState(initial.data?.rows?.length ? 'chart' : 'data')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -197,7 +184,7 @@ function VizEditor({ initial, onClose, onSaved }) {
     try {
       const size = JSON.stringify(viz.data).length
       if (size > 5 * 1024 * 1024) throw new Error('This dataset is larger than 5 MB. Remove columns or rows you do not need, or summarise it first.')
-      await upsertVisualization({
+      const saved = await upsertVisualization({
         ...(viz.uuid ? { id: viz.uuid } : {}),
         slug: viz.slug || undefined,
         title: viz.title.trim(),
@@ -210,7 +197,7 @@ function VizEditor({ initial, onClose, onSaved }) {
         options: viz.options,
         published: publish ?? viz.published,
       })
-      await onSaved()
+      await onSaved(saved)
     } catch (err) {
       setError(/visualizations/.test(err.message) ? `${err.message}. Run supabase/visualizations.sql in Supabase first.` : err.message)
     } finally {

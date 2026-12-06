@@ -17,6 +17,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@photo-sphere-viewer/autorotate-plugin": "^5.15.1",
     "@photo-sphere-viewer/core": "^5.15.1",
+    "@photo-sphere-viewer/markers-plugin": "^5.15.1",
     "@supabase/supabase-js": "^2.110.1",
     "@tiptap/core": "^3.35.1",
     "@tiptap/extension-character-count": "^3.35.1",

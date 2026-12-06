@@ -338,3 +338,18 @@ export function guessMapping(typeId, columns) {
   }
   return mapping
 }
+
+// A blank visualisation for the builder.
+export const EMPTY_VISUALIZATION = {
+  uuid: null,
+  slug: '',
+  title: '',
+  description: '',
+  notes: '',
+  source: '',
+  chartType: 'column',
+  data: { columns: [], rows: [] },
+  mapping: {},
+  options: defaultOptions('column'),
+  published: true,
+}

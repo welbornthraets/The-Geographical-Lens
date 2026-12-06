@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Children, useEffect, useRef, useState } from 'react'
 import {
   SignOut,
   Trash,
@@ -8,6 +8,9 @@ import {
   EnvelopeSimple,
   FloppyDisk,
   Image as ImageIcon,
+  CaretDown,
+  CornersIn,
+  CornersOut,
 } from '@phosphor-icons/react'
 import xIcon from '../../social-icons/X.png'
 import linkedinIcon from '../../social-icons/Linkedin.png'
@@ -240,6 +243,71 @@ function Field({ label, children, block = false }) {
   )
 }
 
+// Adding or editing gets the whole width (and can go full screen); what is
+// already saved sits in a dropdown above the form.
+function ContentLayout({ noun, count, editing, children }) {
+  const [list, form] = Children.toArray(children)
+  const [open, setOpen] = useState(false)
+  const [full, setFull] = useState(false)
+  const formRef = useRef(null)
+
+  useEffect(() => {
+    if (editing == null) return
+    setOpen(false)
+    // Wait for the list to close, then bring the form into view.
+    const id = requestAnimationFrame(() => formRef.current?.scrollIntoView?.({ block: 'start' }))
+    return () => cancelAnimationFrame(id)
+  }, [editing])
+
+  useEffect(() => {
+    if (!full) return undefined
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e) => e.key === 'Escape' && !document.querySelector('.rich-text-editor.fixed') && setFull(false)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [full])
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="rounded-2xl border border-line bg-surface">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left"
+        >
+          <span className="text-sm font-semibold text-paper">
+            Saved {noun} ({count})
+            <span className="ml-2 font-normal text-muted">{open ? 'Hide' : 'Show to edit or delete'}</span>
+          </span>
+          <CaretDown size={18} className={`shrink-0 text-muted ${open ? 'rotate-180' : ''}`} />
+        </button>
+        {open && <div className="max-h-[60vh] overflow-y-auto border-t border-line p-4">{list}</div>}
+      </div>
+
+      <div ref={formRef} className={full ? 'fixed inset-0 z-[60] overflow-y-auto bg-abyss p-3 sm:p-6' : 'scroll-mt-24'}>
+        <div className={full ? 'mx-auto max-w-6xl' : ''}>
+          <div className="mb-2 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setFull((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs text-paper hover:border-scan"
+            >
+              {full ? <CornersIn size={14} /> : <CornersOut size={14} />}
+              {full ? 'Exit full screen' : 'Full screen'}
+            </button>
+          </div>
+          {form}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const inputClass =
   'w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-paper outline-none focus:border-scan'
 
@@ -310,7 +378,7 @@ function PublicationsPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="publications" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         {items.map((pub) => (
           <div key={pub.id} className="rounded-xl border border-line bg-surface p-4">
@@ -399,7 +467,7 @@ function PublicationsPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -475,7 +543,7 @@ function FindingsPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="findings" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         {items.map((f) => (
           <div key={f.id} className="rounded-xl border border-line bg-surface p-4">
@@ -555,7 +623,7 @@ function FindingsPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -635,7 +703,7 @@ function MapsPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="maps" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         {items.map((map) => (
           <div key={map.id} className="rounded-xl border border-line bg-surface p-4">
@@ -712,7 +780,7 @@ function MapsPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -790,7 +858,7 @@ function FieldReportsPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="field reports" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         {items.map((report) => (
           <div key={report.id} className="rounded-xl border border-line bg-surface p-4">
@@ -875,7 +943,7 @@ function FieldReportsPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -1031,7 +1099,7 @@ function TeamPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="team members" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         {items.map((member) => (
           <div key={member.id} className="rounded-xl border border-line bg-surface p-4">
@@ -1110,7 +1178,7 @@ function TeamPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -1292,7 +1360,7 @@ function HeroImagesPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="hero photos" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
           Rotates behind the homepage hero, in order below. Add as many as you like, ten or
@@ -1360,7 +1428,7 @@ function HeroImagesPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -1439,7 +1507,7 @@ function PartnersPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="partners" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
           Shown as a logo row in the site footer under "Our partners," each linking out to the
@@ -1509,7 +1577,7 @@ function PartnersPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -1588,7 +1656,7 @@ function ResourcesPanel() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.2fr]">
+    <ContentLayout noun="resources" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
           Shown on the Resource Hub page, grouped by category: links to GIS tools, elevation
@@ -1669,7 +1737,7 @@ function ResourcesPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }
 
@@ -1762,7 +1830,7 @@ function CoursesPanel() {
   const coverPreview = file ? null : form.cover_image_url.trim()
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_1.3fr]">
+    <ContentLayout noun="courses" count={items.length} editing={editingId}>
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
           Courses appear on the Training page and the home page, in display order. Set the status to
@@ -1892,6 +1960,6 @@ function CoursesPanel() {
           )}
         </div>
       </form>
-    </div>
+    </ContentLayout>
   )
 }

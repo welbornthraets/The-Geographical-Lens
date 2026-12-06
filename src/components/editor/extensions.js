@@ -4,6 +4,8 @@ import { Extension, Node, mergeAttributes } from '@tiptap/core'
 import { ReactNodeViewRenderer } from '@tiptap/react'
 import PanoramaNodeView from './PanoramaNodeView'
 import VizNodeView from './VizNodeView'
+import { parseMarkers } from '../../lib/panoramaMarkers'
+import { SAFE_FRAME } from '../../lib/videoLinks'
 
 export const Video = Node.create({
   name: 'video',
@@ -29,7 +31,42 @@ export const Video = Node.create({
   },
 })
 
-const PANORAMA_ATTRS = ['src', 'srcMedium', 'preview', 'caption', 'partial', 'yaw', 'pitch', 'zoom', 'autorotate']
+// Google Drive and Vimeo videos. The address is checked against a short
+// list of video players, so nothing else can be framed in an article.
+export const EmbedFrame = Node.create({
+  name: 'embedFrame',
+  group: 'block',
+  atom: true,
+  draggable: true,
+  addAttributes() {
+    return {
+      src: { default: null, parseHTML: (el) => el.querySelector('iframe')?.getAttribute('src') || null },
+      provider: { default: '', parseHTML: (el) => el.getAttribute('data-embed') || '' },
+    }
+  },
+  parseHTML() {
+    return [{ tag: 'div[data-embed]' }]
+  },
+  renderHTML({ node }) {
+    const src = SAFE_FRAME.test(node.attrs.src || '') ? node.attrs.src : ''
+    return [
+      'div',
+      { 'data-embed': node.attrs.provider || 'video', class: 'gl-embed' },
+      ['iframe', { src, allow: 'autoplay; fullscreen; picture-in-picture', allowfullscreen: 'true', frameborder: '0', loading: 'lazy', title: 'Video' }],
+    ]
+  },
+  addCommands() {
+    return {
+      setEmbedFrame:
+        (attrs) =>
+        ({ commands }) =>
+          SAFE_FRAME.test(attrs?.src || '') ? commands.insertContent({ type: this.name, attrs }) : false,
+    }
+  },
+})
+
+const PANORAMA_ATTRS = ['src', 'srcMedium', 'preview', 'caption', 'partial', 'yaw', 'pitch', 'zoom', 'autorotate', 'markers']
+
 const dataName = (key) => `data-${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`
 
 // Saved as a plain <figure> with the preview image, so the article still
@@ -40,7 +77,7 @@ export const Panorama = Node.create({
   atom: true,
   draggable: true,
   addAttributes() {
-    const defaults = { caption: '', partial: false, yaw: 0, pitch: 0, zoom: 40, autorotate: false }
+    const defaults = { caption: '', partial: false, yaw: 0, pitch: 0, zoom: 40, autorotate: false, markers: [] }
     return Object.fromEntries(
       PANORAMA_ATTRS.map((key) => [
         key,
@@ -50,6 +87,7 @@ export const Panorama = Node.create({
             const v = el.getAttribute(dataName(key))
             if (['partial', 'autorotate'].includes(key)) return v === 'true'
             if (['yaw', 'pitch', 'zoom'].includes(key)) return v === null ? defaults[key] : Number(v)
+            if (key === 'markers') return parseMarkers(v)
             return v ?? defaults[key] ?? null
           },
           renderHTML: () => ({}),
@@ -62,12 +100,22 @@ export const Panorama = Node.create({
   },
   renderHTML({ node }) {
     const a = node.attrs
-    const data = Object.fromEntries(PANORAMA_ATTRS.map((key) => [dataName(key), String(a[key] ?? '')]))
+    const markers = parseMarkers(a.markers)
+    const data = Object.fromEntries(
+      PANORAMA_ATTRS.filter((key) => key !== 'markers').map((key) => [dataName(key), String(a[key] ?? '')]),
+    )
+    if (markers.length) data['data-markers'] = JSON.stringify(markers)
+    // The info points are also written out as a plain list, so they can be
+    // read anywhere the viewer does not run.
+    const list = markers.length
+      ? [['ol', { class: 'gl-panorama-points' }, ...markers.map((m, i) => ['li', {}, m.text ? `${m.title || `Point ${i + 1}`}: ${m.text}` : m.title || `Point ${i + 1}`])]]
+      : []
     return [
       'figure',
       { 'data-panorama': '', class: 'gl-panorama', ...data },
       ['img', { src: a.preview || a.srcMedium || a.src, alt: a.caption || '360 degree photo', loading: 'lazy' }],
       ['figcaption', {}, a.caption ? `360° view: ${a.caption}` : '360° view'],
+      ...list,
     ]
   },
   addNodeView() {

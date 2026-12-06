@@ -59,12 +59,14 @@ import {
   YoutubeLogo,
 } from '@phosphor-icons/react'
 import { uploadAttachment } from '../lib/content'
-import { Video, Panorama, VizEmbed, Indent } from './editor/extensions'
+import { Video, EmbedFrame, Panorama, VizEmbed, Indent } from './editor/extensions'
 import { EmbedVideoDialog, LinkDialog, PanoramaDialog, VizDialog } from './editor/InsertDialogs'
 
 const MAX_IMAGE_BYTES = 200 * 1024 * 1024
 const ACCEPTED_IMAGE_TYPES = ['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp', 'image/gif']
-const MAX_VIDEO_BYTES = 1024 * 1024 * 1024
+// Supabase's free plan accepts files up to 50 MB.
+const MAX_VIDEO_MB = 50
+const MAX_VIDEO_BYTES = MAX_VIDEO_MB * 1024 * 1024
 const ACCEPTED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime']
 
 const STYLES = [
@@ -225,6 +227,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
       Link.configure({ openOnClick: false, autolink: true, HTMLAttributes: { rel: 'noopener noreferrer', target: '_blank' } }),
       Image.configure({ resize: { enabled: true, alwaysPreserveAspectRatio: true, minWidth: 80 } }),
       Video,
+      EmbedFrame,
       Youtube.configure({ nocookie: true, modestBranding: true, HTMLAttributes: { class: 'gl-youtube' } }),
       Panorama,
       VizEmbed,
@@ -284,6 +287,22 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
   if (!editor) return null
   const chain = () => editor.chain().focus()
 
+  // Inserts a block (video, 360 photo, chart) after whatever block is
+  // selected, instead of replacing it, and leaves an empty line below the
+  // last block so writing can carry on.
+  function insertBlock(content) {
+    const { selection } = editor.state
+    const c = editor.chain().focus()
+    const ok = (selection.node ? c.insertContentAt(selection.to, content) : c.insertContent(content)).run()
+    if (ok) {
+      const { doc } = editor.state
+      if (doc.lastChild?.isAtom) {
+        editor.chain().insertContentAt(doc.content.size, { type: 'paragraph' }).focus('end').run()
+      }
+    }
+    return ok
+  }
+
   const currentStyle = editor.isActive('heading', { level: 1 })
     ? 'h1'
     : editor.isActive('heading', { level: 2 })
@@ -334,15 +353,24 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
-    if (!ACCEPTED_VIDEO_TYPES.includes(file.type)) return setNotice('Videos must be MP4, WebM, OGG or MOV.')
-    if (file.size > MAX_VIDEO_BYTES) return setNotice('Video must be smaller than 1 GB.')
-    setNotice('Uploading video…')
+    // Phones sometimes leave the type blank, so the file name decides too.
+    const okType = ACCEPTED_VIDEO_TYPES.includes(file.type) || /\.(mp4|m4v|webm|ogv|ogg|mov)$/i.test(file.name)
+    if (!okType) return setNotice('Videos must be MP4, WebM, OGG or MOV. For other videos, upload to YouTube or Google Drive and use “YouTube or Drive”.')
+    if (file.size > MAX_VIDEO_BYTES) {
+      const mb = Math.round(file.size / 1024 / 1024)
+      return setNotice(`This video is ${mb} MB; uploads here are limited to ${MAX_VIDEO_MB} MB. Upload it to YouTube or Google Drive, then add it with “YouTube or Drive”.`)
+    }
+    setNotice('Uploading video… keep this page open.')
     try {
       const url = await uploadAttachment(file, 'editor-videos')
-      chain().setVideo({ src: url }).run()
+      insertBlock({ type: 'video', attrs: { src: url } })
       setNotice('')
     } catch (err) {
-      setNotice(err.message || 'Upload failed.')
+      setNotice(
+        /exceeded|too large|maximum|413/i.test(err.message || '')
+          ? 'The video is too large for the website storage. Upload it to YouTube or Google Drive, then add it with “YouTube or Drive”.'
+          : `Video upload failed: ${err.message || 'unknown error'}.`,
+      )
     }
   }
 
@@ -515,8 +543,8 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
               <Btn wide label="Video file (MP4, WebM, OGG or MOV)" onClick={() => videoInputRef.current?.click()}>
                 <VideoCamera size={16} /> Video
               </Btn>
-              <Btn wide label="YouTube video" onClick={() => setDialog('youtube')}>
-                <YoutubeLogo size={16} /> YouTube
+              <Btn wide label="Online video: YouTube, Google Drive or Vimeo link" onClick={() => setDialog('youtube')}>
+                <YoutubeLogo size={16} /> YouTube or Drive
               </Btn>
             </Group>
             <Group label="Data">
@@ -625,7 +653,11 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
 
       <input ref={imageInputRef} type="file" accept={ACCEPTED_IMAGE_TYPES.join(',')} onChange={handleImageFile} className="hidden" />
       <input ref={videoInputRef} type="file" accept={ACCEPTED_VIDEO_TYPES.join(',')} onChange={handleVideoFile} className="hidden" />
-      {notice && <p className="border-b border-line bg-white px-4 py-1.5 text-xs text-muted">{notice}</p>}
+      {notice && (
+        <p role="status" className="border-b border-line bg-brand/5 px-4 py-2 text-sm text-brand">
+          {notice}
+        </p>
+      )}
 
       <div className={`${fullscreen ? 'flex-1' : 'max-h-[75vh] min-h-[420px]'} overflow-y-auto ${pageView ? 'px-3 py-6 sm:px-8' : 'bg-white'}`}>
         <div className={pageView ? 'editor-page mx-auto w-full max-w-[816px] rounded-sm bg-white px-6 py-10 shadow-[0_1px_3px_rgba(19,26,43,0.12),0_8px_24px_rgba(19,26,43,0.06)] sm:px-[72px] sm:py-[72px]' : 'px-5 py-4'}>
@@ -647,7 +679,7 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
           onClose={() => setDialog(null)}
           onInsert={(attrs) => {
             setDialog(null)
-            chain().setPanorama(attrs).run()
+            insertBlock({ type: 'panorama', attrs })
           }}
         />
       )}
@@ -656,16 +688,20 @@ export default function RichTextEditor({ value, onChange, placeholder }) {
           onClose={() => setDialog(null)}
           onInsert={(attrs) => {
             setDialog(null)
-            chain().setVizEmbed(attrs).run()
+            insertBlock({ type: 'vizEmbed', attrs })
           }}
         />
       )}
       {dialog === 'youtube' && (
         <EmbedVideoDialog
           onClose={() => setDialog(null)}
-          onInsert={(src) => {
+          onInsert={(video) => {
             setDialog(null)
-            chain().setYoutubeVideo({ src }).run()
+            const ok =
+              video.kind === 'youtube'
+                ? insertBlock({ type: 'youtube', attrs: { src: video.src, start: video.start || 0 } })
+                : insertBlock({ type: 'embedFrame', attrs: { src: video.src, provider: video.provider } })
+            setNotice(ok ? '' : 'That video could not be added. Check the link and try again.')
           }}
         />
       )}
