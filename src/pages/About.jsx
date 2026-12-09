@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  ArrowSquareOut,
   BookOpenText,
   ChalkboardTeacher,
   Compass,
@@ -20,7 +19,7 @@ import {
 import Section, { PageHeader, SectionHeading } from '../components/Section'
 import { PHOTOS } from '../data/photos'
 import { useTeamMembersData } from '../lib/content'
-import SmartImage from '../components/SmartImage'
+import TeamMemberCard from '../components/TeamMemberCard'
 
 const JOURNEY = [
   {
@@ -255,33 +254,7 @@ export default function About() {
 
         <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
           {team.map((member) => (
-            <div key={member.id} className="overflow-hidden rounded-lg bg-white text-center shadow-[0_10px_34px_rgba(6,39,95,0.12)]">
-              {member.photoUrl ? (
-                <div className="aspect-square w-full bg-surface-2">
-                  <SmartImage src={member.photoUrl} alt={member.name} sizes="320px" max={640} className="h-full w-full object-cover" />
-                </div>
-              ) : (
-                <div className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-brand-bright to-brand-deep">
-                  <span className="text-7xl font-bold text-white/90">{member.name.charAt(0)}</span>
-                </div>
-              )}
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-paper">{member.name}</h3>
-                {member.role && member.role !== member.name && <p className="mt-1 font-semibold text-leaf">{member.role}</p>}
-                {member.bio && <p className="mt-3 text-sm leading-relaxed text-muted">{member.bio}</p>}
-                {member.link && (
-                  <a
-                    href={member.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline"
-                  >
-                    View profile
-                    <ArrowSquareOut size={14} />
-                  </a>
-                )}
-              </div>
-            </div>
+            <TeamMemberCard key={member.id} member={member} />
           ))}
         </div>
       </Section>
