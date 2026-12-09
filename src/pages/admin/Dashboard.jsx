@@ -238,12 +238,13 @@ function TabButton({ active, children, onClick }) {
 
 // `block` is for rich controls such as the editor: a <label> would send every
 // click inside it to the first button it contains.
-function Field({ label, children, block = false }) {
+function Field({ label, children, hint = '', block = false }) {
   const Tag = block ? 'div' : 'label'
   return (
     <Tag className="flex flex-col gap-1.5 text-sm">
       <span className="text-paper">{label}</span>
       {children}
+      {hint && <span className="text-xs text-muted">{hint}</span>}
     </Tag>
   )
 }
@@ -1146,8 +1147,8 @@ function TeamPanel() {
             <input required className={inputClass} value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} />
           </Field>
         </div>
-        <Field label="Bio">
-          <textarea required rows={3} className={inputClass} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+        <Field label="Bio" hint="Write as much as you like and leave a blank line between paragraphs. The card shows the first few lines; readers open the rest with Read full bio.">
+          <textarea required rows={8} className={inputClass} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
         </Field>
         <div className="grid grid-cols-2 gap-4">
           <Field label="Profile link (optional)">
